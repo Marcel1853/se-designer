@@ -1,12 +1,18 @@
 // Einstellungen: Sprache (sofort, ohne Neustart) und Pfade.
-import { open } from "@tauri-apps/plugin-dialog";
-import type { DlcRow, DlcSuggestion, EffectivePaths, Settings } from "../api";
+import { ask, open } from "@tauri-apps/plugin-dialog";
+import { api } from "../api";
+import type { DlcRow, DlcSuggestion, EffectivePaths, Settings, UpdateInfo } from "../api";
 import { clear, h } from "../dom";
-import { lang, t } from "../i18n";
+import { fmtUnit, lang, t } from "../i18n";
 
 export class SettingsPanel {
   readonly el = h("section", { class: "panel settings" });
   private settings: Settings | null = null;
+  /** Version und Update (0.21) */
+  private version = "";
+  private update: UpdateInfo | null = null;
+  private updateMsg = "";
+  private updateBusy = false;
   private paths: EffectivePaths | null = null;
   private message = "";
   private dlcs: DlcRow[] = [];
@@ -136,6 +142,68 @@ export class SettingsPanel {
       h("div", { class: "hint small" }, `${t("settings.libraries")}: `, h("span", { class: "mono" }, p.detected.libraries.join(", ") || "–")),
       h("p", { class: "hint small" }, t("app.windowsUntested")),
       h("div", { class: "row" }, save, this.message ? h("span", { class: "ok" }, this.message) : null),
+      h("h3", {}, t("settings.updateTitle")),
+      this.updateBox(s),
+      h("h3", {}, t("settings.removeTitle")),
+      this.removeBox(),
     );
+  }
+
+  /** Ergebnis der Update-Prüfung übernehmen (auch von der Prüfung beim Start) */
+  setUpdate(info: UpdateInfo | null, message = ""): void {
+    this.update = info;
+    this.updateMsg = message;
+    this.render();
+  }
+
+  /** Version, Prüfung auf GitHub, Installieren */
+  private updateBox(s: Settings): HTMLElement {
+    if (!this.version) void api.appVersion().then((v) => { this.version = v; this.render(); });
+    const box = h("div", { class: "update-box" }, h("p", {}, t("settings.version", { v: this.version || "…" })));
+    const check = h("button", { disabled: this.updateBusy }, t("settings.updateCheck"));
+    check.addEventListener("click", async () => {
+      this.updateBusy = true; this.render();
+      try { this.update = await api.checkUpdate(); this.updateMsg = ""; } catch (e) { this.updateMsg = t("settings.updateError", { error: String(e) }); }
+      this.updateBusy = false; this.render();
+    });
+    box.append(h("div", { class: "row" }, check));
+    const u = this.update;
+    if (u && !u.newer) box.append(h("p", { class: "ok small" }, t("settings.updateNone", { v: u.current })));
+    if (u?.newer) {
+      const install = h("button", { class: "primary", disabled: this.updateBusy || !u.assetUrl }, t(`settings.updateInstall.${u.kind}`, { v: u.latest }));
+      install.addEventListener("click", async () => {
+        this.updateBusy = true; this.updateMsg = t("settings.updateLoading"); this.render();
+        try {
+          const r = await api.installUpdate(u.assetUrl!, u.assetName!);
+          this.updateMsg = r === "restart" ? "" : t("settings.updateOpened", { path: r });
+        } catch (e) { this.updateMsg = t("settings.updateError", { error: String(e) }); }
+        this.updateBusy = false; this.render();
+      });
+      box.append(h("p", { class: "warn" }, t("settings.updateAvailable", { v: u.latest, current: u.current })),
+        h("div", { class: "row" }, install, h("button", { onclick: () => void api.openPath(u.page) }, t("settings.updateNotes"))),
+        u.assetUrl ? "" : h("p", { class: "hint small" }, t("settings.updateNoAsset")));
+    }
+    if (this.updateMsg) box.append(h("p", { class: "hint small" }, this.updateMsg));
+    const auto = h("input", { type: "checkbox", checked: s.checkUpdates !== false });
+    auto.addEventListener("change", () => { s.checkUpdates = auto.checked; void this.onSave(s); });
+    box.append(h("label", { class: "check" }, auto, t("settings.updateAuto")), h("p", { class: "hint small" }, t("settings.updatePrivacy")));
+    return box;
+  }
+
+  /** SE Designer vollständig entfernen (0.21): eigene Ordner zeigen und nach Rückfrage löschen, dann beenden */
+  private removeBox(): HTMLElement {
+    const box = h("div", { class: "remove-box" }, h("p", { class: "hint" }, t("settings.removeIntro")));
+    const list = h("div", { class: "hint small mono" }, "…");
+    box.append(list);
+    void api.appDataDirs().then((dirs) => {
+      list.replaceChildren(...(dirs.length ? dirs.map((d) => h("div", {}, `${d.path} (${fmtUnit(d.bytes / 1048576, "MB", 1)})`)) : [t("settings.removeNothing")]));
+    });
+    const btn = h("button", { class: "danger" }, t("settings.removeButton"));
+    btn.addEventListener("click", async () => {
+      if (!(await ask(t("settings.removeAsk"), { title: t("app.title"), kind: "warning" }))) return;
+      await api.removeAppData();
+    });
+    box.append(h("div", { class: "row" }, btn), h("p", { class: "hint small" }, t("settings.removeAfter")));
+    return box;
   }
 }

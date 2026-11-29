@@ -109,8 +109,12 @@ function renderShell(): void {
   tabsBar.replaceChildren(
     h("span", { class: "brand" }, t("app.title")),
     ...TABS.map((id) => h("button", { class: id === tab ? "tab active" : "tab", onclick: () => showTab(id) }, t(`tabs.${id}`))),
+    newVersion ? h("button", { class: "update-badge", title: t("settings.updateTitle"), onclick: () => showTab("settings") }, t("settings.updateBadge", { v: newVersion })) : "",
   );
 }
+
+/** Neuere Version auf GitHub (Prüfung beim Start), für den Hinweis oben */
+let newVersion: string | null = null;
 
 function showTab(id: Tab): void {
   tab = id;
@@ -163,6 +167,15 @@ async function start(): Promise<void> {
   }
   startScrollIndicator();
   void startTestMode();
+  // Update-Prüfung beim Start (abschaltbar, nicht im Testmodus): Hinweis oben, Einzelheiten unter Einstellungen
+  if (settings.checkUpdates !== false && !testHooks.active) {
+    void api.checkUpdate().then((u) => {
+      settingsPanel.setUpdate(u);
+      if (!u.newer) return;
+      newVersion = u.latest;
+      renderShell();
+    }).catch(() => { /* offline: still */ });
+  }
 }
 
 void start();

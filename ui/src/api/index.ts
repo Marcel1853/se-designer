@@ -15,7 +15,10 @@ export interface Settings {
   freePlacement?: boolean;
   /** Eigene Ordnung der Blockauswahl (Phase 16) */
   paletteLayout?: unknown;
+  /** Beim Start nach Updates suchen (null = ja) */
+  checkUpdates?: boolean | null;
 }
+export interface UpdateInfo { current: string; latest: string; newer: boolean; page: string; assetName: string | null; assetUrl: string | null; kind: "appimage" | "deb" | "rpm" | "windows" }
 
 export interface DetectedPaths {
   gameData: string | null;
@@ -393,6 +396,8 @@ export interface BlockSettings {
   suspension?: { minHeight: number; maxHeight: number; maxSteer: number } | null;
   /** Alle Terminal-Einstellungen laut Tabelle (Phase 17) */
   terminal?: TermSetting[];
+  /** Wirkbereich (Sensor, Safe Zone): Quader min/max bzw. Kugel radius, in Blockkoordinaten (m) */
+  area?: BlockArea | null;
   customName: string | null;
   customData: string | null;
   programmable: boolean;
@@ -400,6 +405,8 @@ export interface BlockSettings {
   defaultArgument: string | null;
   hasStorage: boolean;
 }
+export interface BlockArea { shape: "box" | "sphere"; min: [number, number, number]; max: [number, number, number]; radius: number; center: [number, number, number];
+  second: [[number, number, number], number] | null; radiusDiscard: number | null; kind: "sensor" | "safeZone" | "drill"; stored: boolean }
 export interface SettingsChange { customName?: string; customData?: string; program?: string; defaultArgument?: string; clearStorage?: boolean }
 export interface GroupView { name: string; blocks: number[]; missing: number }
 
@@ -449,6 +456,14 @@ export interface TermSetting {
 export interface InventoryInfo { slots: InvSlot[]; choices: ItemInfo[][] }
 
 export const api = {
+  appVersion: () => invoke<string>("app_version"),
+  checkUpdate: () => invoke<UpdateInfo>("check_update"),
+  /** Update installieren; Ergebnis „restart“ (beendet sich) oder Pfad der geladenen Datei */
+  installUpdate: (url: string, name: string) => invoke<string>("install_update", { url, name }),
+  /** Ordner, die SE Designer selbst anlegt (Pfad, Bytes) */
+  appDataDirs: () => invoke<Array<{ path: string; bytes: number }>>("app_data_dirs"),
+  /** alle eigenen Ordner löschen und beenden */
+  removeAppData: () => invoke<void>("remove_app_data"),
   blueprintSummary: (path: string, modified: number) => invoke<BpSummary>("blueprint_summary", { path, modified }),
   /** Platzier-Vorschau einer Radaufhängung: Rad-Modell und Mitte des Radblocks relativ zur Zelle 0 (m) */
   wheelPreview: (typeId: string, subtypeId: string, orientation: { forward: string; up: string }) =>

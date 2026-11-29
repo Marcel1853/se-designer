@@ -111,7 +111,32 @@
     "dlcNone": "None",
     "dlcBlocks": "{{count}} blocks",
     "evidenceDepot": "Steam download",
-    "evidenceBlueprint": "used in “{{name}}”"
+    "evidenceBlueprint": "used in “{{name}}”",
+    "removeTitle": "Remove SE Designer completely",
+    "removeIntro": "Deletes all folders SE Designer created itself: settings, backups of your blueprints (made before overwriting), remembered views and caches. Your blueprints and the game files are not touched.",
+    "removeNothing": "No folders found.",
+    "removeButton": "Delete all SE Designer data and quit",
+    "removeAsk": "Really delete all SE Designer data? This includes the backups of your blueprints. SE Designer quits afterwards.",
+    "removeAfter": "Then uninstall the program itself: .deb with “sudo apt remove se-designer”, .rpm with “sudo dnf remove se-designer”, just delete the AppImage; on Windows via “Apps” (also tick “Delete app data” there).",
+    "updateTitle": "Version and updates",
+    "version": "SE Designer {{v}}",
+    "updateCheck": "Check for updates",
+    "updateNone": "You have the latest version ({{v}}).",
+    "updateAvailable": "New version {{v}} available (installed: {{current}}).",
+    "updateInstall": {
+      "appimage": "Update to {{v}} now (restart)",
+      "deb": "Download and install version {{v}}",
+      "rpm": "Download and install version {{v}}",
+      "windows": "Download and install version {{v}}"
+    },
+    "updateNotes": "What's new?",
+    "updateLoading": "Downloading update …",
+    "updateOpened": "Downloaded to {{path}} – your software manager opens; install there and restart SE Designer.",
+    "updateError": "Update failed: {{error}}",
+    "updateNoAsset": "There is no matching file for this system in the release – please download via “What's new?”.",
+    "updateAuto": "Check for updates on start",
+    "updatePrivacy": "Only queries the release list on GitHub (github.com/Marcel1853/se-designer), without personal data. Otherwise SE Designer works offline.",
+    "updateBadge": "Update {{v}}"
   },
   "blueprints": {
     "search": "Search blueprints …",
@@ -671,7 +696,15 @@
     "groupExists": "A group with this name already exists.",
     "pbs": "Programmable blocks",
     "noPbs": "No programmable blocks.",
-    "chars": "{{chars}} characters"
+    "chars": "{{chars}} characters",
+    "areaSphere": "sphere, radius {{r}} m",
+    "areaBox": "box {{x}} × {{y}} × {{z}} m",
+    "area": {
+      "sensor": "Detection range shown in the view: {{size}} (blue).",
+      "safeZone": "Safe zone shown in the view: {{size}} (orange).",
+      "drill": "Mining range shown in the view: left click (collecting) {{size}} – solid red; right click (not collecting) radius {{discard}} m – pale red; ore detection radius {{sensor}} m – yellow grid."
+    },
+    "areaDefault": "Definition default – not stored in the blueprint."
   },
   "air": {
     "title": "Air",

@@ -12,3 +12,9 @@ Spieldateien mitgeliefert oder verändert. Deine Blaupausen findet er im üblich
 unter Proton) und im Workshop-Ordner.
 
 ![Einstellungen](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/de/einstellungen.png)
+
+## Updates
+
+Unter **Einstellungen → Version und Updates** siehst du deine Version. SE Designer prüft beim Start, ob es auf GitHub
+eine neue gibt (abschaltbar), und zeigt oben „Update x.y.z“. Mit einem Klick wird installiert: Das AppImage ersetzt
+sich selbst und startet neu, `.deb`/`.rpm` öffnen sich in der Softwareverwaltung, unter Windows startet der Installer.

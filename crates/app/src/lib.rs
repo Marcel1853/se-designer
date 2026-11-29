@@ -1,5 +1,6 @@
 //! SE Designer – Tauri-Hülle. Die Logik steckt in `se-core`.
 
+mod appdirs;
 mod commands;
 mod settings;
 
@@ -22,6 +23,11 @@ pub fn run() {
             commands::blueprint::list_blueprints,
             commands::blueprint::blueprint_thumb,
             commands::blueprint::blueprint_summary,
+            commands::uninstall::app_data_dirs,
+            commands::uninstall::remove_app_data,
+            commands::update::app_version,
+            commands::update::check_update,
+            commands::update::install_update,
             commands::blueprint::open_blueprint,
             commands::blueprint::current_blueprint,
             commands::blueprint::save_blueprint,

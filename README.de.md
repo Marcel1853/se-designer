@@ -12,6 +12,7 @@ bearbeiten. [English](README.md)
 - **Luftdichtheit**: Räume, Lecks, Füllzeiten, Sauerstofftanks.
 - **Bauanleitung**: Ebene für Ebene oder Schritt für Schritt, Stückliste, Export.
 - **Alle Terminal-Einstellungen** der Blöcke, Inventare befüllen, Skripte bearbeiten.
+- **Wirkbereiche** sichtbar: Sensor, Safe Zone, Abbaubereich der Bohrer.
 - **Mods** werden unterstützt; DLC-Blöcke nur, wenn du das DLC besitzt.
 - Deutsch und Englisch.
 
@@ -45,6 +46,17 @@ Unter [Releases](https://github.com/Marcel1853/se-designer/releases) die passend
 | `.exe` / `.msi` | Windows |
 
 Beim ersten Start sucht SE Designer die Spielinstallation selbst; sonst unter *Einstellungen* den Pfad angeben.
+
+## Updates
+
+SE Designer prüft beim Start, ob es auf GitHub eine neue Version gibt, und installiert sie auf Wunsch mit einem
+Klick (*Einstellungen → Version und Updates*, dort auch abschaltbar). Sonst arbeitet das Programm offline.
+
+## Deinstallieren
+
+Unter *Einstellungen → SE Designer vollständig entfernen* alle Daten des Programms löschen, dann das Programm
+deinstallieren (`sudo apt remove se-designer`, `sudo dnf remove se-designer`, AppImage löschen, unter Windows über
+„Apps“ mit „App-Daten löschen“). Es bleiben keine Reste; deine Blaupausen bleiben erhalten.
 
 ## Mitmachen
 

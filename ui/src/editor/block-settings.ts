@@ -2,7 +2,7 @@
 // Gruppen und eine Liste aller Programmierblöcke. Lesen und Ändern im Kern (verlustfrei, mit Undo).
 import { ask, open, save } from "@tauri-apps/plugin-dialog";
 import { codeEditor } from "./code-editor";
-import { api, type BlockSettings, type EditResponse, type GroupView, type OpenedBlueprint, type SettingsChange } from "../api";
+import { api, type BlockArea, type BlockSettings, type EditResponse, type GroupView, type OpenedBlueprint, type SettingsChange } from "../api";
 import { clear, h } from "../dom";
 import { fmtNumber, lang, t } from "../i18n";
 import { inventoryBox } from "./inventory";
@@ -16,6 +16,8 @@ export interface BlockSettingsContext {
   select: (list: Array<[number, number]>) => void;
   focus: (list: Array<[number, number]>) => void;
   status: (message: string, kind: "ok" | "error" | "hint") => void;
+  /** Wirkbereich des Blocks in der Ansicht zeigen (Sensor, Safe Zone) */
+  showArea?: (grid: number, block: number, area: BlockArea | null) => void;
 }
 
 export class BlockSettingsView {
@@ -75,6 +77,7 @@ export class BlockSettingsView {
 
   private fillBlock(grid: number, block: number, s: BlockSettings): void {
     clear(this.blockEl);
+    this.ctx.showArea?.(grid, block, s.area ?? null);
     const field = (label: string, c: HTMLElement) => h("label", { class: "phys-field" }, h("span", { class: "hint small" }, label), c);
     const name = h("input", { type: "text", value: s.customName ?? "", placeholder: t("blockset.namePlaceholder") });
     name.addEventListener("change", () => void this.change(grid, block, { customName: name.value }));
@@ -88,6 +91,13 @@ export class BlockSettingsView {
       h("label", { class: "phys-field" }, h("span", { class: "sr-only" }, t("blockset.customData")), data),
       h("div", { class: "row" }, dataSave));
     this.blockEl.append(field(t("blockset.name"), name), dataBox);
+    const a = s.area;
+    if (a) {
+      const size = a.shape === "sphere" ? t("blockset.areaSphere", { r: fmtNumber(a.radius, 1) })
+        : t("blockset.areaBox", { x: fmtNumber(a.max[0] - a.min[0], 1), y: fmtNumber(a.max[1] - a.min[1], 1), z: fmtNumber(a.max[2] - a.min[2], 1) });
+      this.blockEl.append(h("p", { class: "hint small" }, t(`blockset.area.${a.kind}`, { size, sensor: a.second ? fmtNumber(a.second[1], 1) : "", discard: fmtNumber(a.radiusDiscard ?? 0, 1) }), " ",
+        a.stored || a.kind === "drill" ? "" : t("blockset.areaDefault")));
+    }
     const term = terminalBox(this.ctx, [[grid, block]], s);
     if (term) this.blockEl.append(term);
     this.blockEl.append(inventoryBox(this.ctx, [[grid, block]]));

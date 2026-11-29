@@ -9,14 +9,14 @@
 // Alt + linke drehen (ohne mittlere Taste). Rechte Taste löscht Blöcke (Editor). Ziffernblock 1/3/7 Ansichten (Strg = Gegenseite),
 // Ziffernblock , oder Punkt = Auswahl zentrieren, Pos1 = alles zeigen.
 import * as THREE from "three";
-import { fadeUniform, ModelLayer } from "./models";
+import { blockMatrix, fadeUniform, ModelLayer } from "./models";
 import { AxisGizmo } from "./gizmo";
 import { fillGhost, type GhostBox } from "./ghost";
 import { cropWhite } from "./snapshot";
 import { symmetryPlane } from "./sym-planes";
 import { cutGhost, cutHidden, type Cut } from "./cut";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { GridView, OpenedBlueprint, Pose, SymPlane } from "../api";
+import type { BlockArea, GridView, OpenedBlueprint, Pose, SymPlane } from "../api";
 import type { Vec3 } from "../editor/orient";
 
 export interface Hit {
@@ -71,6 +71,8 @@ export class Viewport {
   private cutGroup = new THREE.Group();
   /** Bauanleitung Schritt für Schritt: Pfeile „vorn“ (blau) und „oben“ (grün) am aktuellen Block */
   private stepArrows = new THREE.Group();
+  /** Wirkbereich des ausgewählten Blocks (Sensor, Safe Zone; 0.21) */
+  private areaGroup = new THREE.Group();
   private ground: THREE.GridHelper | null = null;
   /** Zellebene direkt unter dem Bodenraster */
   private groundY = -1;
@@ -112,6 +114,7 @@ export class Viewport {
     this.scene.add(this.symPreview);
     this.scene.add(this.cutGroup);
     this.scene.add(this.stepArrows);
+    this.scene.add(this.areaGroup);
     this.models = new ModelLayer(this.scene);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -346,6 +349,43 @@ export class Viewport {
       this.stepArrows.add(arrow);
     }
     this.stepArrows.updateMatrixWorld(true);
+  }
+
+  /** Wirkbereich eines Blocks zeigen (null = aus): Quader bzw. Kugel in Blockkoordinaten, auf der Blockmitte */
+  setArea(v: { grid: number; block: number; area: BlockArea } | null): void {
+    for (const c of this.areaGroup.children) c.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
+    this.areaGroup.clear();
+    const mesh = v && this.meshes[v.grid];
+    const g = v && this.grids[v.grid];
+    if (!v || !mesh || !g || v.block >= g.blockCount) return;
+    const b = g.boxes;
+    const center: [number, number, number] = [b[v.block * 6], b[v.block * 6 + 1], b[v.block * 6 + 2]];
+    const color = v.area.kind === "sensor" ? 0x3fb6e0 : v.area.kind === "drill" ? 0xe05a4f : 0xf0a830;
+    const a = v.area;
+    const geo = a.shape === "sphere" ? new THREE.SphereGeometry(a.radius, 48, 24) : new THREE.BoxGeometry(a.max[0] - a.min[0], a.max[1] - a.min[1], a.max[2] - a.min[2]);
+    const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
+    const edges = new THREE.LineSegments(a.shape === "sphere" ? new THREE.WireframeGeometry(new THREE.SphereGeometry(a.radius, 24, 12)) : new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: a.shape === "sphere" ? 0.25 : 0.8 }));
+    const local = new THREE.Group();
+    if (a.shape === "box") local.position.set((a.min[0] + a.max[0]) / 2, (a.min[1] + a.max[1]) / 2, (a.min[2] + a.max[2]) / 2);
+    else local.position.set(...a.center);
+    local.add(fill, edges);
+    // Bohrer: Abbau ohne Einsammeln (Rechtsklick) – größere, blasse Kugel
+    if (a.radiusDiscard) {
+      local.add(new THREE.Mesh(new THREE.SphereGeometry(a.radiusDiscard, 40, 20), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide })),
+        new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(a.radiusDiscard, 20, 10)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.18 })));
+    }
+    // zweite Kugel (Bohrer: Erkennungsbereich) nur als feines Gitter
+    if (a.second) {
+      const [c, r] = a.second;
+      const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(r, 20, 10)), new THREE.LineBasicMaterial({ color: 0xf0d060, transparent: true, opacity: 0.35 }));
+      wire.position.set(c[0] - local.position.x, c[1] - local.position.y, c[2] - local.position.z);
+      local.add(wire);
+    }
+    this.areaGroup.matrixAutoUpdate = false;
+    this.areaGroup.matrix.copy(mesh.matrix).multiply(blockMatrix(g.orient[v.block * 2], g.orient[v.block * 2 + 1], center, null));
+    this.areaGroup.add(local);
+    this.areaGroup.updateMatrixWorld(true);
   }
 
   /** Vom Schnitt ausgeblendet? */

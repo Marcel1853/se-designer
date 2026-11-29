@@ -111,7 +111,32 @@
     "dlcNone": "Keine",
     "dlcBlocks": "{{count}} Blöcke",
     "evidenceDepot": "Steam-Download",
-    "evidenceBlueprint": "in „{{name}}“ benutzt"
+    "evidenceBlueprint": "in „{{name}}“ benutzt",
+    "removeTitle": "SE Designer vollständig entfernen",
+    "removeIntro": "Löscht alle Ordner, die SE Designer selbst angelegt hat: Einstellungen, Sicherungen deiner Blaupausen (vor dem Überschreiben), gemerkte Ansichten und Zwischenspeicher. Deine Blaupausen und die Spieldateien bleiben unberührt.",
+    "removeNothing": "Keine Ordner gefunden.",
+    "removeButton": "Alle Daten von SE Designer löschen und beenden",
+    "removeAsk": "Wirklich alle Daten von SE Designer löschen? Dazu gehören auch die Sicherungen deiner Blaupausen. SE Designer beendet sich danach.",
+    "removeAfter": "Danach das Programm selbst deinstallieren: .deb mit „sudo apt remove se-designer“, .rpm mit „sudo dnf remove se-designer“, AppImage einfach löschen; unter Windows über „Apps“ (dort zusätzlich „App-Daten löschen“ anhaken).",
+    "updateTitle": "Version und Updates",
+    "version": "SE Designer {{v}}",
+    "updateCheck": "Nach Updates suchen",
+    "updateNone": "Du hast die neueste Version ({{v}}).",
+    "updateAvailable": "Neue Version {{v}} verfügbar (installiert: {{current}}).",
+    "updateInstall": {
+      "appimage": "Jetzt auf {{v}} aktualisieren (Neustart)",
+      "deb": "Version {{v}} laden und installieren",
+      "rpm": "Version {{v}} laden und installieren",
+      "windows": "Version {{v}} laden und installieren"
+    },
+    "updateNotes": "Was ist neu?",
+    "updateLoading": "Update wird geladen …",
+    "updateOpened": "Geladen nach {{path}} – die Softwareverwaltung öffnet sich, dort installieren und SE Designer neu starten.",
+    "updateError": "Update fehlgeschlagen: {{error}}",
+    "updateNoAsset": "Für dieses System gibt es im Release keine passende Datei – bitte über „Was ist neu?“ laden.",
+    "updateAuto": "Beim Start nach Updates suchen",
+    "updatePrivacy": "Fragt nur die Release-Liste auf GitHub ab (github.com/Marcel1853/se-designer), ohne persönliche Daten. Sonst arbeitet SE Designer offline.",
+    "updateBadge": "Update {{v}}"
   },
   "blueprints": {
     "search": "Blaupausen suchen …",
@@ -671,7 +696,15 @@
     "groupExists": "Eine Gruppe mit diesem Namen gibt es schon.",
     "pbs": "Programmierblöcke",
     "noPbs": "Keine Programmierblöcke.",
-    "chars": "{{chars}} Zeichen"
+    "chars": "{{chars}} Zeichen",
+    "areaSphere": "Kugel, Radius {{r}} m",
+    "areaBox": "Quader {{x}} × {{y}} × {{z}} m",
+    "area": {
+      "sensor": "Erfassungsbereich in der Ansicht: {{size}} (blau).",
+      "safeZone": "Safe Zone in der Ansicht: {{size}} (orange).",
+      "drill": "Abbaubereich in der Ansicht: Linksklick (mit Einsammeln) {{size}} – kräftig rot; Rechtsklick (ohne Einsammeln) Radius {{discard}} m – blass rot; Erz-Erkennung Radius {{sensor}} m – gelbes Gitter."
+    },
+    "areaDefault": "Standard der Definition – nicht in der Blaupause gespeichert."
   },
   "air": {
     "title": "Luft",
