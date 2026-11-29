@@ -1,0 +1,20 @@
+# Editor-Komfort (Phase 10): Triebwerke (tools/testblaupause.sh … --filter Thrust) benennen, Override, verschieben.
+öffne private/test-blöcke/triebwerke/bp.sbc
+bis geöffnet
+warte 2000
+taste ctrl+a
+bis Namen in Serie
+feld Muster ({n} = Nummer) = Triebwerk {n}
+klick Namen vergeben
+bis umbenannt
+taste ctrl+a
+bis Terminal (8 Blöcke)
+feld Schub-Override (%) = 50
+bis Geändert
+dump komfort.txt
+taste PageUp
+warte 1500
+dump verschoben.txt
+taste ctrl+z
+warte 1500
+dump zurück.txt

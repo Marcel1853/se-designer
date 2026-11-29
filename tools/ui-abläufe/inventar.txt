@@ -1,0 +1,15 @@
+# Inventar (Phase 15): Container auswählen, Gegenstand hinzufügen, Füllstand prüfen, rückgängig.
+# Vorher: tools/testblaupause.sh private/test-blöcke/inventar/bp.sbc --filter LargeBlockSmallContainer --max 1
+öffne private/test-blöcke/inventar/bp.sbc
+bis geöffnet
+warte 2000
+auswahl 0 0
+bis Hinzufügen
+dump vorher.txt
+klick Hinzufügen
+bis Inventar geändert
+warte 800
+dump nachher.txt
+taste ctrl+z
+warte 1000
+dump zurück.txt

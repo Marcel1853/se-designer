@@ -1,0 +1,11 @@
+# Blaupausen-Liste nach Inhalt filtern (Phase 19): Kurzübersicht je Karte, Filter Station/Größe.
+bis Blaupausen
+warte 4000
+bis Blöcke ·
+wahl Station
+warte 500
+dump stationen.txt
+wahl Schiffe und Stationen
+wahl Small
+warte 500
+dump small.txt

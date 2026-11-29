@@ -1,0 +1,17 @@
+# Rauchtest: Blaupause öffnen, alle Reiter rechts einmal zeigen, Physik und Bauanleitung prüfen.
+klick Spacefighter Mining Ship
+bis geöffnet
+klick Physik
+bis Reicht
+dump physik.txt
+klick Bauanleitung
+bis Ebene 1 / 8
+taste ArrowRight
+bis Ebene 2 / 8
+klick Schritte
+bis Schritt 1 /
+dump anleitung.txt
+klick Eigenschaften
+klick Blaupause
+bis Autor
+foto editor 40

@@ -1,0 +1,21 @@
+# Ins Innere schauen (Phase 18): Schnitt mit H an, Dach weg, Ebene blättern, nur eine Ebene, Umriss aus, alles zeigen.
+# Nutzt die Testkopie private/blueprints/Statische Blockkonstruktion 8549 (nur lesen, nichts speichern).
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+warte 1500
+taste h
+bis Ins Innere schauen
+bis Blöcke ausgeblendet (nur Ansicht)
+dump dach.txt
+taste PageDown
+taste PageDown
+warte 300
+dump tiefer.txt
+wahl Nur diese Ebene
+warte 300
+dump ebene.txt
+klick Ausgeblendete als Umriss zeigen
+warte 300
+klick Alles zeigen
+warte 300
+dump aus.txt

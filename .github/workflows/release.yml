@@ -1,0 +1,223 @@
+# Prüft jeden Push auf main (Rust-Tests, Clippy, Sprachdateien, TypeScript). Gibt es die Version aus
+# crates/app/tauri.conf.json noch nicht als Release, baut die Aktion außerdem SE Designer für Linux (.deb, .rpm,
+# AppImage) und Windows (.exe-Installer, .msi) und legt ein Release mit Tag vX.Y.Z an.
+#
+# Bewusst ohne Caches (kein actions/cache, kein Cache in setup-Aktionen): jeder Lauf baut alles frisch.
+# Spieldaten gibt es auf den Runnern nicht – Tests, die die Spielinstallation brauchen, werden übersprungen.
+# Windows ist ungetestet (kein Windows-Rechner) und im Programm so gekennzeichnet.
+#
+# Neue Version: Version in Cargo.toml (Workspace) und crates/app/tauri.conf.json hochzählen, Abschnitt
+# „## X.Y.Z – …“ in CHANGELOG.md anlegen, auf main pushen.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  pruefen:
+    name: Prüfen und testen
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      neu: ${{ steps.gh.outputs.neu }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version lesen
+        id: info
+        run: |
+          app=$(jq -r '.version' crates/app/tauri.conf.json)
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$app" != "$cargo" ]; then
+            echo "::error::Version passt nicht: tauri.conf.json $app, Cargo.toml $cargo"
+            exit 1
+          fi
+          echo "version=$app" >> "$GITHUB_OUTPUT"
+
+      - name: Release prüfen
+        id: gh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.info.outputs.version }}" >/dev/null 2>&1; then
+            echo "v${{ steps.info.outputs.version }} gibt es schon – nur Tests."
+            echo "neu=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Systempakete
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+
+      - name: Rust (stabil)
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm-Pakete
+        run: npm ci
+
+      - name: Rust-Tests
+        run: cargo test --workspace
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Sprachdateien de/en
+        run: bash tools/i18n-check.sh
+
+      - name: TypeScript
+        run: npm run typecheck
+
+  linux:
+    name: Linux (.deb, .rpm, AppImage)
+    needs: pruefen
+    if: needs.pruefen.outputs.neu == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Systempakete
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libssl-dev patchelf file libfuse2 rpm
+
+      - name: Rust (stabil)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm-Pakete
+        run: npm ci
+
+      - name: Tauri-CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Bauen
+        working-directory: crates/app
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: cargo tauri build --bundles deb,rpm,appimage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            target/release/bundle/deb/*.deb
+            target/release/bundle/rpm/*.rpm
+            target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: Windows (.exe, .msi)
+    needs: pruefen
+    if: needs.pruefen.outputs.neu == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust (stabil)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm-Pakete
+        run: npm ci
+
+      - name: Tauri-CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Bauen
+        working-directory: crates/app
+        run: cargo tauri build --bundles nsis,msi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/msi/*.msi
+          if-no-files-found: error
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    needs: [pruefen, linux, windows]
+    if: always() && needs.pruefen.outputs.neu == 'true' && needs.linux.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: ausgabe
+          merge-multiple: true
+
+      - name: Dateien sammeln
+        run: |
+          find ausgabe -mindepth 2 -type f -exec mv -t ausgabe {} +
+          find ausgabe -mindepth 1 -type d -empty -delete
+          ls -la ausgabe
+
+      - name: Release-Text
+        run: |
+          VERSION="${{ needs.pruefen.outputs.version }}"
+          {
+            echo "## SE Designer $VERSION"
+            echo
+            # Abschnitt „## $VERSION – …“ aus CHANGELOG.md bis zum nächsten „## “
+            awk -v v="## $VERSION" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md
+            echo
+            echo "| Datei | Für |"
+            echo "|---|---|"
+            echo "| \`.deb\` | Ubuntu, Debian, Linux Mint, Pop!_OS |"
+            echo "| \`.rpm\` | Fedora, openSUSE |"
+            echo "| \`.AppImage\` | alle Linux-Distributionen |"
+            if ls ausgabe/*.exe >/dev/null 2>&1; then
+              echo "| \`.exe\` / \`.msi\` | Windows 10/11 (ungetestet) |"
+            else
+              echo
+              echo "> Die Windows-Version wird für diese Version nachgereicht."
+            fi
+            echo
+            echo "Braucht eine installierte Kopie von Space Engineers (Spieldaten werden nur gelesen, nichts wird mitgeliefert)."
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ needs.pruefen.outputs.version }}"
+          gh release create "v$VERSION" ausgabe/* \
+            --title "SE Designer $VERSION" \
+            --notes-file release-notes.md \
+            --target "${{ github.sha }}"

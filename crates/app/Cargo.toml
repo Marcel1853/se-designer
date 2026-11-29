@@ -1,0 +1,24 @@
+[package]
+name = "se-designer"
+description = "SE Designer – Blaupausen-Editor für Space Engineers"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "se_designer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+se-core = { path = "../core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+dirs.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+env_logger = "0.11"
+base64 = "0.22"

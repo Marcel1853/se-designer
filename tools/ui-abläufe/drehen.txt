@@ -1,0 +1,15 @@
+# Drehen (Phase 12): Gyros, Drehzeiten, Gyro-Bedarf, Schub-Drehmoment, Overlay „Schwerpunkt“.
+# Vorher: tools/testblaupause.sh private/test-blöcke/triebwerke/bp.sbc --filter Thrust --max 8 (wie „komfort“)
+öffne private/test-blöcke/triebwerke/bp.sbc
+bis geöffnet
+warte 4000
+taste Home
+klick Physik
+bis Drehmoment durch Schub
+feld Wunsch: 180° drehen in = 20
+warte 2000
+dump drehen.txt
+klick Schwerpunkt
+warte 2500
+foto overlay 60
+klick Schwerpunkt

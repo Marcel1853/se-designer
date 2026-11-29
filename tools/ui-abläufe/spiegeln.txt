@@ -1,0 +1,21 @@
+# Spiegelmodus (Phase 13): Blaupause mit Ebenen X (zwischen Zellen) und Z, Spiegelmodus an,
+# Panzerblock platzieren → 4 Blöcke; Undo; gespiegelt löschen.
+# Vorher: tools/testblaupause.sh private/test-blöcke/spiegeln/bp.sbc --filter LargeBlockArmorBlock --max 1 --ebenen
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 3000
+taste m
+bis Spiegelmodus an
+dump spiegeln-an.txt
+wähle CubeBlock/LargeBlockArmorBlock
+maus 50 50
+warte 1500
+foto vorschau 60
+dump vorschau.txt
+taste Escape
+klick per Klick
+bis setzt die X-Ebene
+maus 50 50
+warte 1000
+foto ebene-vorschau 60
+taste Escape

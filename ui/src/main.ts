@@ -1,0 +1,161 @@
+// Einstieg: Einstellungen laden, Sprache setzen, Bereiche aufbauen, Katalog laden.
+import "./style.css";
+import { api, type BlueprintEntry, type CatalogView, type Settings } from "./api";
+import { h } from "./dom";
+import { initI18n, lang, onLanguageChange, setLanguage, t } from "./i18n";
+import { BlueprintsPanel } from "./panels/blueprints";
+import { EditorPanel } from "./panels/editor";
+import { CatalogPanel } from "./panels/catalog";
+import { ModsPanel } from "./panels/mods";
+import { SettingsPanel } from "./panels/settings";
+import { startScrollIndicator } from "./scroll-indicator";
+import { startTestMode, testHooks } from "./testing";
+
+type Tab = "blueprints" | "editor" | "catalog" | "mods" | "settings";
+const TABS: Tab[] = ["blueprints", "editor", "catalog", "mods", "settings"];
+
+let settings: Settings;
+let tab: Tab = "blueprints";
+let catalogView: CatalogView | null = null;
+
+const catalog = new CatalogPanel(() => void reloadCatalog());
+const editor = new EditorPanel(() => ({
+  owned: settings.ownedDlcs,
+  name: (id) => catalogView?.dlcs.find((d) => d.id === id)?.name[lang()] ?? id,
+  lists: { hotbar: settings.hotbar ?? [], recent: settings.recentBlocks ?? [] },
+  saveLists: (hotbar, recent) => {
+    settings.hotbar = hotbar;
+    settings.recentBlocks = recent;
+    void api.saveSettings(settings);
+  },
+  freePlacement: settings.freePlacement ?? false,
+  paletteLayout: settings.paletteLayout ?? null,
+  savePaletteLayout: (l) => {
+    settings.paletteLayout = l;
+    void api.saveSettings(settings);
+  },
+  setFreePlacement: (v) => {
+    settings.freePlacement = v;
+    void api.saveSettings(settings);
+  },
+}));
+const blueprints = new BlueprintsPanel(
+  async (entry) => {
+    if (await editor.open(entry)) {
+      blueprints.openedPath = entry.path;
+      showTab("editor");
+    }
+  },
+  async (name, size) => {
+    if (await editor.createNew(name, size)) {
+      blueprints.openedPath = null;
+      showTab("editor");
+    }
+  },
+  () => settings?.ownedDlcs ?? null,
+  (id) => catalogView?.dlcs.find((d) => d.id === id)?.name[lang()] ?? id,
+);
+editor.onOpenList = () => showTab("blueprints");
+testHooks.pick = (key) => editor.pickKey(key);
+testHooks.select = (g, b) => editor.selectBlock(g, b);
+testHooks.category = (name, key) => editor.testCategory(name, key);
+testHooks.resetSides = () => editor.resetSides();
+testHooks.resetSections = () => editor.resetSections();
+testHooks.open = async (path) => {
+  showTab("editor");
+  await editor.open({ path, name: path.split(/[\\/]/).slice(-2, -1)[0] ?? path } as BlueprintEntry);
+};
+editor.onSaved = (path) => {
+  blueprints.openedPath = path;
+  void blueprints.refreshList();
+};
+const mods = new ModsPanel(async (order) => {
+  settings.modOrder = order;
+  await api.saveSettings(settings);
+  await refreshPathsAndMods();
+  showTab("catalog");
+  await reloadCatalog();
+});
+const settingsPanel = new SettingsPanel(
+  (language) => {
+    settings.language = language;
+    void api.saveSettings(settings);
+    void setLanguage(language);
+  },
+  async (s) => {
+    // Schnellleiste/Zuletzt kommen aus dem Editor, nicht aus dem (älteren) Stand der Einstellungsseite
+    settings = { ...s, hotbar: settings.hotbar, recentBlocks: settings.recentBlocks };
+    await api.saveSettings(settings);
+    await refreshPathsAndMods();
+    await blueprints.refreshList();
+    await reloadCatalog();
+  },
+  (owned) => {
+    settings.ownedDlcs = owned;
+    void api.saveSettings(settings);
+    catalog.owned = owned;
+    catalog.render();
+    editor.catalogChanged();
+    editor.render();
+  },
+);
+
+const tabsBar = h("nav", { class: "tabs" });
+const main = h("main", {});
+
+function renderShell(): void {
+  document.title = t("app.title");
+  tabsBar.replaceChildren(
+    h("span", { class: "brand" }, t("app.title")),
+    ...TABS.map((id) => h("button", { class: id === tab ? "tab active" : "tab", onclick: () => showTab(id) }, t(`tabs.${id}`))),
+  );
+}
+
+function showTab(id: Tab): void {
+  tab = id;
+  renderShell();
+  main.replaceChildren({ blueprints: blueprints.el, editor: editor.el, catalog: catalog.el, mods: mods.el, settings: settingsPanel.el }[id]);
+}
+
+async function reloadCatalog(): Promise<void> {
+  catalog.setLoading();
+  try {
+    catalogView = await api.loadCatalog();
+    catalog.owned = settings.ownedDlcs;
+    catalog.setView(catalogView);
+    editor.catalog = catalogView;
+    editor.catalogChanged();
+    settingsPanel.setDlcs(catalogView.dlcs, await api.suggestDlcs());
+    await editor.refreshOpened();
+  } catch (e) {
+    catalog.setError(String(e));
+  }
+}
+
+async function refreshPathsAndMods(): Promise<void> {
+  const [paths, modRows, worlds] = await Promise.all([api.getPaths(), api.getMods(), api.getWorlds()]);
+  settingsPanel.set(settings, paths);
+  mods.setMods(modRows, settings.modOrder, worlds);
+}
+
+async function start(): Promise<void> {
+  settings = await api.getSettings();
+  await initI18n(settings.language);
+  document.documentElement.lang = lang();
+  document.body.append(h("header", {}, tabsBar), main);
+  onLanguageChange(() => {
+    renderShell();
+    catalog.render();
+    blueprints.render();
+    editor.render();
+    mods.render();
+    settingsPanel.render();
+  });
+  showTab("blueprints");
+  await refreshPathsAndMods();
+  await Promise.all([blueprints.refreshList(), reloadCatalog()]);
+  startScrollIndicator();
+  void startTestMode();
+}
+
+void start();

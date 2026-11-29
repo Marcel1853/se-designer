@@ -1,0 +1,12 @@
+# Montagepunkte (Phase 14): Triebwerk zum Platzieren wählen, Vorschau mit grünen Montageflächen über einem
+# Panzerblock; Schalter „Montagepunkte prüfen“ in der Werkzeugkarte.
+# Vorher: tools/testblaupause.sh private/test-blöcke/spiegeln/bp.sbc --filter LargeBlockArmorBlock --max 1 --ebenen
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 3000
+wähle Thrust/LargeBlockSmallThrust
+bis Montagepunkte prüfen
+maus 50 45
+warte 2000
+foto vorschau 60
+dump montagepunkte.txt
