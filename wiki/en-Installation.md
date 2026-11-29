@@ -11,3 +11,9 @@ You need an installed copy of Space Engineers. SE Designer only reads the game d
 changed. It finds your blueprints in the game's usual blueprint folder (also under Proton) and in the workshop folder.
 
 ![Settings](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/en/einstellungen.png)
+
+## Updates
+
+**Settings → Version and updates** shows your version. SE Designer checks on start whether there is a new one on
+GitHub (can be switched off) and shows “Update x.y.z” at the top. One click installs it: the AppImage replaces itself
+and restarts, `.deb`/`.rpm` open in your software manager, on Windows the installer starts.

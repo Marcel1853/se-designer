@@ -114,7 +114,7 @@ pub fn current_blueprint(state: tauri::State<AppState>) -> CmdResult<Option<Open
 }
 
 fn backup_root() -> PathBuf {
-    dirs::data_dir().unwrap_or_else(std::env::temp_dir).join("se-designer").join("backups")
+    crate::appdirs::backup_root()
 }
 
 /// Überschreibt die offene lokale Blaupause (mit Backup, Cache-Datei wird gelöscht).

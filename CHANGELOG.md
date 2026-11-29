@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.21.0 – Wirkbereiche und Deinstallation ohne Reste
+
+- Sensor: Erfassungsbereich als blauer Quader in der 3D-Ansicht, sobald der Sensor ausgewählt ist; wächst beim
+  Einstellen der Reichweiten mit.
+- Safe Zone: Zone als orange Kugel bzw. Quader – Größe und Form, wie sie im Block gespeichert sind, sonst der
+  Standardradius der Definition.
+- Bohrer: Abbaubereich vor dem Bohrkopf – Linksklick (mit Einsammeln) kräftig rot, Rechtsklick (ohne Einsammeln,
+  `DiscardingMultiplier`-mal größer) blass rot, Erz-Erkennung als gelbes Gitter.
+- Version und Updates unter Einstellungen: zeigt die Version, prüft auf GitHub, ob es eine neue gibt (beim Start
+  abschaltbar), und installiert sie – AppImage ersetzt sich selbst und startet neu, .deb/.rpm öffnen sich in der
+  Softwareverwaltung, unter Windows startet der Installer. Hinweis „Update x.y.z“ oben in der Kopfleiste.
+- „SE Designer vollständig entfernen“ unter Einstellungen: zeigt alle Ordner, die SE Designer angelegt hat
+  (Einstellungen, Sicherungen, gemerkte Ansichten, Zwischenspeicher), und löscht sie auf einmal; Blaupausen und
+  Spieldateien bleiben unberührt.
+- Alle eigenen Daten liegen jetzt unter der App-Kennung `de.marcel.sedesigner` (bestehende Einstellungen und
+  Sicherungen ziehen beim ersten Start um). Der Windows-Deinstaller entfernt sie mit „App-Daten löschen“.
+
 ## 0.20.0 – Ladeanzeige
 
 - Startbild beim Programmstart: SE Designer zeigt, was gerade geladen wird (Mods, Blaupausen, Spieldaten), und

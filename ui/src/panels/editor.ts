@@ -112,7 +112,7 @@ export class EditorPanel {
         this.settings.invalidate();
       },
       onStatus: (m, kind) => this.setStatus(m, kind),
-      onChange: () => this.renderChrome(),
+      onChange: () => { if (this.editor.selectedCount() !== 1) this.viewport.setArea(null); this.renderChrome(); },
       describeError: (raw) => this.describeError(raw),
       onPlaced: (b) => this.hotbar.used(b),
       onSymmetryChanged: () => this.renderChrome(),
@@ -155,6 +155,7 @@ export class EditorPanel {
       select: (list) => this.editor.select(list),
       focus: (list) => this.viewport.focus(list),
       status: (m, kind) => this.setStatus(m, kind),
+      showArea: (grid, block, area) => this.viewport.setArea(area ? { grid, block, area } : null),
     });
     const center = h("div", { class: "ed-center" }, this.viewport.el, ...this.sideControls());
     this.viewport.el.append(this.hotbar.el, this.cutPanel.el);

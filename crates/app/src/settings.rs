@@ -29,6 +29,8 @@ pub struct Settings {
     pub free_placement: bool,
     /// Eigene Ordnung der Blockauswahl (Phase 16): Reiter, ausgeblendete, Blockreihenfolge, eigene Kategorien
     pub palette_layout: Option<serde_json::Value>,
+    /// Beim Start nach Updates suchen (None = noch nicht festgelegt, gilt als ja)
+    pub check_updates: Option<bool>,
 }
 
 /// Erkannte und tatsächlich benutzte Pfade.
@@ -43,7 +45,7 @@ pub struct EffectivePaths {
 
 impl Settings {
     fn file() -> Option<PathBuf> {
-        dirs::config_dir().map(|d| d.join("se-designer").join("settings.json"))
+        crate::appdirs::config_dir().map(|d| d.join("settings.json"))
     }
 
     /// Testmodus (`SE_TEST_DIR`): eigene Einstellungsdatei im Testordner, damit Testläufe Marcels Einstellungen
@@ -53,6 +55,7 @@ impl Settings {
     }
 
     pub fn load() -> Self {
+        crate::appdirs::migrate();
         let test = Self::test_file();
         let Some(f) = test.clone().filter(|t| t.exists()).or_else(Self::file) else { return Self::default() };
         match std::fs::read_to_string(&f) {

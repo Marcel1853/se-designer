@@ -12,6 +12,7 @@ Blueprint editor for **Space Engineers** – plan, view and edit ships, rovers a
 - **Airtightness**: rooms, leaks, fill times, oxygen tanks.
 - **Build guide**: layer by layer or step by step, bill of materials, export.
 - **All terminal settings** of blocks, fill inventories, edit scripts.
+- **Areas** made visible: sensors, safe zones, drill mining range.
 - **Mods** are supported; DLC blocks only if you own the DLC.
 - English and German.
 
@@ -44,6 +45,17 @@ Download the file for your system from [Releases](https://github.com/Marcel1853/
 | `.exe` / `.msi` | Windows |
 
 On first start SE Designer looks for the game installation itself; otherwise set the path under *Settings*.
+
+## Updates
+
+SE Designer checks on start whether there is a new version on GitHub and installs it with one click if you want
+(*Settings → Version and updates*, can be switched off there). Otherwise the program works offline.
+
+## Uninstalling
+
+Use *Settings → Remove SE Designer completely* to delete all program data, then uninstall the program
+(`sudo apt remove se-designer`, `sudo dnf remove se-designer`, delete the AppImage, on Windows via “Apps” with
+“Delete app data”). Nothing is left behind; your blueprints are kept.
 
 ## Contributing
 

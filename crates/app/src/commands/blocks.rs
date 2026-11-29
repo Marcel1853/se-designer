@@ -20,6 +20,8 @@ pub struct BlockInfo {
     pub suspension: Option<se_core::blueprint::edit::SuspensionLimits>,
     /// Alle Terminal-Einstellungen laut Tabelle (Phase 17)
     pub terminal: Vec<se_core::blueprint::edit::TermSetting>,
+    /// Wirkbereich (Sensor, Safe Zone) für die Anzeige
+    pub area: Option<se_core::blueprint::edit::BlockArea>,
 }
 
 #[tauri::command]
@@ -37,6 +39,7 @@ pub fn block_settings(state: tauri::State<AppState>, grid: usize, block: usize) 
         force_magnitude: def.and_then(|d| d.thrust.as_ref()?.force_magnitude_n),
         suspension: def.filter(|_| id.type_id == "MotorSuspension").map(se_core::blueprint::edit::suspension_limits),
         terminal: bp.terminal_settings(&cat, grid, block),
+        area: bp.block_area(&cat, grid, block),
     })
 }
 

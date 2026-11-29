@@ -10,6 +10,8 @@ pub mod models;
 pub mod physics;
 pub mod settings;
 pub mod testing;
+pub mod uninstall;
+pub mod update;
 
 use crate::settings::Settings;
 use se_core::blueprint::edit::Clipboard;

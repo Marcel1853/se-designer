@@ -167,3 +167,37 @@ fn weitere_umrechnungen() {
     }
     assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
 }
+
+/// Wirkbereiche (0.21): Sensor-Quader aus FieldMin/FieldMax, Safe Zone mit Standardradius der Definition
+#[test]
+fn wirkbereiche() {
+    let Some(cat) = catalog() else { return };
+    let mut bp = Blueprint::new_empty("Bereich", GridSize::Large, None, None);
+    let sensor = place(&mut bp, cat, "SensorBlock", "LargeBlockSensor", [0, 0, 0]);
+    let a = bp.block_area(cat, 0, sensor).unwrap();
+    assert_eq!((a.shape, a.min, a.max, a.stored), ("box", [-5.0; 3], [5.0; 3], false));
+    bp.set_terminal_value(cat, &[(0, vec![sensor])], "FieldMin", Some("x"), "12").unwrap();
+    let a = bp.block_area(cat, 0, sensor).unwrap();
+    assert_eq!((a.min[0], a.stored), (-12.0, true));
+    let id = se_core::defs::DefId::new("SafeZoneBlock", "SafeZoneBlock");
+    let Some((def, _)) = cat.blocks.get(&id) else { return };
+    let want: f64 = def.fields["DefaultSafeZoneRadius"].trim().parse().unwrap();
+    let zone = place(&mut bp, cat, "SafeZoneBlock", "SafeZoneBlock", [5, 0, 0]);
+    let a = bp.block_area(cat, 0, zone).unwrap();
+    assert_eq!((a.shape, a.radius, a.stored), ("sphere", want, false));
+}
+
+/// Bohrer (0.21): Abbau-Kugel vor dem Block (vorn = −Z), Radius/Versatz laut Definition
+#[test]
+fn bohrer_bereich() {
+    let Some(cat) = catalog() else { return };
+    let mut bp = Blueprint::new_empty("Bohrer", GridSize::Large, None, None);
+    let d = place(&mut bp, cat, "Drill", "LargeBlockDrill", [0, 0, 0]);
+    let (def, _) = &cat.blocks[&se_core::defs::DefId::new("Drill", "LargeBlockDrill")];
+    let f = |k: &str| -> f64 { def.fields[k].trim().parse().unwrap() };
+    let a = bp.block_area(cat, 0, d).unwrap();
+    assert_eq!((a.kind, a.radius, a.center), ("drill", f("CutOutRadius"), [0.0, 0.0, -f("CutOutOffset")]));
+    assert_eq!(a.second.unwrap().1, f("SensorRadius"));
+    let mult = def.fields.get("DiscardingMultiplier").map_or(3.0, |v| v.trim().parse().unwrap());
+    assert_eq!(a.radius_discard, Some(f("CutOutRadius") * mult));
+}
