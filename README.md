@@ -15,6 +15,18 @@ Blueprint editor for **Space Engineers** – plan, view and edit ships, rovers a
 - **Mods** are supported; DLC blocks only if you own the DLC.
 - English and German.
 
+## Screenshots
+
+![Editor with real models](assets/screenshots/en/editor.png)
+
+| | |
+|---|---|
+| ![Look inside](assets/screenshots/en/schnitt.gif)<br>**Look inside** – hide layers, outline stays | ![Build guide](assets/screenshots/en/anleitung.gif)<br>**Build guide** – layer by layer |
+| ![Physics](assets/screenshots/en/physik.png)<br>**Physics** – thrust, weight, hovering, power | ![Block catalog](assets/screenshots/en/katalog-vorschau.gif)<br>**Block catalog** with 3D preview |
+| ![Mods](assets/screenshots/en/mods.png)<br>**Mods** – load order like in the game | ![Settings](assets/screenshots/en/einstellungen.png)<br>**Settings** – language, owned DLCs |
+
+Full guide in the [wiki](https://github.com/Marcel1853/se-designer/wiki).
+
 ## Requirements
 
 - An installed copy of **Space Engineers** (Steam). SE Designer only reads the game data and ships no game files.

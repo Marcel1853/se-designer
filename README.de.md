@@ -15,6 +15,18 @@ bearbeiten. [English](README.md)
 - **Mods** werden unterstützt; DLC-Blöcke nur, wenn du das DLC besitzt.
 - Deutsch und Englisch.
 
+## Bilder
+
+![Editor mit echten Modellen](assets/screenshots/de/editor.png)
+
+| | |
+|---|---|
+| ![Ins Innere schauen](assets/screenshots/de/schnitt.gif)<br>**Ins Innere schauen** – Ebenen ausblenden, Umriss bleibt | ![Bauanleitung](assets/screenshots/de/anleitung.gif)<br>**Bauanleitung** – Ebene für Ebene |
+| ![Physik](assets/screenshots/de/physik.png)<br>**Physik** – Schub, Gewicht, Schweben, Strom | ![Blockkatalog](assets/screenshots/de/katalog-vorschau.gif)<br>**Blockkatalog** mit 3D-Vorschau |
+| ![Mods](assets/screenshots/de/mods.png)<br>**Mods** – Reihenfolge wie im Spiel | ![Einstellungen](assets/screenshots/de/einstellungen.png)<br>**Einstellungen** – Sprache, eigene DLCs |
+
+Ausführliche Anleitung im [Wiki](https://github.com/Marcel1853/se-designer/wiki).
+
 ## Voraussetzungen
 
 - Eine installierte Kopie von **Space Engineers** (Steam). SE Designer liest die Spieldaten nur und liefert keine
