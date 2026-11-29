@@ -1,53 +1,56 @@
 # SE Designer
 
-*[Deutsche Version](README.de.md)*
+Blueprint editor for **Space Engineers** – plan, view and edit ships, rovers and stations outside the game.
+[Deutsch](README.de.md)
 
-Blueprint editor for **Space Engineers**: plan, build and check ships and stations outside the game.
-Will it lift off on planet X? Is there enough thrust in every direction? What does it cost to build?
+## Features
 
-> **Status: phase 3 of 7.** Game data, block catalog, mods, blueprints (open, view, save losslessly) and the
-> editor are done. Calculations and build guide follow in the next phases.
+- **Open and edit blueprints**: place, rotate, mirror, paint and copy blocks – with undo. Saving is lossless and a
+  backup is made before overwriting.
+- **Real 3D models** of the game's blocks, symmetry mode and mount points like in the game.
+- **Physics**: mass, centre of mass, thrust per direction, hovering on planets, power, hydrogen, gyroscopes, rovers.
+- **Airtightness**: rooms, leaks, fill times, oxygen tanks.
+- **Build guide**: layer by layer or step by step, bill of materials, export.
+- **All terminal settings** of blocks, fill inventories, edit scripts.
+- **Mods** are supported; DLC blocks only if you own the DLC.
+- English and German.
 
-## What works so far
+## Requirements
 
-- **Blueprints**: open local and workshop blueprints and view them in 3D (placeholder boxes with correct size,
-  orientation and color, all grids and subgrids). Saving is lossless, with automatic backup.
-- **Editor**: place, delete, rotate, mirror (game rules), copy/paste blocks, undo/redo, new blueprints.
-  Blender-style camera.
-- **DLCs**: set which DLCs you own. Catalog and blueprints show what you can build; blocks from missing DLCs
-  cannot be placed.
-- **Block catalog**: all blocks from the game and from active mods, searchable, with grid size, dimensions,
-  mass (from components), component list and source.
-- **Mods**: enable them, set the load order or take the mod list of a world. Later mods override earlier
-  ones, exactly as in the game. Mods with C# scripts are marked: only their base values from the `.sbc`
-  files are shown.
-- **Bilingual**: German and English, switchable without restart. Block and component names come from the
-  game's or mod's language files.
-- **Paths** are detected automatically (all Steam libraries, Proton on Linux) and can be overridden.
+- An installed copy of **Space Engineers** (Steam). SE Designer only reads the game data and ships no game files.
+- Linux or Windows 10/11. **Windows is untested so far.**
 
-## No game files included
+## Installation
 
-Nothing from the game is shipped. Everything is read at runtime from your installation.
+Download the file for your system from [Releases](https://github.com/Marcel1853/se-designer/releases):
 
-## Platforms
+| File | For |
+|---|---|
+| `.deb` | Ubuntu, Debian, Linux Mint, Pop!_OS |
+| `.rpm` | Fedora, openSUSE |
+| `.AppImage` | any Linux distribution (make executable and run) |
+| `.exe` / `.msi` | Windows |
 
-- **Linux** (Steam + Proton): tested.
-- **Windows**: built in, but **untested**.
+On first start SE Designer looks for the game installation itself; otherwise set the path under *Settings*.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome – please open an
+[issue](https://github.com/Marcel1853/se-designer/issues) or a pull request.
 
 ## Building
 
-Requirements: Rust (stable), Node.js, on Linux the Tauri dependencies (WebKitGTK 4.1).
+Install Rust (stable), Node.js 22 and the Tauri prerequisites ([tauri.app](https://tauri.app)), then:
 
-```bash
-npm install
-npx tauri dev          # development
-npx tauri build        # installer package
-tools/test-all.sh      # all checks
+```sh
+npm ci
+cargo install tauri-cli --version "^2" --locked
+cd crates/app && cargo tauri build
 ```
 
-## Layout
+## License
 
-- `crates/core` – logic without UI (game data, catalog, later blueprints and physics)
-- `crates/app` – Tauri application
-- `ui/` – user interface (TypeScript, later Three.js for the 3D view)
-- `tools/` – check and test scripts
+All rights reserved – not open source. Viewing, using, building for yourself and submitting contributions is
+allowed; distributing modified versions or passing it off as your own is not. See [LICENSE](LICENSE) (German).
+
+Space Engineers is a trademark of Keen Software House. SE Designer is an unofficial fan tool.

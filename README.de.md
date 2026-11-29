@@ -1,53 +1,57 @@
 # SE Designer
 
-*[English version](README.md)*
+Blaupausen-Editor für **Space Engineers** – Schiffe, Rover und Stationen außerhalb des Spiels planen, ansehen und
+bearbeiten. [English](README.md)
 
-Blaupausen-Editor für **Space Engineers**: Schiffe und Stationen außerhalb des Spiels planen, bauen und
-prüfen. Hebt das Schiff auf Planet X ab? Reicht der Schub in jede Richtung? Was kostet der Bau?
+## Was SE Designer kann
 
-> **Stand: Phase 3 von 7.** Spieldaten, Blockkatalog, Mods, Blaupausen (öffnen, ansehen, verlustfrei speichern) und
-> der Editor sind fertig. Berechnungen und Bauanleitung kommen in den nächsten Phasen.
+- **Blaupausen öffnen und bearbeiten**: Blöcke setzen, drehen, spiegeln, anmalen, kopieren – mit Rückgängig.
+  Gespeichert wird verlustfrei; vor dem Überschreiben wird eine Sicherung angelegt.
+- **Echte 3D-Modelle** der Spielblöcke, Spiegelmodus und Montagepunkte wie im Spiel.
+- **Physik**: Masse, Schwerpunkt, Schub je Richtung, Schweben auf Planeten, Strom, Wasserstoff, Gyroskope, Rover.
+- **Luftdichtheit**: Räume, Lecks, Füllzeiten, Sauerstofftanks.
+- **Bauanleitung**: Ebene für Ebene oder Schritt für Schritt, Stückliste, Export.
+- **Alle Terminal-Einstellungen** der Blöcke, Inventare befüllen, Skripte bearbeiten.
+- **Mods** werden unterstützt; DLC-Blöcke nur, wenn du das DLC besitzt.
+- Deutsch und Englisch.
 
-## Was schon geht
+## Voraussetzungen
 
-- **Blaupausen**: lokale und Workshop-Blaupausen öffnen und in 3D ansehen (Platzhalterquader in richtiger Größe,
-  Ausrichtung und Farbe, alle Grids und Subgrids). Speichern ist verlustfrei, mit automatischem Backup.
-- **Editor**: Blöcke platzieren, löschen, drehen, spiegeln (Regeln wie im Spiel), kopieren/einfügen, Undo/Redo,
-  neue Blaupausen. Kamera wie in Blender.
-- **DLCs**: Lege fest, welche DLCs du hast. Katalog und Blaupausen zeigen, was du bauen kannst; Blöcke aus
-  fehlenden DLCs lassen sich nicht platzieren.
-- **Blockkatalog**: alle Blöcke aus dem Spiel und aus aktiven Mods, durchsuchbar, mit Grid-Größe, Abmessung,
-  Masse (aus den Komponenten), Komponentenliste und Herkunft.
-- **Mods**: aktivieren, Ladereihenfolge festlegen oder die Mod-Liste einer Welt übernehmen. Spätere Mods
-  überschreiben frühere, genau wie im Spiel. Mods mit C#-Skripten werden gekennzeichnet: Angezeigt werden
-  nur ihre Grundwerte aus den `.sbc`-Dateien.
-- **Zweisprachig**: Deutsch und Englisch, umschaltbar ohne Neustart. Block- und Komponentennamen kommen aus
-  den Sprachdateien des Spiels bzw. der Mods.
-- **Pfade** werden automatisch erkannt (alle Steam-Bibliotheken, Proton unter Linux) und lassen sich überschreiben.
+- Eine installierte Kopie von **Space Engineers** (Steam). SE Designer liest die Spieldaten nur und liefert keine
+  Spieldateien mit.
+- Linux oder Windows 10/11. **Windows ist bisher ungetestet.**
 
-## Keine Spieldateien enthalten
+## Installation
 
-Das Programm liefert nichts aus dem Spiel mit. Alles wird zur Laufzeit aus deiner Installation gelesen.
+Unter [Releases](https://github.com/Marcel1853/se-designer/releases) die passende Datei herunterladen:
 
-## Plattformen
+| Datei | Für |
+|---|---|
+| `.deb` | Ubuntu, Debian, Linux Mint, Pop!_OS |
+| `.rpm` | Fedora, openSUSE |
+| `.AppImage` | alle Linux-Distributionen (ausführbar machen und starten) |
+| `.exe` / `.msi` | Windows |
 
-- **Linux** (Steam + Proton): getestet.
-- **Windows**: eingebaut, aber **ungetestet**.
+Beim ersten Start sucht SE Designer die Spielinstallation selbst; sonst unter *Einstellungen* den Pfad angeben.
+
+## Mitmachen
+
+Fehlerberichte, Ideen und Pull Requests sind willkommen – bitte als
+[Issue](https://github.com/Marcel1853/se-designer/issues) oder Pull Request.
 
 ## Selbst bauen
 
-Voraussetzungen: Rust (stable), Node.js, unter Linux die Tauri-Abhängigkeiten (WebKitGTK 4.1).
+Rust (stabil), Node.js 22 und die Tauri-Voraussetzungen ([tauri.app](https://tauri.app)) installieren, dann:
 
-```bash
-npm install
-npx tauri dev          # Entwicklung
-npx tauri build        # Installationspaket
-tools/test-all.sh      # alle Prüfungen
+```sh
+npm ci
+cargo install tauri-cli --version "^2" --locked
+cd crates/app && cargo tauri build
 ```
 
-## Aufbau
+## Lizenz
 
-- `crates/core` – Logik ohne Oberfläche (Spieldaten, Katalog, später Blaupausen und Physik)
-- `crates/app` – Tauri-Anwendung
-- `ui/` – Oberfläche (TypeScript, später Three.js für die 3D-Ansicht)
-- `tools/` – Prüf- und Testskripte
+Alle Rechte vorbehalten – kein Open Source. Ansehen, benutzen, für sich selbst bauen und Beiträge einreichen ist
+erlaubt; veränderte Versionen weitergeben oder als eigenes Werk ausgeben nicht. Details in [LICENSE](LICENSE).
+
+Space Engineers ist eine Marke von Keen Software House. SE Designer ist ein inoffizielles Fan-Werkzeug.
