@@ -201,3 +201,31 @@ fn bohrer_bereich() {
     let mult = def.fields.get("DiscardingMultiplier").map_or(3.0, |v| v.trim().parse().unwrap());
     assert_eq!(a.radius_discard, Some(f("CutOutRadius") * mult));
 }
+
+/// Safe Zone einstellen (0.21.1): Zone wird im Block angelegt, Radius begrenzt, Form/Größe, Undo byte-genau
+#[test]
+fn safe_zone_einstellen() {
+    let Some(cat) = catalog() else { return };
+    let id = se_core::defs::DefId::new("SafeZoneBlock", "SafeZoneBlock");
+    let Some((def, _)) = cat.blocks.get(&id) else { return };
+    let max: f64 = def.fields["MaxSafeZoneRadius"].trim().parse().unwrap();
+    let mut bp = Blueprint::new_empty("Zone", GridSize::Large, None, None);
+    let z = place(&mut bp, cat, "SafeZoneBlock", "SafeZoneBlock", [0, 0, 0]);
+    let before = bp.doc.to_bytes();
+    let ch = |r: Option<f64>, s: Option<&str>, size: Option<[f64; 3]>| se_core::blueprint::edit::SafeZoneChange { radius: r, shape: s.map(str::to_string), size };
+    bp.set_safe_zone(cat, &[(0, vec![z])], &ch(Some(250.0), None, None)).unwrap();
+    let a = bp.block_area(cat, 0, z).unwrap();
+    assert_eq!((a.radius, a.stored, a.shape), (250.0, true, "sphere"));
+    let text = String::from_utf8(bp.doc.to_bytes()).unwrap();
+    assert!(text.contains("<TypeId>MySafeZoneComponent</TypeId>") && text.contains("<Radius>250</Radius>"));
+    bp.set_safe_zone(cat, &[(0, vec![z])], &ch(Some(99999.0), None, None)).unwrap();
+    assert_eq!(bp.block_area(cat, 0, z).unwrap().radius, max, "auf MaxSafeZoneRadius begrenzt");
+    bp.set_safe_zone(cat, &[(0, vec![z])], &ch(None, Some("Box"), Some([100.0, 40.0, 60.0]))).unwrap();
+    let a = bp.block_area(cat, 0, z).unwrap();
+    assert_eq!((a.shape, a.max), ("box", [50.0, 20.0, 30.0]));
+    assert_eq!(String::from_utf8(bp.doc.to_bytes()).unwrap().matches("MySafeZoneComponent").count(), 1, "Komponente nur einmal");
+    for _ in 0..3 {
+        bp.undo();
+    }
+    assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
+}

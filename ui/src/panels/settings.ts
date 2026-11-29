@@ -51,10 +51,10 @@ export class SettingsPanel {
         set(this.dlcs.map((x) => x.id).filter((id) => owned.has(id)));
       });
       const ev = evidence(d.id);
-      list.append(h("label", { class: "check" }, c,
-        h("span", {}, d.name[l],
-          h("span", { class: "hint small" }, ` · ${t("settings.dlcBlocks", { count: d.blockCount })}`),
-          ev ? h("span", { class: "ok small" }, ` · ${ev}`) : "")));
+      // fester Aufbau je Eintrag: Name oben, Blockzahl und Fundstelle klein darunter (keine springenden Zeilen)
+      list.append(h("label", { class: "check dlc-item" }, c,
+        h("span", { class: "dlc-text" }, h("span", {}, d.name[l]),
+          h("span", { class: "hint small" }, t("settings.dlcBlocks", { count: d.blockCount }), ev ? h("span", { class: "ok" }, ` · ${ev}`) : ""))));
     }
     const suggested = this.dlcs.map((d) => d.id).filter((id) => this.suggestion[id]);
     box.append(
@@ -129,24 +129,23 @@ export class SettingsPanel {
     const field = (label: string, input: HTMLElement, button: HTMLElement, hint: string) =>
       h("div", { class: "field" }, h("label", {}, label), h("div", { class: "row" }, input, button), h("div", { class: "hint small mono" }, hint));
 
-    this.el.append(
-      h("h3", {}, t("settings.language")),
-      h("div", { class: "field" }, langSel),
-      h("h3", {}, t("settings.dlcs")),
-      this.renderDlcs(s),
-      h("h3", {}, t("settings.paths")),
-      h("p", { class: "hint" }, t("settings.pathsIntro")),
-      field(t("settings.gameData"), gameInput, chooser(gameInput, false), detectedText(p.detected.gameData)),
-      field(t("settings.workshop"), wsInput, chooser(wsInput, true), detectedText(p.detected.workshop)),
-      field(t("settings.blueprints"), bpInput, chooser(bpInput, true), detectedText(p.detected.blueprints)),
-      h("div", { class: "hint small" }, `${t("settings.libraries")}: `, h("span", { class: "mono" }, p.detected.libraries.join(", ") || "–")),
-      h("p", { class: "hint small" }, t("app.windowsUntested")),
-      h("div", { class: "row" }, save, this.message ? h("span", { class: "ok" }, this.message) : null),
-      h("h3", {}, t("settings.updateTitle")),
-      this.updateBox(s),
-      h("h3", {}, t("settings.removeTitle")),
-      this.removeBox(),
-    );
+    // Abschnitte als Karten im Raster (nutzt die ganze Breite; DLCs und Pfade über die volle Breite)
+    const card = (title: string, wide: boolean, ...c: Array<Node | string | null>) =>
+      h("div", { class: wide ? "set-card wide" : "set-card" }, h("h3", {}, title), ...c);
+    this.el.append(h("div", { class: "set-grid" },
+      card(t("settings.language"), false, h("div", { class: "field" }, langSel),
+        h("h3", {}, t("settings.updateTitle")), this.updateBox(s)),
+      card(t("settings.paths"), false,
+        h("p", { class: "hint" }, t("settings.pathsIntro")),
+        field(t("settings.gameData"), gameInput, chooser(gameInput, false), detectedText(p.detected.gameData)),
+        field(t("settings.workshop"), wsInput, chooser(wsInput, true), detectedText(p.detected.workshop)),
+        field(t("settings.blueprints"), bpInput, chooser(bpInput, true), detectedText(p.detected.blueprints)),
+        h("div", { class: "hint small" }, `${t("settings.libraries")}: `, h("span", { class: "mono" }, p.detected.libraries.join(", ") || "–")),
+        h("p", { class: "hint small" }, t("app.windowsUntested")),
+        h("div", { class: "row" }, save, this.message ? h("span", { class: "ok" }, this.message) : null)),
+      card(t("settings.removeTitle"), false, this.removeBox()),
+      card(t("settings.dlcs"), true, this.renderDlcs(s)),
+    ));
   }
 
   /** Ergebnis der Update-Prüfung übernehmen (auch von der Prüfung beim Start) */

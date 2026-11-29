@@ -94,7 +94,7 @@ fn fmt_amount(type_id: &str, v: f64) -> String {
     }
 }
 
-fn indent_of(doc: &LDoc, parent: &LElement, idx: usize) -> String {
+pub(super) fn indent_of(doc: &LDoc, parent: &LElement, idx: usize) -> String {
     idx.checked_sub(1)
         .and_then(|p| doc.raw_text(&parent.children[p]))
         .filter(|t| t.trim().is_empty())
@@ -102,7 +102,7 @@ fn indent_of(doc: &LDoc, parent: &LElement, idx: usize) -> String {
         .to_string()
 }
 
-fn wrap_parse(xml: &str) -> Option<LElement> {
+pub(super) fn wrap_parse(xml: &str) -> Option<LElement> {
     let w = element_from_snippet(&format!("<w xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">{xml}</w>")).ok()?;
     w.children.into_iter().find_map(|n| match n {
         LNode::Element(e) => Some(e),

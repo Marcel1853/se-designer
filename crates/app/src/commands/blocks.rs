@@ -157,6 +157,13 @@ pub fn set_inventory_amount(state: tauri::State<AppState>, selection: Vec<(usize
     with_bp(&state, |bp, cat, _| bp.set_inventory_amount(cat, &selection, slot, &id, amount).map(|_| EditResult { blocks: blocks.clone(), ..Default::default() }))
 }
 
+/// Safe Zone: Radius, Form, Größe setzen (0.21.1)
+#[tauri::command]
+pub fn set_safe_zone(state: tauri::State<AppState>, selection: Vec<(usize, Vec<usize>)>, change: se_core::blueprint::edit::SafeZoneChange) -> CmdResult<EditResponse> {
+    let first: Vec<usize> = selection.first().map(|(_, b)| b.clone()).unwrap_or_default();
+    with_bp(&state, |bp, cat, _| bp.set_safe_zone(cat, &selection, &change).map(|_| EditResult { blocks: first.clone(), ..Default::default() }))
+}
+
 /// Terminal-Einstellung mit Umrechnung bzw. als Vektor-Bestandteil setzen (Phase 17); `value` wie im Terminal
 #[tauri::command]
 pub fn set_terminal_value(state: tauri::State<AppState>, selection: Vec<(usize, Vec<usize>)>, field: String, component: Option<String>, value: String) -> CmdResult<EditResponse> {

@@ -46,6 +46,7 @@ case " $* " in *" --ui "*)
     tools/testblaupause.sh private/test-blöcke/spiegeln/bp.sbc --filter LargeBlockArmorBlock --max 1 --ebenen > /dev/null   # „spiegeln“
     tools/testblaupause.sh private/test-blöcke/inventar/bp.sbc --filter LargeBlockSmallContainer --max 1 > /dev/null   # „inventar“
     tools/testblaupause.sh private/test-blöcke/sensor/bp.sbc --filter SensorBlock/LargeBlockSensor --max 1 > /dev/null   # „terminal“
+    tools/testblaupause.sh private/test-blöcke/zone/bp.sbc --filter SafeZoneBlock/SafeZoneBlock --max 1 > /dev/null   # „sicherheitszone“
     tools/testblaupause.sh private/test-blöcke/rotor/bp.sbc --filter MotorStator/LargeStator --max 1 > /dev/null   # „terminal-winkel“
     for f in tools/ui-abläufe/*.txt; do
       n="$(basename "$f" .txt)"
@@ -58,6 +59,7 @@ case " $* " in *" --ui "*)
       fi
       run "ui-$n" "Oberfläche: $n" tools/ui-test.py "$f" --aus "$OUT/ui-$n"
       grep -c "^ok" "$OUT/ui-$n.log" | sed 's/^/       /; s/$/ Schritte ok/'
+      grep -m2 "^FEHLER" "$OUT/ui-$n.log" | sed 's/^/       /'
     done
   fi
 esac

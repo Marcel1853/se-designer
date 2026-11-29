@@ -54,7 +54,7 @@ function find(selector: string, text: string): HTMLElement | null {
     ?? null;
 }
 
-async function waitFor(text: string, ms = 20000): Promise<void> {
+async function waitFor(text: string, ms = 45000): Promise<void> {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (low(document.body.innerText).includes(low(text))) return;

@@ -233,7 +233,11 @@
       "emptyGrid": "A grid has no blocks – the game doesn't save blueprints like that. Please place blocks or undo.",
       "clipboard": "The clipboard is empty.",
       "other": "Error: {{error}}",
-      "notAttached": "The block does not attach there – no connection via mount points (green areas show where it can attach)."
+      "notAttached": "The block does not attach there – no connection via mount points (green areas show where it can attach).",
+      "inventoryFull": "That no longer fits – the inventory is full ({{detail}}).",
+      "itemNotAllowed": "This item does not fit in this inventory ({{item}}).",
+      "fieldNotEditable": "This setting can't be changed here ({{field}}).",
+      "noSuchBlock": "The block no longer exists."
     },
     "openList": "Open blueprint …",
     "saveAsName": "Name of the new blueprint",
@@ -704,7 +708,18 @@
       "safeZone": "Safe zone shown in the view: {{size}} (orange).",
       "drill": "Mining range shown in the view: left click (collecting) {{size}} – solid red; right click (not collecting) radius {{discard}} m – pale red; ore detection radius {{sensor}} m – yellow grid."
     },
-    "areaDefault": "Definition default – not stored in the blueprint."
+    "areaDefault": "Definition default – not stored in the blueprint.",
+    "zone": {
+      "title": "Safe zone",
+      "shape": "Shape",
+      "Sphere": "Sphere",
+      "Box": "Box",
+      "radius": "Radius",
+      "sizeX": "Width",
+      "sizeY": "Height",
+      "sizeZ": "Depth",
+      "note": "Stored in the block the way the game does. The zone starts switched off – switch it on in the game."
+    }
   },
   "air": {
     "title": "Air",

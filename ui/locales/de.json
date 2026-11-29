@@ -233,7 +233,11 @@
       "emptyGrid": "Ein Grid hat keine Blöcke – so speichert das Spiel keine Blaupause. Bitte Blöcke setzen oder rückgängig machen.",
       "clipboard": "Die Zwischenablage ist leer.",
       "other": "Fehler: {{error}}",
-      "notAttached": "Der Block hält dort nicht – keine Verbindung über Montagepunkte (grüne Flächen zeigen, wo er andocken kann)."
+      "notAttached": "Der Block hält dort nicht – keine Verbindung über Montagepunkte (grüne Flächen zeigen, wo er andocken kann).",
+      "inventoryFull": "Das passt nicht mehr hinein – das Inventar ist voll ({{detail}}).",
+      "itemNotAllowed": "Dieser Gegenstand passt nicht in dieses Inventar ({{item}}).",
+      "fieldNotEditable": "Diese Einstellung lässt sich hier nicht ändern ({{field}}).",
+      "noSuchBlock": "Den Block gibt es nicht mehr."
     },
     "openList": "Blaupause öffnen …",
     "saveAsName": "Name der neuen Blaupause",
@@ -704,7 +708,18 @@
       "safeZone": "Safe Zone in der Ansicht: {{size}} (orange).",
       "drill": "Abbaubereich in der Ansicht: Linksklick (mit Einsammeln) {{size}} – kräftig rot; Rechtsklick (ohne Einsammeln) Radius {{discard}} m – blass rot; Erz-Erkennung Radius {{sensor}} m – gelbes Gitter."
     },
-    "areaDefault": "Standard der Definition – nicht in der Blaupause gespeichert."
+    "areaDefault": "Standard der Definition – nicht in der Blaupause gespeichert.",
+    "zone": {
+      "title": "Sicherheitszone",
+      "shape": "Form",
+      "Sphere": "Kugel",
+      "Box": "Quader",
+      "radius": "Radius",
+      "sizeX": "Breite",
+      "sizeY": "Höhe",
+      "sizeZ": "Tiefe",
+      "note": "Wird im Block gespeichert wie vom Spiel. Die Zone startet ausgeschaltet – im Spiel einschalten."
+    }
   },
   "air": {
     "title": "Luft",
