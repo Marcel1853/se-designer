@@ -88,7 +88,17 @@ ol.mod-list li::before { counter-increment: n; content: counter(n) "."; color: v
 .mod-meta { font-size: 12px; color: var(--muted); }
 .actions { display: flex; gap: 4px; }
 
-.settings { max-width: 900px; }
+.settings { max-width: none; }
+.set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; align-items: stretch; }
+.dlc-item { display: flex; align-items: flex-start; gap: 8px; }
+.dlc-item input { margin-top: 3px; }
+.dlc-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.set-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.set-card.wide { grid-column: 1 / -1; }
+.set-card h3 { margin: 0; }
+.set-card h3 + * { margin-top: 0; }
+.set-card > h3:not(:first-child) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.set-card .field input[type=text] { min-width: 0; flex: 1; }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .field label { color: var(--muted); }
 .row { display: flex; gap: 8px; align-items: flex-start; }
@@ -131,7 +141,7 @@ td.source { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-s
 
 /* DLC-Einstellungen */
 .dlc-settings { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.dlc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 16px; }
+.dlc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 16px; align-items: start; }
 
 /* Editor */
 .left-tabs { display: flex; border-bottom: 1px solid var(--line); }

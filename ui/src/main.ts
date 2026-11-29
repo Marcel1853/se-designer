@@ -64,7 +64,7 @@ testHooks.resetSides = () => editor.resetSides();
 testHooks.resetSections = () => editor.resetSections();
 testHooks.open = async (path) => {
   showTab("editor");
-  await editor.open({ path, name: path.split(/[\\/]/).slice(-2, -1)[0] ?? path } as BlueprintEntry);
+  await editor.open({ path, name: path.split(/[\\/]/).slice(-2, -1)[0] ?? path } as BlueprintEntry, true);
 };
 editor.onSaved = (path) => {
   blueprints.openedPath = path;

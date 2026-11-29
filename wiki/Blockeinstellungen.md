@@ -14,3 +14,6 @@ Wählst du einen **Sensor** aus, zeigt die Ansicht seinen Erfassungsbereich als 
 die Reichweiten einstellst. Eine **Safe Zone** erscheint als orange Kugel bzw. Quader in der gespeicherten Größe
 (sonst der Standardradius). Bei einem **Bohrer** siehst du den Abbaubereich: Linksklick (mit Einsammeln) kräftig rot,
 Rechtsklick (ohne Einsammeln, größer) blass rot, Erz-Erkennung als gelbes Gitter.
+
+Bei einer **Sicherheitszone** stellst du Form (Kugel/Quader), Radius bzw. Breite/Höhe/Tiefe direkt in den
+Eigenschaften ein – gespeichert wie vom Spiel. Die Zone startet ausgeschaltet; im Spiel einschalten.

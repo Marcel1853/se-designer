@@ -65,6 +65,7 @@ pub fn run() {
             commands::blocks::block_inventory,
             commands::blocks::set_inventory_amount,
             commands::blocks::set_terminal_value,
+            commands::blocks::set_safe_zone,
             commands::models::model_texture,
             commands::models::model_normal,
             commands::models::skins,

@@ -406,7 +406,7 @@ export interface BlockSettings {
   hasStorage: boolean;
 }
 export interface BlockArea { shape: "box" | "sphere"; min: [number, number, number]; max: [number, number, number]; radius: number; center: [number, number, number];
-  second: [[number, number, number], number] | null; radiusDiscard: number | null; kind: "sensor" | "safeZone" | "drill"; stored: boolean }
+  second: [[number, number, number], number] | null; radiusDiscard: number | null; radiusLimits: [number, number] | null; kind: "sensor" | "safeZone" | "drill"; stored: boolean }
 export interface SettingsChange { customName?: string; customData?: string; program?: string; defaultArgument?: string; clearStorage?: boolean }
 export interface GroupView { name: string; blocks: number[]; missing: number }
 
@@ -456,6 +456,9 @@ export interface TermSetting {
 export interface InventoryInfo { slots: InvSlot[]; choices: ItemInfo[][] }
 
 export const api = {
+  /** Safe Zone: Radius, Form („Sphere“/„Box“), Kantenlängen setzen */
+  setSafeZone: (selection: Array<[number, number[]]>, change: { radius?: number; shape?: string; size?: [number, number, number] }) =>
+    invoke<EditResponse>("set_safe_zone", { selection, change }),
   appVersion: () => invoke<string>("app_version"),
   checkUpdate: () => invoke<UpdateInfo>("check_update"),
   /** Update installieren; Ergebnis „restart“ (beendet sich) oder Pfad der geladenen Datei */

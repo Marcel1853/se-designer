@@ -32,6 +32,8 @@ pub struct BlockArea {
     pub second: Option<([f64; 3], f64)>,
     /// Bohrer: Radius beim Abbauen ohne Einsammeln (Rechtsklick)
     pub radius_discard: Option<f64>,
+    /// Safe Zone: Grenzen des Radius (Größe X/Y/Z: Min … Max · 2), `MySafeZoneBlock.InitControlsStatic`
+    pub radius_limits: Option<(f64, f64)>,
     /// „sensor“ oder „safeZone“
     pub kind: &'static str,
     /// Wert stammt aus der Blaupause (false = Standard der Definition)
@@ -79,6 +81,7 @@ impl Blueprint {
                     center: [0.0; 3],
                     second: None,
                     radius_discard: None,
+                    radius_limits: None,
                     kind: "sensor",
                 })
             }
@@ -89,14 +92,14 @@ impl Blueprint {
                 let shape = zone.and_then(|z| self.doc.child_text(z, "Shape")).filter(|s| s.trim() == "Box").map_or("sphere", |_| "box");
                 let size = zone.and_then(|z| z.child("Size")).and_then(|s| Some([num(&self.doc, s, "X")?, num(&self.doc, s, "Y")?, num(&self.doc, s, "Z")?]));
                 let half = size.unwrap_or([radius * 2.0; 3]).map(|v| v / 2.0);
-                Some(BlockArea { shape, min: half.map(|v| -v), max: half, radius, center: [0.0; 3], second: None, radius_discard: None, kind: "safeZone", stored: zone.is_some() })
+                Some(BlockArea { shape, min: half.map(|v| -v), max: half, radius, center: [0.0; 3], second: None, radius_discard: None, radius_limits: Some((rmin, rmax)), kind: "safeZone", stored: zone.is_some() })
             }
             "Drill" => {
                 // vorn = −Z in Blockkoordinaten
                 let (r, o) = (field("CutOutRadius")?, field("CutOutOffset").unwrap_or(0.0));
                 let sensor = field("SensorRadius").map(|sr| ([0.0, 0.0, -field("SensorOffset").unwrap_or(0.0)], sr));
                 let discard = r * field("DiscardingMultiplier").unwrap_or(3.0);
-                Some(BlockArea { shape: "sphere", min: [0.0; 3], max: [0.0; 3], radius: r, center: [0.0, 0.0, -o], second: sensor, radius_discard: Some(discard), kind: "drill", stored: false })
+                Some(BlockArea { shape: "sphere", min: [0.0; 3], max: [0.0; 3], radius: r, center: [0.0, 0.0, -o], second: sensor, radius_discard: Some(discard), radius_limits: None, kind: "drill", stored: false })
             }
             _ => None,
         }

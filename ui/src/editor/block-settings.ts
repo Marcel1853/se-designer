@@ -95,6 +95,7 @@ export class BlockSettingsView {
     if (a) {
       const size = a.shape === "sphere" ? t("blockset.areaSphere", { r: fmtNumber(a.radius, 1) })
         : t("blockset.areaBox", { x: fmtNumber(a.max[0] - a.min[0], 1), y: fmtNumber(a.max[1] - a.min[1], 1), z: fmtNumber(a.max[2] - a.min[2], 1) });
+      if (a.kind === "safeZone" && a.radiusLimits) this.blockEl.append(this.safeZoneBox(grid, block, a));
       this.blockEl.append(h("p", { class: "hint small" }, t(`blockset.area.${a.kind}`, { size, sensor: a.second ? fmtNumber(a.second[1], 1) : "", discard: fmtNumber(a.radiusDiscard ?? 0, 1) }), " ",
         a.stored || a.kind === "drill" ? "" : t("blockset.areaDefault")));
     }
@@ -134,6 +135,35 @@ export class BlockSettingsView {
     arg.addEventListener("change", () => void this.change(grid, block, { defaultArgument: arg.value }));
     box.append(h("label", { class: "phys-field" }, h("span", { class: "hint small" }, t("blockset.argument")), arg));
     return box;
+  }
+
+  /** Safe Zone einstellen (0.21.1): Form, Radius, Größe – Grenzen wie die Regler im Spiel */
+  private safeZoneBox(grid: number, block: number, a: BlockArea): HTMLElement {
+    const [rmin, rmax] = a.radiusLimits!;
+    const send = async (change: { radius?: number; shape?: string; size?: [number, number, number] }) => {
+      try {
+        this.ctx.apply(await api.setSafeZone([[grid, [block]]], change), [[grid, block]]);
+        this.ctx.status(t("blockset.saved"), "ok");
+      } catch (e) { this.ctx.status(String(e), "error"); }
+    };
+    const numField = (label: string, value: number, min: number, max: number, on: (v: number) => void) => {
+      const n = h("input", { type: "number", value: String(Math.round(value * 10) / 10), min: String(min), max: String(max), step: "1", class: "term-num" });
+      const r = h("input", { type: "range", value: String(value), min: String(min), max: String(max), step: "1", class: "term-range" });
+      r.addEventListener("input", () => { n.value = r.value; });
+      r.addEventListener("change", () => on(Number(r.value)));
+      n.addEventListener("change", () => { const v = Math.min(max, Math.max(min, Number(n.value) || min)); on(v); });
+      return h("label", { class: "phys-field" }, h("span", { class: "hint small" }, `${label} (${fmtNumber(min, 0)}–${fmtNumber(max, 0)} m)`), h("div", { class: "term-slider" }, r, n));
+    };
+    const shape = h("select", {}, ...(["Sphere", "Box"] as const).map((v) => h("option", { value: v, selected: (a.shape === "box") === (v === "Box") }, t(`blockset.zone.${v}`))));
+    shape.addEventListener("change", () => void send({ shape: shape.value }));
+    const size: [number, number, number] = [a.max[0] - a.min[0], a.max[1] - a.min[1], a.max[2] - a.min[2]];
+    const parts: HTMLElement[] = [h("label", { class: "phys-field" }, h("span", { class: "hint small" }, t("blockset.zone.shape")), shape)];
+    if (a.shape === "sphere") parts.push(numField(t("blockset.zone.radius"), a.radius, rmin, rmax, (v) => void send({ radius: v })));
+    else ["X", "Y", "Z"].forEach((k, i) => parts.push(numField(t(`blockset.zone.size${k}`), size[i], rmin, rmax * 2, (v) => {
+      const s = [...size] as [number, number, number]; s[i] = v; void send({ size: s });
+    })));
+    return h("div", { class: "bs-script" }, h("div", { class: "phys-head" }, t("blockset.zone.title")), ...parts,
+      h("p", { class: "hint small" }, t("blockset.zone.note")));
   }
 
   private async importScript(setProgram: (p: string) => void): Promise<void> {

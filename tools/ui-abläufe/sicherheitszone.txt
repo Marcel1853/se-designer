@@ -1,0 +1,17 @@
+# Sicherheitszone (0.21.1): Zone im Block einstellen – Radius, dann Quader mit Breite; Anzeige in der Ansicht, Undo.
+öffne private/test-blöcke/zone/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0
+bis Sicherheitszone
+feld Radius (10–500 m) = 120
+bis Kugel, Radius 120
+wahl Quader
+bis Quader 100
+foto quader 50
+dump zone.txt
+taste ctrl+z
+taste ctrl+z
+auswahl 0 0
+bis Kugel, Radius 10
+foto zone 50

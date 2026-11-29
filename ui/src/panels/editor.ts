@@ -214,6 +214,8 @@ export class EditorPanel {
   }
 
   private setStatus(message: string, kind: Kind): void {
+    // Fehler aus dem Kern kommen als JSON ({"code": …}) – lesbar machen
+    if (kind === "error" && message.trim().startsWith("{")) message = this.describeError(message);
     this.status = message;
     this.statusKind = kind;
     this.renderStatus();
@@ -261,6 +263,10 @@ export class EditorPanel {
       approximated: t("editor.approximated", { blocks: list(detail) }),
       copied: t("editor.copied", { count: Number(detail ?? 0) }),
       "workshop-read-only": t("blueprints.workshopReadOnly"),
+      "inventory-full": t("editor.err.inventoryFull", { detail: String(detail ?? "") }),
+      "item-not-allowed": t("editor.err.itemNotAllowed", { item: String(detail ?? "") }),
+      "field-not-editable": t("editor.err.fieldNotEditable", { field: String(detail ?? "") }),
+      "no-such-block": t("editor.err.noSuchBlock"),
     };
     return known[code] ?? t("editor.err.other", { error: raw });
   }
@@ -390,8 +396,9 @@ export class EditorPanel {
   }
 
   /** Blaupause öffnen. Gibt false zurück, wenn der Nutzer ungespeicherte Änderungen behalten will. */
-  async open(e: BlueprintEntry): Promise<boolean> {
-    if (!(await this.confirmDiscard())) return false;
+  /** `force`: ohne Rückfrage „Änderungen verwerfen?“ (nur der Testmodus, dort antwortet niemand) */
+  async open(e: BlueprintEntry, force = false): Promise<boolean> {
+    if (!force && !(await this.confirmDiscard())) return false;
     this.setStatus(t("blueprints.opening", { name: e.name }), "hint");
     try {
       const bp = await withLoading(t("loading.blueprint", { name: e.name }), api.openBlueprint(e.path));

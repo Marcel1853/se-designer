@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.1 – Sicherheitszone einstellen, Einstellungsseite
+
+- Sicherheitszone: Form (Kugel/Quader), Radius (10–500 m) und Breite/Höhe/Tiefe (10–1.000 m) in den Eigenschaften
+  einstellen – gespeichert im Block wie vom Spiel (Grenzen wie die Regler im Spiel). Neue Zonen starten mit dem
+  Standardradius 10 m, wie beim Bauen im Spiel.
+- Einstellungen als Karten über die ganze Breite (Sprache und Updates, Pfade, Entfernen; DLCs darunter), DLC-Liste mit
+  festem Aufbau je Eintrag.
+- Lesbare Fehlermeldungen statt Code, z. B. „Das passt nicht mehr hinein – das Inventar ist voll (5,2 / 5,0 L)“.
+
 ## 0.21.0 – Wirkbereiche und Deinstallation ohne Reste
 
 - Sensor: Erfassungsbereich als blauer Quader in der 3D-Ansicht, sobald der Sensor ausgewählt ist; wächst beim
