@@ -1,0 +1,31 @@
+# Blockeinstellungen (Phase 6): Programmierblock auswählen, Skript-Editor (Phase 19) öffnen/abbrechen, Name und Custom Data ändern, Undo, Gruppe anlegen.
+klick Statische Blockkonstruktion
+bis geöffnet
+klick Programmierblöcke
+bis PB RoadPilot Destination
+klick PB RoadPilot Destination
+bis 5.667 Zeichen
+klick Bearbeiten
+bis R e a d m e
+klick Abbrechen
+bis 5.667 Zeichen
+dump vorher.txt
+feld Name (CustomName) = Test-PB <1>
+bis Geändert
+klick Custom Data
+feld Custom Data = [Test]\nwert=1
+klick Übernehmen
+bis Test-PB <1>
+dump nachher.txt
+taste ctrl+z
+taste ctrl+z
+bis PB RoadPilot Destination
+dump undo.txt
+klick PB RoadPilot Destination
+bis 5.667 Zeichen
+klick Gruppen (Grid
+feld Name der neuen Gruppe = Testgruppe
+klick Aus Auswahl (1)
+bis Testgruppe
+dump gruppen.txt
+foto einstellungen 45

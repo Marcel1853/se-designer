@@ -1,0 +1,14 @@
+target/
+node_modules/
+ui/dist/
+crates/app/gen/schemas/
+
+# Nur lokal: Testkopien von Blaupausen
+private/
+
+# Zugangsdaten nie einchecken
+sudo_pass.env
+*.env
+
+# Eigenes, privates Repo (Pläne, Analysen, Ideen)
+docs/

@@ -1,0 +1,1014 @@
+{
+ "_note": "Von Hand im Spielcode geprüfte Terminal-Einstellungen mit Umrechnung (Stufe 2 der Phase 17). scale: gespeichert = angezeigt × scale; component: Bestandteil eines Vektorfelds (Attribut x/y/z). Fundstellen in „source“; Begründung in docs/analyse/terminal-quellen.md. range: Grenzen/Standard aus <Name Min Max Default> der Definition (fallback = Standard des Definitions-Konstruktors); divDef: zusätzlich durch ein Definitionsfeld geteilt; component groß (X/Y/Z): Kind-Elemente, „rgba“: Farbattribute 0–255; fields: Farbe aus drei Feldern 0–1; unlimited: leer = unbegrenzt; hint: Hinweistext im UI.",
+ "SensorBlock": [
+  {
+   "field": "FieldMin",
+   "component": "x",
+   "scale": -1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldWidthMin",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Left\"; get_LeftExtend = −FieldMin.X; OB-Standard FieldMin (−5,−5,−5); MaxRange-Standard 50 (MyObjectBuilder_SensorBlockDefinition)"
+  },
+  {
+   "field": "FieldMax",
+   "component": "x",
+   "scale": 1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldWidthMax",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Right\"; get_RightExtend = FieldMax.X; OB-Standard FieldMax (5,5,5)"
+  },
+  {
+   "field": "FieldMin",
+   "component": "y",
+   "scale": -1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldHeightMin",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Bottom\"; −FieldMin.Y"
+  },
+  {
+   "field": "FieldMax",
+   "component": "y",
+   "scale": 1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldHeightMax",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Top\"; FieldMax.Y"
+  },
+  {
+   "field": "FieldMax",
+   "component": "z",
+   "scale": 1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldDepthMax",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Back\"; FieldMax.Z"
+  },
+  {
+   "field": "FieldMin",
+   "component": "z",
+   "scale": -1,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SensorFieldDepthMin",
+   "min": {
+    "value": 0.1
+   },
+   "max": {
+    "def": "MaxRange",
+    "fallback": 50
+   },
+   "default": 5,
+   "source": "MySensorBlock.CreateTerminalControls \"Front\"; −FieldMin.Z"
+  },
+  {
+   "field": "PlaySound",
+   "type": "bool",
+   "control": "OnOffSwitch",
+   "title": "BlockPropertyTitle_SensorPlaySound",
+   "source": "MySensorBlock.CreateTerminalControls \"Audible Proximity Alert\"; Feld PlaySound"
+  }
+ ],
+ "TimerBlock": [
+  {
+   "field": "Delay",
+   "scale": 1000,
+   "type": "int",
+   "control": "Slider",
+   "title": "TerminalControlPanel_TimerDelay",
+   "min": {
+    "value": 1
+   },
+   "max": {
+    "value": 3600
+   },
+   "default": 10,
+   "source": "MyTimerBlock.CreateTerminalControls \"TriggerDelay\" (SetLimits 1…3600 s); set_TriggerDelay: ms = s × 1000; OB-Standard Delay 10000 ms"
+  }
+ ],
+ "Warhead": [
+  {
+   "field": "CountdownMs",
+   "scale": 1000,
+   "type": "int",
+   "control": "Slider",
+   "title": "TerminalControlPanel_Warhead_DetonationTime",
+   "min": {
+    "value": 1
+   },
+   "max": {
+    "value": 3600
+   },
+   "default": 10,
+   "source": "MyWarhead.CreateTerminalControls \"DetonationTime\" (SetLimits 1…3600 s); get_DetonationTime = CountdownMs / 1000; OB-Standard 10000 ms"
+  },
+  {
+   "field": "IsArmed",
+   "type": "bool",
+   "control": "Checkbox",
+   "title": "TerminalControlPanel_Warhead_Safety",
+   "source": "MyWarhead.CreateTerminalControls \"Safety\"; Feld IsArmed direkt (ohne Umkehrung)"
+  }
+ ],
+ "LightingBlock": [
+  {
+   "field": "ColorRed",
+   "fields": [
+    "ColorRed",
+    "ColorGreen",
+    "ColorBlue"
+   ],
+   "type": "color",
+   "control": "Color",
+   "title": "BlockPropertyTitle_LightColor",
+   "defaultText": "#ffffff",
+   "source": "MyLightingBlock.CreateTerminalControls \"Color\"; Felder ColorRed/ColorGreen/ColorBlue 0–1 (GetObjectBuilderCubeBlock); OB-Standard 1"
+  },
+  {
+   "field": "Intensity",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightIntensity",
+   "range": {
+    "name": "LightIntensity",
+    "fallback": [
+     0.5,
+     5,
+     2
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Intensity\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightIntensity); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "Falloff",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightFalloff",
+   "range": {
+    "name": "LightFalloff",
+    "fallback": [
+     1,
+     3,
+     1.5
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Falloff\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightFalloff); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "Offset",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightOffset",
+   "range": {
+    "name": "LightOffset",
+    "fallback": [
+     0,
+     5,
+     0.5
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Offset\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightOffset); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkIntervalSeconds",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkInterval",
+   "range": {
+    "name": "LightBlinkIntervalSeconds",
+    "fallback": [
+     0,
+     30,
+     0
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Blink Interval\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkIntervalSeconds); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkLenght",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkLenght",
+   "range": {
+    "name": "LightBlinkLenght",
+    "fallback": [
+     0,
+     100,
+     10
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Blink Lenght\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkLenght); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkOffset",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkOffset",
+   "range": {
+    "name": "LightBlinkOffset",
+    "fallback": [
+     0,
+     100,
+     0
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Blink Offset\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkOffset); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  }
+ ],
+ "InteriorLight": [
+  {
+   "field": "Radius",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightRadius",
+   "range": {
+    "name": "LightRadius",
+    "fallback": [
+     2,
+     10,
+     2.8
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Radius\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightRadius); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  }
+ ],
+ "ReflectorLight": [
+  {
+   "field": "ReflectorRadius",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightRadius",
+   "range": {
+    "name": "LightReflectorRadius",
+    "fallback": [
+     2,
+     120,
+     120
+    ]
+   },
+   "source": "MyLightingBlock.CreateTerminalControls \"Radius\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightReflectorRadius); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition; Regler „Radius“ liest bei IsReflector (MyReflectorLight.Init, MySearchlight.Init) ReflectorRadius"
+  }
+ ],
+ "Searchlight": [
+  {
+   "field": "ColorRed",
+   "fields": [
+    "ColorRed",
+    "ColorGreen",
+    "ColorBlue"
+   ],
+   "type": "color",
+   "control": "Color",
+   "title": "BlockPropertyTitle_LightColor",
+   "defaultText": "#ffffff",
+   "source": "MySearchlight.CreateTerminalControls \"Color\"; Felder ColorRed/ColorGreen/ColorBlue 0–1 (GetObjectBuilderCubeBlock); OB-Standard 1"
+  },
+  {
+   "field": "Intensity",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightIntensity",
+   "range": {
+    "name": "LightIntensity",
+    "fallback": [
+     0.5,
+     5,
+     2
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Intensity\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightIntensity); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "Falloff",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightFalloff",
+   "range": {
+    "name": "LightFalloff",
+    "fallback": [
+     1,
+     3,
+     1.5
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Falloff\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightFalloff); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "Offset",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightOffset",
+   "range": {
+    "name": "LightOffset",
+    "fallback": [
+     0,
+     5,
+     0.5
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Offset\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightOffset); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkIntervalSeconds",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkInterval",
+   "range": {
+    "name": "LightBlinkIntervalSeconds",
+    "fallback": [
+     0,
+     30,
+     0
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Blink Interval\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkIntervalSeconds); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkLenght",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkLenght",
+   "range": {
+    "name": "LightBlinkLenght",
+    "fallback": [
+     0,
+     100,
+     10
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Blink Lenght\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkLenght); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "BlinkOffset",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightBlinkOffset",
+   "range": {
+    "name": "LightBlinkOffset",
+    "fallback": [
+     0,
+     100,
+     0
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Blink Offset\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightBlinkOffset); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition"
+  },
+  {
+   "field": "ReflectorRadius",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightRadius",
+   "range": {
+    "name": "LightReflectorRadius",
+    "fallback": [
+     2,
+     120,
+     120
+    ]
+   },
+   "source": "MySearchlight.CreateTerminalControls \"Radius\"; MyLightingLogic-Konstruktor: Grenzen aus der Definition (MyLightingBlockDefinition.LightReflectorRadius); fehlt sie: Standard aus MyObjectBuilder_LightingBlockDefinition-Konstruktor; OB-Standard −1 = Standard der Definition; Regler „Radius“ liest bei IsReflector (MyReflectorLight.Init, MySearchlight.Init) ReflectorRadius"
+  }
+ ],
+ "HeatVentBlock": [
+  {
+   "field": "PowerDependency",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_PowerDependency",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "source": "MyHeatVentBlock.CreateTerminalControls \"PowerDependency\" (SetLimits 0…100 %); gespeichert = % / 100"
+  },
+  {
+   "field": "ColorMinimalPower",
+   "component": "rgba",
+   "type": "color",
+   "control": "Color",
+   "title": "BlockPropertyTitle_LightColorAtMinimalLoad",
+   "defaultDef": "ColorMinimalPower.Hex",
+   "source": "MyHeatVentBlock.CreateTerminalControls \"ColorMin\"; ColorDefinitionRGBA (Attribute R G B A, 0–255); Standard aus der Definition"
+  },
+  {
+   "field": "ColorMaximalPower",
+   "component": "rgba",
+   "type": "color",
+   "control": "Color",
+   "title": "BlockPropertyTitle_LightColorAtMaximalLoad",
+   "defaultDef": "ColorMaximalPower.Hex",
+   "source": "MyHeatVentBlock.CreateTerminalControls \"ColorMax\"; ColorDefinitionRGBA (Attribute R G B A, 0–255); Standard aus der Definition"
+  },
+  {
+   "field": "Radius",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightRadius",
+   "range": {
+    "name": "LightRadiusBounds"
+   },
+   "source": "MyHeatVentBlock.CreateTerminalControls \"Radius\"; MyLightingLogic(MyHeatVentBlockDefinition): Grenzen aus LightRadiusBounds"
+  },
+  {
+   "field": "Falloff",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightFalloff",
+   "range": {
+    "name": "LightFalloffBounds"
+   },
+   "source": "MyHeatVentBlock.CreateTerminalControls \"Falloff\"; MyLightingLogic(MyHeatVentBlockDefinition): Grenzen aus LightFalloffBounds"
+  },
+  {
+   "field": "Intensity",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightIntensity",
+   "range": {
+    "name": "LightIntensityBounds"
+   },
+   "source": "MyHeatVentBlock.CreateTerminalControls \"Intensity\"; MyLightingLogic(MyHeatVentBlockDefinition): Grenzen aus LightIntensityBounds"
+  },
+  {
+   "field": "Offset",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_LightOffset",
+   "range": {
+    "name": "LightOffsetBounds"
+   },
+   "source": "MyHeatVentBlock.CreateTerminalControls \"Offset\"; MyLightingLogic(MyHeatVentBlockDefinition): Grenzen aus LightOffsetBounds"
+  }
+ ],
+ "ExhaustBlock": [
+  {
+   "field": "PowerDependency",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_PowerDependency",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "source": "MyExhaustBlock.CreateTerminalControls \"PowerDependency\" (SetLimits 0…100 %); gespeichert = % / 100"
+  }
+ ],
+ "EventControllerBlock": [
+  {
+   "field": "Threshold",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "EventControllerBlock_Threshold_Title",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "default": 50,
+   "source": "MyEventControllerBlock.CreateTerminalControls \"Threshold\" (SetLimits 0…100, Standard 50); gespeichert = % / 100"
+  },
+  {
+   "field": "ANDGate",
+   "type": "bool",
+   "control": "Checkbox",
+   "title": "EventControllerBlock_AgregateEvent_Title",
+   "source": "MyEventControllerBlock.CreateTerminalControls \"ANDCheckbox\"; Feld ANDGate direkt"
+  }
+ ],
+ "GravityGenerator": [
+  {
+   "field": "FieldSize",
+   "component": "x",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GravityFieldWidth",
+   "min": {
+    "def": "MinFieldSize.x",
+    "fallback": 1
+   },
+   "max": {
+    "def": "MaxFieldSize.x",
+    "fallback": 150
+   },
+   "default": 150,
+   "source": "MyGravityGenerator.CreateTerminalControls \"Width\"; m_fieldSize.X = FieldSize.x; Grenzen MinFieldSize/MaxFieldSize der Definition; OB-Standard 150"
+  },
+  {
+   "field": "FieldSize",
+   "component": "y",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GravityFieldHeight",
+   "min": {
+    "def": "MinFieldSize.y",
+    "fallback": 1
+   },
+   "max": {
+    "def": "MaxFieldSize.y",
+    "fallback": 150
+   },
+   "default": 150,
+   "source": "MyGravityGenerator.CreateTerminalControls \"Height\"; m_fieldSize.Y = FieldSize.y; Grenzen MinFieldSize/MaxFieldSize der Definition; OB-Standard 150"
+  },
+  {
+   "field": "FieldSize",
+   "component": "z",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GravityFieldDepth",
+   "min": {
+    "def": "MinFieldSize.z",
+    "fallback": 1
+   },
+   "max": {
+    "def": "MaxFieldSize.z",
+    "fallback": 150
+   },
+   "default": 150,
+   "source": "MyGravityGenerator.CreateTerminalControls \"Depth\"; m_fieldSize.Z = FieldSize.z; Grenzen MinFieldSize/MaxFieldSize der Definition; OB-Standard 150"
+  }
+ ],
+ "Gyro": [
+  {
+   "field": "TargetAngularVelocity",
+   "component": "y",
+   "scale": -0.10471975738335629,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GyroYawOverride",
+   "default": 0,
+   "hint": "gyroOverride",
+   "source": "MyGyro.CreateTerminalControls \"Yaw\"; angezeigt U/min = −TargetAngularVelocity.y (rad/s) × 9,549296; Grenzen hängen von der Gridgröße ab (frei)"
+  },
+  {
+   "field": "TargetAngularVelocity",
+   "component": "x",
+   "scale": 0.10471975738335629,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GyroPitchOverride",
+   "default": 0,
+   "hint": "gyroOverride",
+   "source": "MyGyro.CreateTerminalControls \"Pitch\"; angezeigt U/min = TargetAngularVelocity.x (rad/s) × 9,549296; Grenzen hängen von der Gridgröße ab (frei)"
+  },
+  {
+   "field": "TargetAngularVelocity",
+   "component": "z",
+   "scale": -0.10471975738335629,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_GyroRollOverride",
+   "default": 0,
+   "hint": "gyroOverride",
+   "source": "MyGyro.CreateTerminalControls \"Roll\"; angezeigt U/min = −TargetAngularVelocity.z (rad/s) × 9,549296; Grenzen hängen von der Gridgröße ab (frei)"
+  }
+ ],
+ "JumpDrive": [
+  {
+   "field": "JumpRatio",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_JumpDistance",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "default": 100,
+   "source": "MyJumpDrive.CreateTerminalControls \"JumpDistance\" (SetLimits 0…100 %, Standard 100); gespeichert = % / 100"
+  }
+ ],
+ "SoundBlock": [
+  {
+   "field": "Volume",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_SoundBlockVolume",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "default": 100,
+   "source": "MySoundBlock.CreateTerminalControls \"VolumeSlider\" (SetLimits 0…100 %, Standard 100); gespeichert = % / 100"
+  }
+ ],
+ "ShipConnector": [
+  {
+   "field": "Strength",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_Connector_Strength",
+   "default": 0.015,
+   "source": "MyShipConnector.CreateTerminalControls \"Strength\"; angezeigt % = Strength × 100; OB-Standard 0,00015"
+  }
+ ],
+ "LandingGear": [
+  {
+   "field": "BrakeForce",
+   "scale": 0.01,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_BreakForce",
+   "min": {
+    "value": 0
+   },
+   "max": {
+    "value": 100
+   },
+   "default": 100,
+   "hint": "brakeForce",
+   "source": "MyLandingGear.CreateTerminalControls \"BreakForce\"; gespeichert = ThresholdToRatio (0…1, logarithmisch 500 N … 1e8 N, 1 = unzerbrechlich); angezeigt als Reglerstellung in %"
+  }
+ ],
+ "OreDetector": [
+  {
+   "field": "DetectionRadius",
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_OreDetectorRange",
+   "min": {
+    "value": 1
+   },
+   "max": {
+    "def": "MaximumRange"
+   },
+   "source": "MyOreDetector.CreateTerminalControls \"Range\" (SetLimits 1…MaximumRange); Feld DetectionRadius direkt"
+  },
+  {
+   "field": "BroadcastUsingAntennas",
+   "type": "bool",
+   "control": "Checkbox",
+   "title": "BlockPropertyDescription_BroadcastUsingAntennas",
+   "source": "MyOreDetector.CreateTerminalControls \"BroadcastUsingAntennas\"; Feld BroadcastUsingAntennas"
+  }
+ ],
+ "MotorStator": [
+  {
+   "field": "MinAngle",
+   "scale": 0.0174533,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_MotorMinAngle",
+   "min": {
+    "value": -360
+   },
+   "max": {
+    "value": 360
+   },
+   "unlimited": true,
+   "source": "MyMotorStator.CreateTerminalControls \"LowerLimit\"; angezeigt ° = MinAngle (rad) / 0,0174533; Nullable – fehlt das Feld, ist der Winkel unbegrenzt (Regler −361/361)"
+  },
+  {
+   "field": "MaxAngle",
+   "scale": 0.0174533,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_MotorMaxAngle",
+   "min": {
+    "value": -360
+   },
+   "max": {
+    "value": 360
+   },
+   "unlimited": true,
+   "source": "MyMotorStator.CreateTerminalControls \"UpperLimit\"; angezeigt ° = MaxAngle (rad) / 0,0174533; Nullable – fehlt das Feld, ist der Winkel unbegrenzt (Regler −361/361)"
+  }
+ ],
+ "TurretControlBlock": [
+  {
+   "field": "AngleDeviation",
+   "scale": 0.017453292519943295,
+   "type": "float",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_AngleDeviation",
+   "min": {
+    "def": "MinDeviation",
+    "fallback": 0.05
+   },
+   "max": {
+    "def": "MaxDeviation",
+    "fallback": 90
+   },
+   "source": "MyTurretControlBlock.CreateTerminalControls \"AngleDeviation\"; angezeigt ° = ToDegrees(AngleDeviation); Grenzen MinDeviation/MaxDeviation der Definition (OB-Standard 0,05/90)"
+  }
+ ],
+ "MyProgrammableBlock": [
+  {
+   "field": "DefaultRunArgument",
+   "type": "string",
+   "control": "Textbox",
+   "title": "TerminalControlPanel_RunArgument",
+   "source": "MyProgrammableBlock.CreateTerminalControls \"ConsoleCommand\"; Feld DefaultRunArgument"
+  }
+ ],
+ "MedicalRoom": [
+  {
+   "field": "SpawnName",
+   "type": "string",
+   "control": "Textbox",
+   "title": "MedicalRoom_SpawnNameLabel",
+   "source": "MyMedicalRoom.CreateTerminalControls \"SpawnName\"; Feld SpawnName"
+  }
+ ],
+ "SurvivalKit": [
+  {
+   "field": "SpawnName",
+   "type": "string",
+   "control": "Textbox",
+   "title": "SurvivalKit_SpawnNameLabel",
+   "source": "MySurvivalKit.CreateTerminalControls \"SpawnName\"; Feld SpawnName"
+  }
+ ],
+ "Beacon": [
+  {
+   "field": "HudText",
+   "type": "string",
+   "control": "Textbox",
+   "title": "BlockPropertiesTitle_HudText",
+   "source": "MyBeacon.CreateTerminalControls \"HudText\"; Feld HudText"
+  }
+ ],
+ "RadioAntenna": [
+  {
+   "field": "HudText",
+   "type": "string",
+   "control": "Textbox",
+   "title": "BlockPropertiesTitle_HudText",
+   "source": "MyRadioAntenna.CreateTerminalControls \"HudText\"; Feld HudText"
+  }
+ ],
+ "TextPanel": [
+  {
+   "field": "PublicTitle",
+   "type": "string",
+   "control": "Textbox",
+   "title": "BlockPropertyTitle_TextPanelPublicTitle",
+   "source": "MyTextPanel.CreateTerminalControls \"Title\"; Feld PublicTitle"
+  }
+ ],
+ "TerminalBlock": [
+  {
+   "field": "ShowOnHUD",
+   "type": "bool",
+   "control": "OnOffSwitch",
+   "title": "Terminal_ShowOnHUD",
+   "source": "MyTerminalBlock.CreateTerminalControls \"ShowOnHUD\"; Feld ShowOnHUD"
+  }
+ ],
+ "ProjectorBase": [
+  {
+   "field": "ProjectionOffset",
+   "component": "X",
+   "scale": -1,
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionOffsetX",
+   "min": {
+    "value": -50
+   },
+   "max": {
+    "value": 50
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"X\" (SetLimits −50…50); angezeigt = −ProjectionOffset.X (Element <X>)"
+  },
+  {
+   "field": "ProjectionOffset",
+   "component": "Y",
+   "scale": -1,
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionOffsetY",
+   "min": {
+    "value": -50
+   },
+   "max": {
+    "value": 50
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"Y\" (SetLimits −50…50); angezeigt = −ProjectionOffset.Y (Element <Y>)"
+  },
+  {
+   "field": "ProjectionOffset",
+   "component": "Z",
+   "scale": 1,
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionOffsetZ",
+   "min": {
+    "value": -50
+   },
+   "max": {
+    "value": 50
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"Z\" (SetLimits −50…50); angezeigt = ProjectionOffset.Z (Element <Z>)"
+  },
+  {
+   "field": "ProjectionRotation",
+   "component": "Y",
+   "scale": 1,
+   "divDef": {
+    "def": "RotationAngleStepDeg",
+    "fallback": 90
+   },
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionRotationX",
+   "min": {
+    "value": -180
+   },
+   "max": {
+    "value": 180
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"RotX\" (SetLimits −180…180); angezeigt ° = ProjectionRotation.Y × RotationAngleStepDeg (Definition, OB-Standard 90)"
+  },
+  {
+   "field": "ProjectionRotation",
+   "component": "X",
+   "scale": -1,
+   "divDef": {
+    "def": "RotationAngleStepDeg",
+    "fallback": 90
+   },
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionRotationY",
+   "min": {
+    "value": -180
+   },
+   "max": {
+    "value": 180
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"RotY\" (SetLimits −180…180); angezeigt ° = −ProjectionRotation.X × RotationAngleStepDeg (Definition, OB-Standard 90)"
+  },
+  {
+   "field": "ProjectionRotation",
+   "component": "Z",
+   "scale": -1,
+   "divDef": {
+    "def": "RotationAngleStepDeg",
+    "fallback": 90
+   },
+   "type": "int",
+   "control": "Slider",
+   "title": "BlockPropertyTitle_ProjectionRotationZ",
+   "min": {
+    "value": -180
+   },
+   "max": {
+    "value": 180
+   },
+   "default": 0,
+   "source": "MySpaceProjector.CreateTerminalControls \"RotZ\" (SetLimits −180…180); angezeigt ° = −ProjectionRotation.Z × RotationAngleStepDeg (Definition, OB-Standard 90)"
+  }
+ ],
+ "_skip": [
+  {
+   "source": "MyBasicMissionBlock.CreateTerminalControls \"SelectMission\"",
+   "reason": "Auswahl aus einer Laufzeitliste (Missionen der Welt)"
+  },
+  {
+   "source": "MyEventControllerBlock.CreateTerminalControls \"AvailableEvents\"",
+   "reason": "Ereignisliste hängt von den verknüpften Blöcken zur Laufzeit ab"
+  },
+  {
+   "source": "MyRemoteControl.CreateTerminalControls \"CameraList\"",
+   "reason": "Verweis auf eine Kamera (Entity-ID) im selben Grid"
+  },
+  {
+   "source": "MyOffensiveCombatBlock.CreateTerminalControls \"AttackPattern\"",
+   "reason": "Liste der Angriffsmuster kommt zur Laufzeit aus den KI-Komponenten"
+  },
+  {
+   "source": "MyTurretControlBlock.CreateTerminalControls \"RotorAzimuth\"",
+   "reason": "Verweis auf einen Rotor (Entity-ID)"
+  },
+  {
+   "source": "MyTurretControlBlock.CreateTerminalControls \"RotorElevation\"",
+   "reason": "Verweis auf einen Rotor (Entity-ID)"
+  },
+  {
+   "source": "MyTurretControlBlock.CreateTerminalControls \"CameraList\"",
+   "reason": "Verweis auf eine Kamera (Entity-ID)"
+  },
+  {
+   "source": "MyTurretControlBlock.CreateTerminalControls \"MultiplierAz\"",
+   "reason": "Grenzen hängen vom zugewiesenen Rotor ab"
+  },
+  {
+   "source": "MyTurretControlBlock.CreateTerminalControls \"MultiplierEl\"",
+   "reason": "Grenzen hängen vom zugewiesenen Rotor ab"
+  },
+  {
+   "source": "MyBeacon.CreateTerminalControls \"CustomName\"",
+   "reason": "Name wird oben im Eigenschaftsfenster bearbeitet"
+  },
+  {
+   "source": "MyRadioAntenna.CreateTerminalControls \"CustomName\"",
+   "reason": "Name wird oben im Eigenschaftsfenster bearbeitet"
+  },
+  {
+   "source": "MyTerminalBlock.CreateTerminalControls \"Name\"",
+   "reason": "Name wird oben im Eigenschaftsfenster bearbeitet"
+  },
+  {
+   "source": "MyFunctionalBlock.CreateTerminalControls \"None\"",
+   "reason": "Ein/Aus steht als eigener Schalter oben in den Blockeinstellungen"
+  },
+  {
+   "source": "MyLaserAntenna.CreateTerminalControls \"gpsCoords\"",
+   "reason": "Laufzeitzustand der Verbindung (Ziel-GPS)"
+  },
+  {
+   "source": "MyLaserAntenna.CreateTerminalControls \"isPerm\"",
+   "reason": "Laufzeitzustand der Verbindung"
+  },
+  {
+   "source": "MyMotorStator.CreateTerminalControls \"HingeLock\"",
+   "reason": "dasselbe Feld RotorLock wie „Rotor sperren“"
+  },
+  {
+   "source": "MyMotorStator.CreateTerminalControls \"Displacement\"",
+   "reason": "Versatz zum Modell-Dummy, Umrechnung hängt vom Modell ab"
+  },
+  {
+   "source": "MyMotorSuspension.CreateTerminalControls \"MaxSteerAngle\"",
+   "reason": "steht bei den Radaufhängungs-Einstellungen"
+  },
+  {
+   "source": "MyMotorSuspension.CreateTerminalControls \"Friction\"",
+   "reason": "steht bei den Radaufhängungs-Einstellungen"
+  },
+  {
+   "source": "MyReflectorLight.CreateTerminalControls \"RotationSpeed\"",
+   "reason": "Drehgeschwindigkeit wird nicht im Bauplan-Feld 1:1 gespeichert (Laufzeitwert)"
+  },
+  {
+   "source": "MyThrust.CreateTerminalControls \"Override\"",
+   "reason": "steht als eigener Regler (Schubübersteuerung in %) oben"
+  },
+  {
+   "source": "MyUserControllableGun.CreateTerminalControls \"Shoot\"",
+   "reason": "Aktion (Schießen), keine Einstellung"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+# Räder (Phase 11): Rover ohne Räder öffnen → Räder werden ergänzt; Undo/Redo; Rover-Physik (Boden); Vorschau mit Rad;
+# Einstellungen einer Aufhängung (Höhe verschiebt das Rad).
+# Vorher: Testkopie unter private/blueprints/Rover-Test/bp.sbc (Rover mit 4 Aufhängungen, ohne Räder) und
+# tools/testblaupause.sh private/test-blöcke/räder/bp.sbc --filter Suspension
+öffne private/blueprints/Rover-Test/bp.sbc
+bis Räder ergänzt
+warte 5000
+taste Home
+warte 800
+foto rover 60
+taste ctrl+z
+warte 2500
+foto rover-ohne 30
+taste ctrl+y
+warte 2000
+klick Physik
+bis Fahrzeug (4 Räder)
+dump rover-physik.txt
+wahl Glatteis (Alien, Europa) (0,15)
+warte 2000
+dump rover-glatteis.txt
+klick Eigenschaften
+wähle MotorSuspension/OffroadSuspension3x3
+maus 50 30
+warte 2500
+foto vorschau 60
+taste Escape
+öffne private/test-blöcke/räder/bp.sbc
+bis geöffnet
+warte 6000
+taste Home
+warte 800
+foto alle-räder 100
+auswahl 0 0
+bis Radaufhängung
+feld Höhe (m) = 0
+bis Geändert
+warte 1500
+dump räder.txt

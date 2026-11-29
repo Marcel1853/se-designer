@@ -1,0 +1,12 @@
+# Luftdichtheit (Phase 8): Schiff mit Räumen öffnen, Reiter „Luft“, Raum markieren, Türen offen.
+klick Arrow 1
+bis geöffnet
+klick Luft
+bis Räume
+dump luft.txt
+klick Raum 1
+warte 1500
+foto luft-raum 50
+klick Türen offen annehmen
+bis Räume
+dump luft-offen.txt

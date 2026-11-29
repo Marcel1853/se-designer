@@ -1,0 +1,13 @@
+# Echte Blockmodelle: Test-Blaupause (tools/testblaupause.sh) öffnen, Modelle an/aus, Fotos.
+öffne private/test-blöcke/bp.sbc
+bis geöffnet
+warte 5000
+taste Home
+warte 800
+foto test-blöcke 100
+klick Modelle
+warte 800
+foto test-blöcke-quader 50
+klick Modelle
+warte 3000
+dump modelle.txt

@@ -1,0 +1,13 @@
+# Rotor-Winkel (Phase 17): leeres Feld = unbegrenzt, Eingabe in Grad (gespeichert im Bogenmaß), Undo.
+# Vorher: tools/testblaupause.sh private/test-blöcke/rotor/bp.sbc --filter MotorStator/LargeStator --max 1
+öffne private/test-blöcke/rotor/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0
+bis Untergrenze
+feld unbegrenzt = -45
+warte 800
+bis Geändert (Rückgängig
+dump nachher.txt
+taste ctrl+z
+warte 500

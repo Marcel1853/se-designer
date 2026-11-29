@@ -1,0 +1,10 @@
+# Alle Terminal-Einstellungen (Phase 17): Sensor auswählen, Einstellungen wie im Spiel, Reichweite ändern, Undo.
+# Vorher: tools/testblaupause.sh private/test-blöcke/sensor/bp.sbc --filter SensorBlock/LargeBlockSensor --max 1
+öffne private/test-blöcke/sensor/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0
+bis Alle Einstellungen
+dump vorher.txt
+taste ctrl+z
+warte 500

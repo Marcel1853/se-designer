@@ -1,0 +1,22 @@
+# Blockauswahl (Phase 16): Reiter mit Symbolen, Suche, eigene Kategorie, Seitenleisten einklappen.
+# Testmodus speichert in eigenen Einstellungen (SE_TEST_DIR), Marcels Einstellungen bleiben unberührt.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 2000
+foto reiter 60
+klick Suche (alle Blöcke)
+feld Blöcke suchen … = Gyro
+warte 800
+dump suche.txt
+kategorie Meine Favoriten = Gyro/LargeBlockGyro
+warte 800
+dump eigene.txt
+foto eigene 60
+klick Blockauswahl ausblenden
+warte 600
+taste ctrl+shift+b
+warte 800
+foto eingeklappt 50
+taste ctrl+b
+taste ctrl+shift+b
+warte 600

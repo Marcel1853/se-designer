@@ -1,0 +1,17 @@
+# Bauanleitung (Phase 19): Schritt für Schritt vom Boden aus, über Montagepunkte, Ausrichtung, „Bis hier gebaut“.
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 1000
+klick Bauanleitung
+bis Ebene 1
+klick Schritte
+bis Vorderseite
+klick Vom Boden aus
+warte 500
+klick Nur über Montagepunkte
+warte 500
+bis Vorderseite
+taste ArrowRight
+klick Bis hier gebaut
+bis Gebaut: 2 von
+dump schritte.txt

@@ -1,0 +1,169 @@
+//! Alle Terminal-Einstellungen (Phase 17): Tabelle, Werte lesen/ändern, fehlende Felder anlegen, Undo.
+
+mod common;
+
+use se_core::blueprint::edit::{EditRules, NewBlock};
+use se_core::blueprint::orient::Orientation;
+use se_core::blueprint::Blueprint;
+use se_core::catalog::{self, Catalog};
+use se_core::defs::GridSize;
+use std::path::PathBuf;
+use std::sync::OnceLock;
+
+fn catalog() -> Option<&'static Catalog> {
+    static CAT: OnceLock<Option<Catalog>> = OnceLock::new();
+    CAT.get_or_init(|| common::game_data().map(|d| catalog::load(&d, &[]))).as_ref()
+}
+
+fn private_bp(name: &str) -> Option<PathBuf> {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../private/blueprints").join(name).join("bp.sbc");
+    p.exists().then_some(p)
+}
+
+/// Verbinder aus einer Spiel-Blaupause: Werte lesen, ändern, Undo byte-genau
+#[test]
+fn verbinder_aus_dem_spiel() {
+    let Some(cat) = catalog() else { return };
+    let Some(p) = private_bp("Small Grid 2874") else { return };
+    let original = std::fs::read(&p).unwrap();
+    let mut bp = Blueprint::parse(&original).unwrap();
+    let (g, b) = (0..bp.grids.len())
+        .flat_map(|g| (0..bp.grids[g].blocks.len()).map(move |b| (g, b)))
+        .find(|&(g, b)| bp.grids[g].blocks[b].xsi_type.ends_with("_ShipConnector"))
+        .expect("Verbinder");
+    let s = bp.terminal_settings(cat, g, b);
+    let fields: Vec<&str> = s.iter().map(|x| x.field.as_str()).collect();
+    for f in ["ShowInTerminal", "ThrowOut", "CollectAll", "TradingEnabled", "AutoUnlockTime", "IsParkingEnabled"] {
+        assert!(fields.contains(&f), "{f} fehlt: {fields:?}");
+    }
+    // Basistypen zuerst (wie im Terminal)
+    assert!(fields.iter().position(|f| *f == "ShowInTerminal") < fields.iter().position(|f| *f == "ThrowOut"));
+    let throw = s.iter().find(|x| x.field == "ThrowOut").unwrap();
+    // Felder mit [DefaultValue] lässt das Spiel weg, solange sie auf dem Standard stehen → dann gilt `default`
+    assert_eq!(throw.default, Some(0.0));
+    assert!(s.iter().find(|x| x.field == "AutoUnlockTime").unwrap().value.is_some(), "Felder ohne DefaultValue stehen immer da");
+    // Grenzen aus der Definition
+    let unlock = s.iter().find(|x| x.field == "AutoUnlockTime").unwrap();
+    assert!(unlock.min.is_some() && unlock.max.is_some(), "Grenzen aus AutoUnlockTime_Min/Max");
+    // Beschriftung aus der Lokalisierung (nicht der Schlüssel selbst)
+    assert!(!throw.title.de.starts_with("Terminal_"), "Beschriftung: {}", throw.title.de);
+    let new = if throw.value.as_deref() == Some("true") { "false" } else { "true" };
+    // vorher Standard (aus) → Feld wird angelegt
+    bp.set_fields(&[(g, vec![b])], &[("ThrowOut".into(), new.into())]).unwrap();
+    assert_eq!(bp.terminal_settings(cat, g, b).iter().find(|x| x.field == "ThrowOut").unwrap().value.as_deref(), Some(new));
+    bp.undo();
+    assert!(bp.doc.to_bytes() == original, "Undo nicht byte-genau");
+    // Felder, die nicht zum Typ gehören, sind nicht änderbar
+    assert!(bp.set_fields(&[(g, vec![b])], &[("GyroPower".into(), "0.5".into())]).is_err());
+}
+
+/// Neu gesetzter Block: fehlendes Feld wird an der Stelle angelegt, an der das Spiel es speichert
+#[test]
+fn neues_feld_an_richtiger_stelle() {
+    let Some(cat) = catalog() else { return };
+    let mut bp = Blueprint::new_empty("Term", GridSize::Large, None, None);
+    let b = bp.place(cat, &EditRules::default(), 0, &[NewBlock { type_id: "ShipConnector".into(), subtype_id: "Connector".into(), min: [0, 0, 0], orientation: Orientation::default(), color_mask: [0.0, -0.8, 0.55] }]).unwrap().blocks[0];
+    let before = bp.doc.to_bytes();
+    bp.set_fields(&[(0, vec![b])], &[("TradingEnabled".into(), "true".into()), ("ThrowOut".into(), "true".into())]).unwrap();
+    let text = String::from_utf8(bp.doc.to_bytes()).unwrap();
+    let (a, c) = (text.find("<ThrowOut>").unwrap(), text.find("<TradingEnabled>").unwrap());
+    assert!(a < c, "ThrowOut steht vor TradingEnabled (Reihenfolge des Spiels)");
+    assert!(text.find("<ColorMaskHSV").unwrap() < a, "nach den Grundfeldern des Blocks");
+    let s = bp.terminal_settings(cat, 0, b);
+    assert_eq!(s.iter().find(|x| x.field == "TradingEnabled").unwrap().value.as_deref(), Some("true"));
+    bp.undo();
+    assert!(bp.doc.to_bytes() == before);
+}
+
+fn place(bp: &mut Blueprint, cat: &Catalog, t: &str, s: &str, min: [i32; 3]) -> usize {
+    bp.place(cat, &EditRules::default(), 0, &[NewBlock { type_id: t.into(), subtype_id: s.into(), min, orientation: Orientation::default(), color_mask: [0.0, -0.8, 0.55] }]).unwrap().blocks[0]
+}
+
+/// Umgerechnete Werte: Sensor-Reichweite (Vektor-Bestandteil, Vorzeichen), Timer (s ↔ ms)
+#[test]
+fn umgerechnete_werte() {
+    let Some(cat) = catalog() else { return };
+    let mut bp = Blueprint::new_empty("Term", GridSize::Large, None, None);
+    let sensor = place(&mut bp, cat, "SensorBlock", "LargeBlockSensor", [0, 0, 0]);
+    let timer = place(&mut bp, cat, "TimerBlock", "TimerBlockLarge", [3, 0, 0]);
+    let before = bp.doc.to_bytes();
+    let s = bp.terminal_settings(cat, 0, sensor);
+    let left = s.iter().find(|x| x.field == "FieldMin" && x.component.as_deref() == Some("x")).expect("Sensor links");
+    assert_eq!(left.value, None);
+    assert_eq!(left.default, Some(5.0));
+    assert_eq!(left.max, Some(50.0), "MaxRange-Standard 50");
+    // Links = −FieldMin.X; fehlender Vektor wird mit dem Standard (−5) für die übrigen Bestandteile angelegt
+    bp.set_terminal_value(cat, &[(0, vec![sensor])], "FieldMin", Some("x"), "12").unwrap();
+    let text = String::from_utf8(bp.doc.to_bytes()).unwrap();
+    assert!(text.contains(r#"<FieldMin x="-12" y="-5" z="-5" />"#), "{}", &text[text.find("SensorBlock").unwrap()..][..600]);
+    let s = bp.terminal_settings(cat, 0, sensor);
+    assert_eq!(s.iter().find(|x| x.field == "FieldMin" && x.component.as_deref() == Some("x")).unwrap().value.as_deref(), Some("12"));
+    // Rechts = FieldMax.X ohne Vorzeichen
+    bp.set_terminal_value(cat, &[(0, vec![sensor])], "FieldMax", Some("x"), "7.5").unwrap();
+    assert!(String::from_utf8(bp.doc.to_bytes()).unwrap().contains(r#"<FieldMax x="7.5" y="5" z="5" />"#));
+    // Timer: 2,5 s → Delay 2500 ms
+    bp.set_terminal_value(cat, &[(0, vec![timer])], "Delay", None, "2.5").unwrap();
+    assert!(String::from_utf8(bp.doc.to_bytes()).unwrap().contains("<Delay>2500</Delay>"));
+    let t = bp.terminal_settings(cat, 0, timer);
+    let d = t.iter().find(|x| x.field == "Delay").unwrap();
+    assert_eq!(d.value.as_deref(), Some("2.5"));
+    assert_eq!((d.min, d.max), (Some(1.0), Some(3600.0)));
+    for _ in 0..3 {
+        bp.undo();
+    }
+    assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
+}
+
+/// Weitere Arten: Kind-Element-Vektor mit Drehschritt (Projektor), Farbe aus drei Feldern (Lampe),
+/// Farbattribute 0–255 (Abluft), Winkel mit „leer = unbegrenzt“ (Rotor), Grenzen aus der Definition
+#[test]
+fn weitere_umrechnungen() {
+    let Some(cat) = catalog() else { return };
+    let mut bp = Blueprint::new_empty("Term", GridSize::Large, None, None);
+    let proj = place(&mut bp, cat, "Projector", "LargeProjector", [0, 0, 0]);
+    let lamp = place(&mut bp, cat, "ReflectorLight", "LargeBlockFrontLight", [0, 3, 0]);
+    let vent = place(&mut bp, cat, "HeatVentBlock", "LargeHeatVentBlock", [0, 6, 0]);
+    let rotor = place(&mut bp, cat, "MotorStator", "LargeStator", [0, 9, 0]);
+    let before = bp.doc.to_bytes();
+    let text = |bp: &Blueprint| String::from_utf8(bp.doc.to_bytes()).unwrap();
+    let get = |bp: &Blueprint, b: usize, f: &str, c: Option<&str>| bp.terminal_settings(cat, 0, b).into_iter().find(|x| x.field == f && x.component.as_deref() == c).unwrap_or_else(|| panic!("{f} fehlt"));
+
+    // Projektor: Versatz X = −ProjectionOffset.X, Drehung X = ProjectionRotation.Y × 90°
+    bp.set_terminal_value(cat, &[(0, vec![proj])], "ProjectionOffset", Some("X"), "3").unwrap();
+    let t = text(&bp);
+    let po = &t[t.find("<ProjectionOffset>").expect("Versatz angelegt")..];
+    assert!(po.contains("<X>-3</X>") && po.contains("<Y>0</Y>") && po.contains("<Z>0</Z>"), "{}", &po[..120]);
+    assert_eq!(get(&bp, proj, "ProjectionOffset", Some("X")).value.as_deref(), Some("3"));
+    let rx = get(&bp, proj, "ProjectionRotation", Some("Y"));
+    assert_eq!(rx.step, Some(90.0));
+    bp.set_terminal_value(cat, &[(0, vec![proj])], "ProjectionRotation", Some("Y"), "90").unwrap();
+    let t = text(&bp);
+    assert!(t[t.find("<ProjectionRotation>").unwrap()..].contains("<Y>1</Y>"));
+    assert_eq!(get(&bp, proj, "ProjectionRotation", Some("Y")).value.as_deref(), Some("90"));
+
+    // Scheinwerfer: Radius-Regler schreibt ReflectorRadius, Grenzen aus <LightReflectorRadius> der Definition
+    let rr = get(&bp, lamp, "ReflectorRadius", None);
+    assert!(rr.min.is_some() && rr.max.is_some() && rr.default.is_some());
+    bp.set_terminal_value(cat, &[(0, vec![lamp])], "ColorRed", None, "#ff8000").unwrap();
+    let t = text(&bp);
+    assert!(t.contains("<ColorRed>1</ColorRed>") && t.contains("<ColorGreen>0.501961</ColorGreen>") && t.contains("<ColorBlue>0</ColorBlue>"));
+    assert_eq!(get(&bp, lamp, "ColorRed", None).value.as_deref(), Some("#ff8000"));
+
+    // Abluft: Farbe als Attribute 0–255, Standard aus der Definition
+    assert!(get(&bp, vent, "ColorMinimalPower", Some("rgba")).default_text.is_some());
+    bp.set_terminal_value(cat, &[(0, vec![vent])], "ColorMinimalPower", Some("rgba"), "#10ff00").unwrap();
+    assert!(text(&bp).contains(r#"<ColorMinimalPower R="16" G="255" B="0" A="255" />"#));
+
+    // Rotor: −45° → −0,785399 rad; leer = Feld weg = unbegrenzt
+    bp.set_terminal_value(cat, &[(0, vec![rotor])], "MinAngle", None, "-45").unwrap();
+    assert!(text(&bp).contains("<MinAngle>-0.785399</MinAngle>"));
+    assert_eq!(get(&bp, rotor, "MinAngle", None).value.as_deref(), Some("-45"));
+    assert!(get(&bp, rotor, "MinAngle", None).unlimited);
+    bp.set_terminal_value(cat, &[(0, vec![rotor])], "MinAngle", None, "").unwrap();
+    assert!(!text(&bp).contains("<MinAngle>"));
+
+    for _ in 0..6 {
+        bp.undo();
+    }
+    assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
+}

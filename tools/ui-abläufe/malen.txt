@@ -1,0 +1,18 @@
+# Malwerkzeug (Phase 9): Panzer-Testblaupause (tools/testblaupause.sh … --filter LargeBlockArmor) blau anmalen mit Skin.
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 3000
+taste ctrl+a
+klick Malen (P)
+bis Farbe malen
+klick Farbe 4
+wahl Battered Armor
+klick Auswahl anmalen
+warte 4000
+taste Home
+warte 600
+foto malen 100
+dump malen.txt
+taste ctrl+z
+warte 2500
+foto malen-undo 50
