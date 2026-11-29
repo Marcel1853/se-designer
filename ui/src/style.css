@@ -510,3 +510,18 @@ tr.muted td { opacity: 0.55; }
 .model-preview.no-model::after { content: "–"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .model-hover { position: fixed; z-index: 50; padding: 6px; border-radius: 8px; background: rgba(10, 14, 20, 0.94); border: 1px solid var(--line); pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
 .model-hover-name { font-size: 12px; max-width: 170px; }
+
+/* Ladeanzeige (0.20) */
+.loadbar { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.loadbar.show { opacity: 1; }
+.loadbar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.loadbar-label { position: fixed; right: 12px; bottom: 30px; padding: 4px 10px; border-radius: 12px; background: rgba(10, 14, 20, 0.88); font-size: 12px; color: var(--text); }
+.loadbar-fill.indeterminate, .splash-fill.indeterminate { width: 30% !important; animation: load-slide 1.2s ease-in-out infinite; }
+@keyframes load-slide { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+.splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); transition: opacity 0.35s; }
+.splash.gone { opacity: 0; pointer-events: none; }
+.splash-box { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.splash-title { font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+.splash-bar { height: 6px; border-radius: 3px; background: var(--panel); overflow: hidden; }
+.splash-fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width 0.2s; }
+.splash-label { font-size: 13px; color: var(--muted); min-height: 1.2em; }

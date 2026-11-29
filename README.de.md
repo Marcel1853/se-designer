@@ -64,6 +64,6 @@ cd crates/app && cargo tauri build
 ## Lizenz
 
 Alle Rechte vorbehalten – kein Open Source. Ansehen, benutzen, für sich selbst bauen und Beiträge einreichen ist
-erlaubt; veränderte Versionen weitergeben oder als eigenes Werk ausgeben nicht. Details in [LICENSE](LICENSE).
+erlaubt; veränderte Versionen weitergeben oder als eigenes Werk ausgeben nicht. Details in [LICENSE](LICENSE) (Englisch, verbindlich) und [LICENSE.de.md](LICENSE.de.md) (deutsche Übersetzung).
 
 Space Engineers ist eine Marke von Keen Software House. SE Designer ist ein inoffizielles Fan-Werkzeug.
