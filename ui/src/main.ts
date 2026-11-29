@@ -1,5 +1,6 @@
 // Einstieg: Einstellungen laden, Sprache setzen, Bereiche aufbauen, Katalog laden.
 import "./style.css";
+import { hideSplash, showSplash, withLoading } from "./loading";
 import { api, type BlueprintEntry, type CatalogView, type Settings } from "./api";
 import { h } from "./dom";
 import { initI18n, lang, onLanguageChange, setLanguage, t } from "./i18n";
@@ -120,7 +121,7 @@ function showTab(id: Tab): void {
 async function reloadCatalog(): Promise<void> {
   catalog.setLoading();
   try {
-    catalogView = await api.loadCatalog();
+    catalogView = await withLoading(t("loading.catalog"), api.loadCatalog());
     catalog.owned = settings.ownedDlcs;
     catalog.setView(catalogView);
     editor.catalog = catalogView;
@@ -142,6 +143,8 @@ async function start(): Promise<void> {
   settings = await api.getSettings();
   await initI18n(settings.language);
   document.documentElement.lang = lang();
+  // Startbild deckt den Aufbau ab, bis Mods, Blaupausen und Spieldaten geladen sind
+  showSplash("SE Designer");
   document.body.append(h("header", {}, tabsBar), main);
   onLanguageChange(() => {
     renderShell();
@@ -152,8 +155,12 @@ async function start(): Promise<void> {
     settingsPanel.render();
   });
   showTab("blueprints");
-  await refreshPathsAndMods();
-  await Promise.all([blueprints.refreshList(), reloadCatalog()]);
+  try {
+    await withLoading(t("loading.mods"), refreshPathsAndMods());
+    await Promise.all([withLoading(t("loading.blueprints"), blueprints.refreshList()), reloadCatalog()]);
+  } finally {
+    hideSplash(); // auch bei Fehlern, sonst bliebe das Startbild stehen
+  }
   startScrollIndicator();
   void startTestMode();
 }

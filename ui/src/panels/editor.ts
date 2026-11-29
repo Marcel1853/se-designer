@@ -1,6 +1,7 @@
 // Editor im Aufbau anderer 3D-Editoren: oben Werkzeugleiste, links Blöcke, Mitte Ansicht mit Schnellleiste,
 // rechts Eigenschaften (Werkzeug, Auswahl, Blaupause, Grids), unten Statusleiste.
 import { ask } from "@tauri-apps/plugin-dialog";
+import { withLoading } from "../loading";
 import { api, type BlueprintEntry, type CatalogView, type OpenedBlueprint, type SaveReport } from "../api";
 import { clear, h } from "../dom";
 import { Editor, type PaletteBlock } from "../editor/editor";
@@ -392,7 +393,7 @@ export class EditorPanel {
     if (!(await this.confirmDiscard())) return false;
     this.setStatus(t("blueprints.opening", { name: e.name }), "hint");
     try {
-      const bp = await api.openBlueprint(e.path);
+      const bp = await withLoading(t("loading.blueprint", { name: e.name }), api.openBlueprint(e.path));
       this.palette.resetSize(); // Palette richtet sich wieder nach der Grid-Größe der Blaupause
       this.editor.cancel();
       this.editor.setBlueprint(bp, false);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0 – Ladeanzeige
+
+- Startbild beim Programmstart: SE Designer zeigt, was gerade geladen wird (Mods, Blaupausen, Spieldaten), und
+  blendet die Oberfläche erst ein, wenn alles bereit ist.
+- Schmaler Ladebalken oben, solange etwas lädt: Spieldaten neu laden, Blaupause öffnen, 3D-Modelle (mit Fortschritt
+  „geladen / gesamt“).
+
 ## 0.19.0 – Phase 19: Offene Ideenliste
 
 - Orthografische Ansicht: Ziffernblock 5 oder Knopf „Ortho“ (ohne Fluchtpunkt, gut für Grundrisse mit dem Schnitt).

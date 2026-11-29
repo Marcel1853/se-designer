@@ -873,5 +873,12 @@
     "hidden_one": "{{count}} block hidden (view only)",
     "hidden_other": "{{count}} blocks hidden (view only)",
     "keys": "H on/off · Page Up/Down layer (with a selection: Shift + Page Up/Down)"
+  },
+  "loading": {
+    "mods": "Reading mods and paths …",
+    "blueprints": "Looking for blueprints …",
+    "catalog": "Loading game data and mods …",
+    "blueprint": "Opening “{{name}}” …",
+    "models": "Loading 3D models"
   }
 }

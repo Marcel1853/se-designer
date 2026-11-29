@@ -1,31 +1,33 @@
-SE Designer – Lizenz
-Copyright © 2026 Marcel1853. Alle Rechte vorbehalten.
+SE Designer – License
+Copyright © 2026 Marcel1853. All rights reserved.
 
-SE Designer ist kein Open-Source-Projekt. Der Quellcode ist öffentlich einsehbar,
-gehört aber allein dem Urheber.
+SE Designer is not an open-source project. The source code is publicly visible, but it
+belongs solely to the author. A German translation is in LICENSE.de.md; if the two differ,
+this English version applies.
 
-1. ERLAUBT
-   a) Den Quellcode und die Dokumentation ansehen und lesen.
-   b) Die vom Urheber veröffentlichten Programmpakete (.deb, .rpm, .AppImage, .exe, .msi)
-      kostenlos installieren und benutzen.
-   c) SE Designer aus diesem Quellcode für den eigenen Gebrauch selbst bauen (unverändert).
-   d) Verbesserungen vorschlagen: Fehlerberichte, Ideen und Pull Requests an dieses
-      Repository. Mit einem Pull Request überlässt du dem Urheber die Rechte an deinem
-      Beitrag, damit er Teil von SE Designer werden kann; du wirst als Mitwirkender genannt.
+1. PERMITTED
+   a) Viewing and reading the source code and documentation.
+   b) Installing and using the program packages published by the author (.deb, .rpm,
+      .AppImage, .exe, .msi) free of charge.
+   c) Building SE Designer from this source code, unmodified, for your own use.
+   d) Suggesting improvements: bug reports, ideas and pull requests to this repository.
+      By submitting a pull request you grant the author the rights to your contribution so
+      it can become part of SE Designer; you will be credited as a contributor.
 
-2. NICHT ERLAUBT – außer mit vorheriger schriftlicher Erlaubnis des Urhebers
-   a) Den Quellcode ganz oder in Teilen kopieren, verändern und weitergeben oder in andere
-      Programme übernehmen (ausgenommen Pull Requests an dieses Repository).
-   b) Eigene oder veränderte Versionen von SE Designer veröffentlichen oder verkaufen.
-   c) SE Designer oder Teile davon unter anderem Namen anbieten oder als eigenes Werk ausgeben.
-   d) Die Programmpakete gegen Geld anbieten oder mit Werbung versehen weitergeben.
+2. NOT PERMITTED – unless the author has given prior written permission
+   a) Copying, modifying and distributing the source code in whole or in part, or using it
+      in other programs (pull requests to this repository excepted).
+   b) Publishing or selling your own or modified versions of SE Designer.
+   c) Offering SE Designer or parts of it under a different name, or presenting it as your
+      own work.
+   d) Offering the program packages for money or distributing them bundled with advertising.
 
-3. AUSNAHMEN
-   Programmbibliotheken anderer Urheber, die SE Designer verwendet (z. B. Tauri, Three.js,
-   CodeMirror, i18next), stehen unter ihren eigenen Lizenzen.
-   Space Engineers ist eine Marke von Keen Software House. SE Designer ist ein inoffizielles
-   Fan-Werkzeug, liefert keine Spieldateien mit und liest sie nur aus der eigenen Installation.
+3. EXCEPTIONS
+   Third-party libraries used by SE Designer (e.g. Tauri, Three.js, CodeMirror, i18next) are
+   covered by their own licenses.
+   Space Engineers is a trademark of Keen Software House. SE Designer is an unofficial fan
+   tool; it ships no game files and only reads them from your own installation.
 
-4. KEINE GEWÄHR
-   SE Designer wird ohne jede Gewähr bereitgestellt. Vor dem Überschreiben legt das Programm
-   Sicherungen an; trotzdem erfolgt die Nutzung auf eigenes Risiko.
+4. NO WARRANTY
+   SE Designer is provided without any warranty. The program makes backups before
+   overwriting files; use is nevertheless at your own risk.

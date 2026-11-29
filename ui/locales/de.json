@@ -873,5 +873,12 @@
     "hidden_one": "{{count}} Block ausgeblendet (nur Ansicht)",
     "hidden_other": "{{count}} Blöcke ausgeblendet (nur Ansicht)",
     "keys": "H an/aus · Bild↑/↓ Ebene (mit Auswahl: Umschalt + Bild↑/↓)"
+  },
+  "loading": {
+    "mods": "Mods und Pfade lesen …",
+    "blueprints": "Blaupausen suchen …",
+    "catalog": "Spieldaten und Mods laden …",
+    "blueprint": "„{{name}}“ öffnen …",
+    "models": "3D-Modelle laden"
   }
 }

@@ -8,6 +8,8 @@
 // (S = y + 0,8; V = z + 0,55 − 0,1) und dem neutralen Grau der Texturen (V 0,56, Kommentar in
 // `PixelUtilsMaterials.hlsli`). Annahme mit Herleitung, siehe docs/analyse/mwm-machbarkeit.md.
 import { invoke } from "@tauri-apps/api/core";
+import { loadTask } from "../loading";
+import { t } from "../i18n";
 import * as THREE from "three";
 import type { GridView, OpenedBlueprint } from "../api";
 
@@ -246,7 +248,12 @@ export class ModelLayer {
       if (d?.known) keys.add(`${d.typeId}/${d.subtypeId}`);
     }
     const loaded = new Map<string, ModelData | null>();
-    await Promise.all([...keys].map(async (k) => loaded.set(k, await loadModel(k))));
+    const task = loadTask(t("loading.models"), keys.size);
+    try {
+      await Promise.all([...keys].map(async (k) => { loaded.set(k, await loadModel(k)); task.step(); }));
+    } finally {
+      task.end();
+    }
     for (let gi = 0; gi < bp.grids.length; gi++) {
       if (token !== this.token) return;
       const layer = await this.buildGrid(bp, bp.grids[gi], loaded);
