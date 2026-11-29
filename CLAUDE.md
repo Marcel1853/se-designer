@@ -10,7 +10,10 @@ Ideen: `docs/IDEEN.md`.
 - Freigegebene Pläne nach `docs/pläne/` kopieren (`JJJJ-MM-TT_<thema>.md`) und die Tabelle in
   `docs/pläne/README.md` ergänzen.
 - `docs/PLAN.md` und `docs/IDEEN.md` aktuell halten.
-- Noch kein Git-Repo (Stand 27.11.2026) – das kommt später, wenn Marcel es sagt.
+- Git (seit 29.11.2026): öffentliches Repo `Marcel1853/se-designer` (Code), `docs/` ist ein eigenes privates Repo
+  `Marcel1853/se-designer-docs` (im Hauptrepo ignoriert). Committen/pushen nur, wenn Marcel es sagt.
+- Release: Version in `Cargo.toml` und `crates/app/tauri.conf.json` hochzählen + Abschnitt in `CHANGELOG.md`, dann
+  baut `.github/workflows/release.yml` (ohne Cache) Linux- und Windows-Pakete und legt das Release an.
 
 ## Regel 2 – Spieldaten
 
