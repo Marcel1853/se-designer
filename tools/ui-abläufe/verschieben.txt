@@ -1,0 +1,17 @@
+# Verschieben mit G wie Blender: Block wählen, G, Maus bewegen, auf X sperren, Enter übernimmt; Undo.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 2000
+auswahl 0 0
+maus 50 50
+taste g
+bis Verschieben: Maus bewegen
+maus 75 50
+taste x
+maus 80 52
+taste Enter
+warte 1500
+bis Position (Zellen)
+dump verschoben.txt
+taste ctrl+z
+warte 500

@@ -15,6 +15,9 @@ import { fillGhost, type GhostBox } from "./ghost";
 import { cropWhite } from "./snapshot";
 import { symmetryPlane } from "./sym-planes";
 import { cutGhost, cutHidden, type Cut } from "./cut";
+import { CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { buildFrame } from "./frame";
+import { fmtNumber } from "../i18n";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { BlockArea, GridView, OpenedBlueprint, Pose, SymPlane } from "../api";
 import type { Vec3 } from "../editor/orient";
@@ -34,7 +37,7 @@ export type { GhostBox } from "./ghost";
 const GAP = 0.04; // Meter Abstand zwischen Quadern, damit einzelne Blöcke erkennbar bleiben
 const SELECT_COLOR = new THREE.Color(0xf0a830);
 /** Bauanleitung: schon gebaute Blöcke werden zu diesem Dunkelgrau hin abgedunkelt */
-const FADE_COLOR = new THREE.Color(0x1c2229);
+const FADE_COLOR = new THREE.Color(0x0d1e2e);
 /** … und im Export-Bild (weißer Grund) zu Hellgrau hin aufgehellt */
 const FADE_LIGHT = new THREE.Color(0xe4e7ea);
 
@@ -73,6 +76,10 @@ export class Viewport {
   private stepArrows = new THREE.Group();
   /** Wirkbereich des ausgewählten Blocks (Sensor, Safe Zone; 0.21) */
   private areaGroup = new THREE.Group();
+  /** Werft-Stil (Phase 22): Rahmen mit Maßen und Bauplatz; Schrift über CSS2DRenderer */
+  private frameGroup = new THREE.Group();
+  private frameOn = true;
+  private labels = new CSS2DRenderer();
   private ground: THREE.GridHelper | null = null;
   /** Zellebene direkt unter dem Bodenraster */
   private groundY = -1;
@@ -97,7 +104,7 @@ export class Viewport {
     this.el.tabIndex = 0;
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
-    this.renderer.setClearColor(0x101418);
+    this.renderer.setClearColor(0x07111b);
     this.el.append(this.renderer.domElement);
 
     this.scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x30343a, 1.6));
@@ -115,28 +122,34 @@ export class Viewport {
     this.scene.add(this.cutGroup);
     this.scene.add(this.stepArrows);
     this.scene.add(this.areaGroup);
+    this.scene.add(this.frameGroup);
+    this.labels.domElement.className = "dim-layer";
     this.models = new ModelLayer(this.scene);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.screenSpacePanning = true;
     this.controls.zoomToCursor = true;
-    // Linke Taste: Auswahl, rechte: Block löschen (wie im Spiel). Alt + links dreht, Umschalt + mittlere
-    // verschiebt (wie in Blender).
+    // Blender-Steuerung: mittlere Taste dreht, Umschalt + mittlere verschiebt, Strg + mittlere zoomt; ohne mittlere
+    // Taste dasselbe mit Alt + links („3-Tasten-Maus emulieren“). Linke Taste wählt aus, rechte öffnet das Kontextmenü
+    // (Editor).
     this.controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: null };
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", (e) => {
-      this.controls.mouseButtons.LEFT = e.altKey ? THREE.MOUSE.ROTATE : null;
+      const drag = e.shiftKey ? THREE.MOUSE.PAN : e.ctrlKey ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
+      this.controls.mouseButtons.MIDDLE = drag;
+      this.controls.mouseButtons.LEFT = e.altKey ? drag : null;
     }, { capture: true });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.el);
-    this.el.append(this.gizmo.el);
+    this.el.append(this.gizmo.el, this.labels.domElement);
     const loop = () => {
       this.frame = requestAnimationFrame(loop);
       this.controls.update();
       this.renderer.render(this.scene, this.activeCamera());
+      this.labels.render(this.scene, this.activeCamera());
       this.gizmo.update(this.camera.quaternion);
     };
     loop();
@@ -160,6 +173,33 @@ export class Viewport {
     return o;
   }
 
+  /** Ziffernblock 2/4/6/8 wie Blender: um den Drehpunkt in Schritten drehen (Grad; rechts/oben positiv) */
+  orbitStep(yawDeg: number, pitchDeg: number): void {
+    const t = this.controls.target;
+    const off = this.camera.position.clone().sub(t);
+    const s = new THREE.Spherical().setFromVector3(off);
+    s.theta -= THREE.MathUtils.degToRad(yawDeg);
+    s.phi = THREE.MathUtils.clamp(s.phi - THREE.MathUtils.degToRad(pitchDeg), 0.01, Math.PI - 0.01);
+    this.camera.position.copy(t).add(new THREE.Vector3().setFromSpherical(s));
+    this.camera.lookAt(t);
+    this.controls.update();
+  }
+
+  /** Ziffernblock +/−: näher heran bzw. weiter weg */
+  zoomStep(factor: number): void {
+    const t = this.controls.target;
+    this.camera.position.copy(t).add(this.camera.position.clone().sub(t).multiplyScalar(factor));
+    this.controls.update();
+  }
+
+  /** Ziffernblock 9: von der Gegenseite schauen */
+  flipView(): void {
+    const t = this.controls.target;
+    this.camera.position.copy(t).sub(this.camera.position.clone().sub(t));
+    this.camera.lookAt(t);
+    this.controls.update();
+  }
+
   /** Orthografisch/perspektivisch umschalten (Ziffernblock 5 wie Blender) */
   toggleOrtho(): void {
     this.orthoOn = !this.orthoOn;
@@ -174,6 +214,7 @@ export class Viewport {
   }
 
   private resize(): void {
+    this.labels.setSize(Math.max(1, this.el.clientWidth), Math.max(1, this.el.clientHeight));
     const w = Math.max(1, this.el.clientWidth);
     const h = Math.max(1, this.el.clientHeight);
     this.renderer.setSize(w, h, false);
@@ -199,6 +240,7 @@ export class Viewport {
       this.meshes.push(mesh);
     });
     this.addGround(bp.grids[0]);
+    this.updateFrame();
     this.applyCut();
     if (!keepCamera) this.fitAll();
     this.bp = bp;
@@ -254,7 +296,7 @@ export class Viewport {
     const n = Math.max(20, 2 * Math.ceil((extent + 10) / 2)); // gerade Zahl → Linien bei halben Zellen
     const cx = Math.round((lo[0] + hi[0]) / 2);
     const cz = Math.round((lo[2] + hi[2]) / 2);
-    this.ground = new THREE.GridHelper(cell * n, n, 0x5a6470, 0x2c343e);
+    this.ground = new THREE.GridHelper(cell * n, n, 0x1f5a78, 0x10304a);
     this.ground.position.set((cx + 0.5) * cell, (lo[1] - 0.5) * cell, (cz + 0.5) * cell);
     this.groundY = lo[1] - 1;
     this.scene.add(this.ground);
@@ -422,7 +464,7 @@ export class Viewport {
     const ctx = full.getContext("2d")!;
     ctx.drawImage(src, 0, 0); // direkt nach dem Rendern, sonst ist der Puffer leer
     this.renderer.setPixelRatio(ratio);
-    this.renderer.setClearColor(0x101418);
+    this.renderer.setClearColor(0x07111b);
     if (this.ground) this.ground.visible = groundVisible;
     this.fadeColor = FADE_COLOR;
     this.applySelectionColors();
@@ -588,6 +630,28 @@ export class Viewport {
     return { right, forward };
   }
 
+  /** Punkt unter der Maus auf einer Ebene im Grid (Normale entlang Achse `axis`, Lage `at` in Zellen); Ergebnis in
+   *  Zellen (Kommazahl), null = Ebene nicht getroffen. Für das Verschieben mit G (Blender). */
+  pointOnGridPlane(grid: number, clientX: number, clientY: number, axis: number, at: number): Vec3 | null {
+    const mesh = this.meshes[grid];
+    const g = this.grids[grid];
+    if (!mesh || !g) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(clientX, clientY), this.activeCamera());
+    const inv = mesh.matrix.clone().invert();
+    const r = ray.ray.clone().applyMatrix4(inv);
+    const n = new THREE.Vector3(); n.setComponent(axis, 1);
+    const p = r.intersectPlane(new THREE.Plane(n, -at * g.cellM), new THREE.Vector3());
+    return p ? [p.x / g.cellM, p.y / g.cellM, p.z / g.cellM] : null;
+  }
+
+  /** Blickrichtung der Kamera im Grid: welche waagrechte Achse (0 = X, 2 = Z) zeigt eher zur Kamera */
+  facingAxis(grid: number): 0 | 2 {
+    const inv = new THREE.Matrix4().copy(this.meshes[grid]?.matrixWorld ?? new THREE.Matrix4()).invert();
+    const f = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).transformDirection(inv);
+    return Math.abs(f.x) > Math.abs(f.z) ? 0 : 2;
+  }
+
   /** Zellen eines Grids farbig markieren (null = Markierung aus). */
   setOverlay(grid: number | null, cells: Vec3[], color: number): void {
     this.overlay.clear();
@@ -618,6 +682,28 @@ export class Viewport {
     if (this.meshes[grid]) this.meshes[grid].visible = visible;
     this.models.setGridVisible(grid, visible);
     if (this.cut?.grid === grid) this.applyCut();
+    this.updateFrame();
+  }
+
+  /** Rahmen mit Maßen und Bauplatz neu aufbauen (nach Blaupause, Grids ein-/ausblenden) */
+  private updateFrame(): void {
+    this.frameGroup.clear();
+    if (!this.frameOn) return;
+    const bounds = new THREE.Box3();
+    for (const mesh of this.meshes) {
+      if (mesh.visible && mesh.boundingBox && mesh.count > 0) bounds.union(mesh.boundingBox.clone().applyMatrix4(mesh.matrix));
+    }
+    this.frameGroup.add(buildFrame(bounds, (m) => `${fmtNumber(m, 1)} m`));
+  }
+
+  /** Rahmen und Maße an/aus */
+  setFrame(on: boolean): void {
+    this.frameOn = on;
+    this.updateFrame();
+  }
+
+  get frameEnabled(): boolean {
+    return this.frameOn;
   }
 
   /** Kamera auf alles Sichtbare ausrichten. */

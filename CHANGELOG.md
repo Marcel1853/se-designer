@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.22.0 – Werft-Stil, Blockauswahl unten, Blender-Steuerung
+
+Hinweis: 0.21.1 (Sicherheitszone einstellen, Einstellungsseite) war nicht einzeln veröffentlicht und ist hier enthalten.
+
+- Neues Aussehen, angelehnt an den SE2-Prototyp „Virtual Shipyard“ – Nachtblau, feine
+Cyan-Linien, Orange als Akzent; 3D-Ansicht mit blauem Gitter, rundem Bauplatz und Rahmen mit Eckwinkeln und Maßen in
+Metern (Knopf „Maße“); Abschnittsüberschriften wie Anzeigetafeln, Zahlen rechtsbündig.
+- Blockauswahl als Leiste unten (statt Seitenleiste links), angelehnt an die Modul-Leiste der Werft: Reiter mit Anzahl,
+  Blättern „‹ 1/3 ›“ (auch Mausrad), nummerierte Karten mit Bild, Name und Größe bzw. Varianten; Tasten 1–9 wählen die
+  Karte. Die frühere Schnellleiste ist jetzt der Reiter „Schnellleiste“ (Rechtsklick heftet an bzw. löst). Strg+B
+  blendet die Leiste aus. Kartenköpfe und aktiver Reiter in der Farbe der Kategorie.
+- Blender-Steuerung: Strg+mittlere Maustaste zoomt, Alt+links (mit Umschalt/Strg) ersetzt die mittlere Taste;
+  Ziffernblock 2/4/6/8 dreht in 15°-Schritten, 9 Gegenseite, +/− zoomt; A / Alt+A alles bzw. nichts auswählen,
+  Umschalt+A Block hinzufügen (Suche), Umschalt+D duplizieren. Die rechte Maustaste öffnet ein Kontextmenü (Löschen,
+  Kopieren, Duplizieren, Drehen, Zentrieren, Auswahl) statt sofort zu löschen; beim Platzieren bricht sie ab.
+- G verschiebt die Auswahl mit der Maus (Vorschau), X/Y/Z sperrt auf eine Achse, Linksklick/Enter übernimmt,
+  Rechtsklick/Esc bricht ab.
+
 ## 0.21.1 – Sicherheitszone einstellen, Einstellungsseite
 
 - Sicherheitszone: Form (Kugel/Quader), Radius (10–500 m) und Breite/Höhe/Tiefe (10–1.000 m) in den Eigenschaften

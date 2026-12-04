@@ -208,7 +208,7 @@
     "pasting": "Einfügen: {{count}} Blöcke",
     "pasteHint": "Klick auf eine Fläche fügt ein. R/F/V dreht die Gruppe. Esc beendet.",
     "stop": "Beenden (Esc)",
-    "selectHint": "Klick wählt einen Block, Umschalt+Klick mehrere, Ziehen mit links wählt per Rahmen. Rechtsklick löscht einen Block.",
+    "selectHint": "Klick wählt einen Block, Umschalt+Klick mehrere, Ziehen mit links wählt per Rahmen. Rechtsklick öffnet das Kontextmenü (Löschen, Kopieren, Drehen …).",
     "paste": "Einfügen ({{count}} Blöcke)",
     "selected": "{{count}} Blöcke ausgewählt",
     "delete": "Löschen",
@@ -221,7 +221,7 @@
     "approximated": "Gespiegelt. Bei diesen Blöcken verschiebt das Spiel zusätzlich (Offset-Regel), die Lage ist genähert: {{blocks}}",
     "copied": "{{count}} Blöcke kopiert. Strg+V fügt ein.",
     "keysTitle": "Tasten und Maus",
-    "keys": "Mittlere Maustaste: drehen · Umschalt+mittlere: verschieben\nRad: zoomen · Alt+links: drehen\nLinks: auswählen · Umschalt+links: hinzufügen · Ziehen: Rahmen\nRechts: Block löschen\nZiffernblock 1/3/7: vorne/rechts/oben (Strg: Gegenseite)\nZiffernblock 5: orthografisch/perspektivisch\nZiffernblock , : Auswahl zentrieren · Pos1: alles zeigen\nEntf/X: Auswahl löschen · Strg+C/V: kopieren/einfügen\nStrg+Z: rückgängig · Strg+Y: wiederholen · Strg+A: alles\nR/F/V: drehen um Y/X/Z (Umschalt: andersherum)\nEsc: Platzieren beenden bzw. Auswahl leeren\nM: Spiegelmodus an/aus\nStrg+B / Strg+Umschalt+B: Seitenleiste links / rechts ein-/ausblenden\nH: Ins Innere schauen (Schnitt) an/aus · Bild↑/↓: Ebene (mit Auswahl: Umschalt)",
+    "keys": "Blender-Steuerung\nMittlere Maustaste: drehen · Umschalt+mittlere: verschieben · Strg+mittlere: zoomen\nRad: zoomen · ohne mittlere Taste: Alt+links (mit Umschalt/Strg wie oben)\nLinks: auswählen · Umschalt+links: hinzufügen · Ziehen: Rahmen\nRechts: Kontextmenü (beim Platzieren: abbrechen)\nZiffernblock 1/3/7: vorne/rechts/oben (Strg: Gegenseite) · 9: Gegenseite\nZiffernblock 2/4/6/8: in 15°-Schritten drehen · +/−: zoomen · 5: orthografisch\nZiffernblock , : Auswahl zentrieren · Pos1: alles zeigen\nA: alles auswählen · Alt+A: nichts · Umschalt+A: Block hinzufügen (Suche)\nX/Entf: löschen · Umschalt+D: duplizieren · Strg+C/V: kopieren/einfügen\nStrg+Z: rückgängig · Strg+Y: wiederholen\nR/F/V: drehen um Y/X/Z (Umschalt: andersherum)\nEsc: Platzieren beenden bzw. Auswahl leeren · M: Spiegelmodus\nStrg+B / Strg+Umschalt+B: Blockauswahl unten / Seite rechts ein-/ausblenden\nH: Ins Innere schauen (Schnitt) · Bild↑/↓: Ebene (mit Auswahl: Umschalt)\nG: Auswahl mit der Maus verschieben (X/Y/Z: Achse, Klick/Enter: übernehmen, Rechtsklick/Esc: abbrechen)",
     "err": {
       "overlap": "Dort ist schon ein Block.",
       "gridSize": "Der Block passt nicht zur Grid-Größe (Large/Small).",
@@ -261,7 +261,7 @@
     "secSelection": "Auswahl",
     "secBlueprint": "Blaupause",
     "orientation": "Vorne {{forward}} · oben {{up}}",
-    "placeHintShort": "Klick setzt den Block · R/F/V dreht · Rechtsklick löscht · Esc beendet",
+    "placeHintShort": "Klick setzt den Block · R/F/V dreht · Rechtsklick oder Esc beendet",
     "selectedGrids": "verteilt auf {{count}} Grids – Drehen, Spiegeln und Kopieren gehen nur innerhalb eines Grids",
     "position": "Position (Zellen)",
     "show": "Einblenden",
@@ -285,14 +285,27 @@
     "showRight": "Seitenleiste rechts einblenden (Strg+Umschalt+B)",
     "resizeSide": "Breite ziehen",
     "orthoShort": "Ortho",
-    "orthoHint": "Orthografische Ansicht an/aus (ohne Fluchtpunkt, gut für Grundrisse)"
+    "orthoHint": "Orthografische Ansicht an/aus (ohne Fluchtpunkt, gut für Grundrisse)",
+    "frame": "Maße",
+    "frameHint": "Rahmen mit Länge, Breite und Höhe in Metern und Bauplatz-Ring an/aus",
+    "menu": {
+      "title_one": "{{count}} Block",
+      "title_other": "{{count}} Blöcke",
+      "nothing": "Nichts ausgewählt",
+      "duplicate": "Duplizieren",
+      "focus": "Auf Auswahl zentrieren",
+      "selectAll": "Alles auswählen",
+      "selectNone": "Nichts auswählen"
+    },
+    "grabHint": "Verschieben: Maus bewegen · X/Y/Z sperrt auf eine Achse · Linksklick oder Enter übernimmt · Rechtsklick oder Esc bricht ab",
+    "grabCancelled": "Verschieben abgebrochen."
   },
   "palette": {
     "search": "Blöcke suchen …",
     "all": "Alle",
     "none": "Keine Blöcke gefunden.",
     "variants": "{{count}} Varianten",
-    "hint": "Reiter links wählen die Kategorie. Klick wählt den Block, Rechtsklick heftet ihn an die Schnellleiste. Ziehen: Blöcke und Reiter umsortieren, auf einen eigenen Reiter oder die Schnellleiste legen. Mausrad auf einer Gruppe blättert durch die Varianten.",
+    "hint": "Karte anklicken oder Taste 1–9 wählt den Block; Mausrad über den Karten blättert, über den Reitern schiebt es die Reiterzeile. Rechtsklick heftet an die Schnellleiste (dort: lösen). Ziehen: Karten und Reiter umsortieren oder auf einen eigenen Reiter legen.",
     "emptySlot": "Freier Platz – Rechtsklick auf einen Block in der Liste heftet ihn hier an",
     "recent": "Zuletzt",
     "title": "Blöcke",
@@ -310,7 +323,12 @@
     "reset": "Zurücksetzen",
     "resetHint": "Reiter- und Blockreihenfolge wie im Spiel, alle Reiter einblenden (eigene Kategorien bleiben)",
     "tileSize": "Kachelgröße",
-    "removeFromCategory": "Aus dieser Kategorie entfernen"
+    "removeFromCategory": "Aus dieser Kategorie entfernen",
+    "hotbar": "Schnellleiste",
+    "hotbarEmpty": "Noch leer – Rechtsklick auf eine Karte in einem anderen Reiter heftet den Block hier an.",
+    "newCategoryShort": "Kategorie",
+    "pagePrev": "Vorige Seite (Mausrad)",
+    "pageNext": "Nächste Seite (Mausrad)"
   },
   "physics": {
     "title": "Physik",

@@ -1,4 +1,4 @@
-# Blockauswahl (Phase 16): Reiter mit Symbolen, Suche, eigene Kategorie, Seitenleisten einklappen.
+# Blockauswahl (Phase 16, ab Phase 22 als Leiste unten): Reiter, Suche, eigene Kategorie, Leiste und rechte Seite einklappen.
 # Testmodus speichert in eigenen Einstellungen (SE_TEST_DIR), Marcels Einstellungen bleiben unberührt.
 öffne private/test-blöcke/spiegeln/bp.sbc
 bis geöffnet

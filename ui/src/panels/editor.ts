@@ -41,9 +41,8 @@ type Kind = "ok" | "error" | "hint";
 export class EditorPanel {
   readonly el = h("section", { class: "editor-panel" });
   private toolbar = h("div", { class: "ed-toolbar" });
-  private left = h("aside", { class: "ed-side ed-left" });
-  /** Überschrift links – Text erst beim Zeichnen, weil die Übersetzungen beim Anlegen noch nicht geladen sind */
-  private leftHead = h("div", { class: "side-head" });
+  /** Leiste unten mit der Blockauswahl */
+  private dock = h("div", { class: "ed-dock" });
   private right = h("aside", { class: "ed-side ed-right" });
   private statusbar = h("div", { class: "ed-status" });
   private viewport = new Viewport();
@@ -87,6 +86,8 @@ export class EditorPanel {
       pick,
       pin: (b) => this.hotbar.pin(b),
       recent: () => this.dlc().lists.recent,
+      pinned: () => this.hotbar.pinned(),
+      unpin: (k) => this.hotbar.unpin(k),
       layout: () => this.dlc().paletteLayout,
       saveLayout: (l) => this.dlc().savePaletteLayout(l),
     });
@@ -116,6 +117,7 @@ export class EditorPanel {
       describeError: (raw) => this.describeError(raw),
       onPlaced: (b) => this.hotbar.used(b),
       onSymmetryChanged: () => this.renderChrome(),
+      onAddRequest: () => { if (!this.sides.left) this.toggleSide("left"); this.palette.focusSearch(); },
       onHover: (hit) => { this.hover = hit; this.renderStatus(); },
       onPick: (color, skin) => this.paintPanel.pick(color, skin),
       ownedDlcs: () => this.dlc().owned,
@@ -158,16 +160,17 @@ export class EditorPanel {
       showArea: (grid, block, area) => this.viewport.setArea(area ? { grid, block, area } : null),
     });
     const center = h("div", { class: "ed-center" }, this.viewport.el, ...this.sideControls());
-    this.viewport.el.append(this.hotbar.el, this.cutPanel.el);
-    this.left.append(this.leftHead, this.palette.el);
-    this.el.append(this.toolbar, this.left, center, this.right, this.statusbar);
+    // Blockauswahl als Leiste unten (Phase 22); die frühere Schnellleiste ist dort ein Reiter
+    this.viewport.el.append(this.cutPanel.el);
+    this.dock.append(this.palette.el);
+    this.el.append(this.toolbar, center, this.dock, this.right, this.statusbar);
     window.addEventListener("keydown", (e) => {
       if (!this.el.isConnected) return;
       const target = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       // Ziffern 1–9: Platz der Schnellleiste wählen (wie im Spiel)
       if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.code.startsWith("Numpad")) {
-        if (this.hotbar.pickSlot(Number(e.key) - 1)) e.preventDefault();
+        if (this.palette.pickCard(Number(e.key) - 1)) e.preventDefault();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
@@ -197,7 +200,6 @@ export class EditorPanel {
   }
 
   render(): void {
-    this.leftHead.replaceChildren(icon("grid", 14), t("palette.title"));
     this.palette.render();
     this.hotbar.render();
     if (this.rightTab === "physics") this.physics.render();
@@ -320,7 +322,8 @@ export class EditorPanel {
     }
     for (const b of this.el.querySelectorAll<HTMLElement>(".side-toggle")) {
       const left = b.classList.contains("left");
-      b.textContent = left ? (s.left ? "‹" : "›") : (s.right ? "›" : "‹");
+      // links = Leiste unten (Phase 22): Pfeil nach unten zum Einklappen
+      b.textContent = left ? (s.left ? "▾" : "▴") : (s.right ? "›" : "‹");
       b.title = t(left ? (s.left ? "editor.hideLeft" : "editor.showLeft") : (s.right ? "editor.hideRight" : "editor.showRight"));
     }
   }
@@ -503,6 +506,8 @@ export class EditorPanel {
         h("button", { class: "tb-btn text", title: `${t("editor.viewTop")} (Ziffernblock 7)`, disabled: none, onclick: () => this.viewport.view([0, 1, 0]) }, t("editor.viewTopShort")),
         h("button", { class: `tb-btn text${this.viewport.orthoEnabled ? " active" : ""}`, title: `${t("editor.orthoHint")} (Ziffernblock 5)`, disabled: none,
           onclick: () => { this.viewport.toggleOrtho(); this.renderToolbar(); } }, t("editor.orthoShort")),
+        h("button", { class: `tb-btn text${this.viewport.frameEnabled ? " active" : ""}`, title: t("editor.frameHint"), disabled: none,
+          onclick: () => { this.viewport.setFrame(!this.viewport.frameEnabled); this.renderToolbar(); } }, t("editor.frame")),
         btn("fit", `${t("blueprints.fit")} (Pos1)`, () => this.viewport.fitAll(), { disabled: none }),
         btn("place", t("editor.modelsHint"), () => {
           const on = !this.viewport.modelsEnabled;

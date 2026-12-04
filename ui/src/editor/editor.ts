@@ -7,6 +7,8 @@
 //   Ziffernblock 1/3/7 (Strg = Gegenseite) Ansichten · Ziffernblock , oder Punkt Auswahl zentrieren · Pos1 alles ·
 //   M Spiegelmodus an/aus (Ebenen je Grid, Phase 13).
 import { api, type ClipInfo, type EditResponse, type OpenedBlueprint, type SymPlane } from "../api";
+import { Grab } from "./grab";
+import { showMenu } from "./context-menu";
 import { t } from "../i18n";
 import type { GhostBox, Hit, Viewport } from "../viewport/scene";
 import {
@@ -37,6 +39,8 @@ export interface EditorEvents {
   onPlaced: (b: PaletteBlock) => void;
   /** Spiegelmodus oder Ebenen-Wahl geändert (Panel neu zeichnen) */
   onSymmetryChanged?: () => void;
+  /** Umschalt+A (Blender „Hinzufügen“): Blocksuche öffnen */
+  onAddRequest?: () => void;
   /** Zelle unter der Maus (Statusleiste) */
   onHover: (hit: Hit | null) => void;
   /** Pipette im Malwerkzeug: Farbe (ColorMaskHSV) und Skin eines Blocks übernehmen */
@@ -73,7 +77,12 @@ export class Editor {
   /** Achse, deren Ebene der nächste Linksklick setzt */
   planePick: number | null = null;
 
+  /** Verschieben mit der Maus (G, Blender) und letzte Mausposition über der Ansicht */
+  private grab: Grab;
+  private mouse = { x: 0, y: 0 };
+
   constructor(private viewport: Viewport, private ev: EditorEvents) {
+    this.grab = new Grab(viewport);
     this.rect = document.createElement("div");
     this.rect.className = "select-rect";
     viewport.el.append(this.rect);
@@ -81,7 +90,7 @@ export class Editor {
     c.addEventListener("pointerdown", (e) => this.pointerDown(e));
     c.addEventListener("pointermove", (e) => this.pointerMove(e));
     c.addEventListener("pointerup", (e) => void this.pointerUp(e));
-    c.addEventListener("pointerleave", () => { this.viewport.setGhost(null, [], true); this.ev.onHover(null); });
+    c.addEventListener("pointerleave", () => { if (!this.grab.active) this.viewport.setGhost(null, [], true); this.ev.onHover(null); });
   }
 
   setBlueprint(bp: OpenedBlueprint, keepCamera: boolean, select: Array<[number, number]> = []): void {
@@ -319,6 +328,12 @@ export class Editor {
   // ---------- Maus ----------
 
   private pointerDown(e: PointerEvent): void {
+    // während G: links übernimmt, rechts bricht ab
+    if (this.grab.active) {
+      if (e.button === 0 && !e.altKey) { void this.endGrab(true); e.stopPropagation(); }
+      if (e.button === 2) void this.endGrab(false);
+      return;
+    }
     if (e.button === 2) {
       this.rightDown = { x: e.clientX, y: e.clientY };
       return;
@@ -337,6 +352,12 @@ export class Editor {
   }
 
   private pointerMove(e: PointerEvent): void {
+    this.mouse = { x: e.clientX, y: e.clientY };
+    if (this.grab.active) {
+      const g = this.bp?.grids[this.singleGrid() ?? -1];
+      if (g) this.grab.move(e.clientX, e.clientY, g);
+      return;
+    }
     // Ebene per Klick setzen: Vorschau, wo sie landen würde
     if (this.planePick !== null && this.bp) {
       const p = this.planeAt(this.viewport.pick(e.clientX, e.clientY), this.planePick);
@@ -371,24 +392,69 @@ export class Editor {
   }
 
   /** Rechtsklick (ohne Ziehen) löscht den Block unter der Maus – wie im Spiel. */
+  /** Rechte Maustaste (Blender-Steuerung): Kontextmenü; beim Platzieren abbrechen, beim Malen Pipette */
   private async rightClick(e: PointerEvent): Promise<void> {
     const start = this.rightDown;
     this.rightDown = null;
     if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) return;
+    if (this.mode === "place" || this.mode === "paste") { this.cancel(); return; }
     const hit = this.viewport.pick(e.clientX, e.clientY);
-    if (!hit || hit.block === null) return;
-    const block = hit.block;
     if (this.mode === "paint") {
       // Pipette
+      if (!hit || hit.block === null) return;
       const g = this.bp?.grids[hit.grid];
-      if (g) this.ev.onPick?.(g.hsv.slice(block * 3, block * 3 + 3) as Vec3, g.skins[block] ?? "");
+      if (g) this.ev.onPick?.(g.hsv.slice(hit.block * 3, hit.block * 3 + 3) as Vec3, g.skins[hit.block] ?? "");
       return;
     }
-    await this.run(() => api.editRemove([[hit.grid, [block]]], this.symmetric), null);
-    if (this.mode !== "select") {
-      this.lastHit = this.viewport.pick(e.clientX, e.clientY);
-      this.updateGhost();
+    // Block unter der Maus gehört noch nicht zur Auswahl: nur ihn auswählen (wie in Blender)
+    if (hit && hit.block !== null && !this.selection.get(hit.grid)?.has(hit.block)) {
+      this.selection.clear();
+      this.add(hit.grid, hit.block);
+      this.syncSelection();
     }
+    const n = this.selectedCount();
+    const single = this.singleGrid() !== null;
+    showMenu(this.viewport.el, e.clientX, e.clientY, n ? t("editor.menu.title", { count: n }) : t("editor.menu.nothing"), [
+      { label: t("editor.delete"), keys: "X / Entf", disabled: !n, run: () => void this.deleteSelection() },
+      { label: t("editor.copy"), keys: "Strg+C", disabled: !single, run: () => void this.copy() },
+      { label: t("editor.menu.duplicate"), keys: "Umschalt+D", disabled: !single, run: () => void this.duplicate() },
+      "sep",
+      { label: `${t("editor.rotate")} Y`, keys: "R", disabled: !single, run: () => void this.rotate(1, 1) },
+      { label: `${t("editor.rotate")} X`, keys: "F", disabled: !single, run: () => void this.rotate(0, 1) },
+      { label: `${t("editor.rotate")} Z`, keys: "V", disabled: !single, run: () => void this.rotate(2, 1) },
+      "sep",
+      { label: t("editor.menu.focus"), keys: "Ziffernblock ,", disabled: !n, run: () => this.viewport.focus(this.selectedList()) },
+      { label: t("editor.menu.selectAll"), keys: "A", run: () => this.selectAll() },
+      { label: t("editor.menu.selectNone"), keys: "Alt+A", disabled: !n, run: () => this.selectNone() },
+    ]);
+  }
+
+  /** G wie Blender: Auswahl mit der Maus verschieben */
+  startGrab(): boolean {
+    const grid = this.singleGrid();
+    const g = grid === null ? undefined : this.bp?.grids[grid];
+    if (this.mode !== "select" || grid === null || !g) return false;
+    this.grab.begin(g, grid, [...(this.selection.get(grid) ?? [])], this.mouse);
+    this.ev.onStatus(t("editor.grabHint"), "hint");
+    return true;
+  }
+
+  private async endGrab(apply: boolean): Promise<void> {
+    const r = this.grab.end(apply);
+    this.ev.onStatus(apply && r ? "" : t("editor.grabCancelled"), "hint");
+    if (r) await this.run(() => api.editMove(r.grid, r.blocks, r.offset), r.grid);
+  }
+
+  /** Umschalt+D wie Blender: kopieren und sofort einfügen (Platzieren mit der Maus) */
+  async duplicate(): Promise<void> {
+    await this.copy();
+    await this.startPaste();
+  }
+
+  /** Alt+A: Auswahl leeren */
+  selectNone(): void {
+    this.selection.clear();
+    this.syncSelection();
   }
 
   private async pointerUp(e: PointerEvent): Promise<void> {
@@ -561,7 +627,22 @@ export class Editor {
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     const numpad = e.code.startsWith("Numpad");
+    // während G: Achse sperren, übernehmen, abbrechen (vor allen anderen Tasten, X ist sonst Löschen)
+    if (this.grab.active) {
+      const g = this.bp?.grids[this.singleGrid() ?? -1];
+      if (["x", "y", "z"].includes(k) && g && !ctrl) { this.grab.setAxis(({ x: 0, y: 1, z: 2 } as const)[k as "x" | "y" | "z"], g); return true; }
+      if (e.key === "Enter") { void this.endGrab(true); return true; }
+      if (e.key === "Escape") { void this.endGrab(false); return true; }
+      if (!numpad) return true;
+    }
+    if (!ctrl && k === "g" && !e.shiftKey && !e.altKey) return this.startGrab();
     if (e.code === "Numpad5") { this.viewport.toggleOrtho(); this.ev.onChange?.(); return true; }
+    // Ziffernblock wie Blender: 2/8 kippen, 4/6 drehen (15°), 9 Gegenseite, +/− zoomen
+    const step: Record<string, [number, number]> = { Numpad4: [-15, 0], Numpad6: [15, 0], Numpad8: [0, 15], Numpad2: [0, -15] };
+    if (step[e.code]) { this.viewport.orbitStep(...step[e.code]); return true; }
+    if (e.code === "Numpad9") { this.viewport.flipView(); return true; }
+    if (e.code === "NumpadAdd") { this.viewport.zoomStep(0.8); return true; }
+    if (e.code === "NumpadSubtract") { this.viewport.zoomStep(1.25); return true; }
     if (numpad && ["Numpad1", "Numpad3", "Numpad7"].includes(e.code)) {
       const s = ctrl ? -1 : 1;
       const dir: Vec3 = e.code === "Numpad1" ? [0, 0, -s] : e.code === "Numpad3" ? [s, 0, 0] : [0, s, 0];
@@ -594,6 +675,11 @@ export class Editor {
     if (ctrl && k === "c") { void this.copy(); return true; }
     if (ctrl && k === "v") { void this.startPaste(); return true; }
     if (ctrl && k === "a") { this.selectAll(); return true; }
+    // Blender: A alles, Alt+A nichts auswählen, Umschalt+A hinzufügen (Blocksuche), Umschalt+D duplizieren
+    if (!ctrl && k === "a" && e.altKey) { this.selectNone(); return true; }
+    if (!ctrl && k === "a" && e.shiftKey) { this.ev.onAddRequest?.(); return true; }
+    if (!ctrl && k === "a") { this.selectAll(); return true; }
+    if (!ctrl && k === "d" && e.shiftKey) { void this.duplicate(); return true; }
     if (!ctrl && (e.key === "Delete" || k === "x")) { void this.deleteSelection(); return true; }
     if (!ctrl && k === "m") { this.toggleSymmetry(); return true; }
     if (!ctrl && ["r", "f", "v"].includes(k)) {

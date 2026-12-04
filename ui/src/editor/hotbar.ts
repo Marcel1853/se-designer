@@ -41,6 +41,16 @@ export class Hotbar {
     this.render();
   }
 
+  /** Angeheftete Blöcke (ohne freie Plätze) */
+  pinned(): string[] {
+    return this.slots().filter((k) => k);
+  }
+
+  /** Block von der Schnellleiste lösen */
+  unpin(key: string): void {
+    this.ctx.save(this.slots().map((k) => (k === key ? "" : k)), this.ctx.lists().recent);
+  }
+
   /** Nach dem Platzieren: in „zuletzt benutzt“ aufnehmen. */
   used(b: PaletteBlock): void {
     const key = keyOf(b);

@@ -1,9 +1,11 @@
 # Editor
 
-Click a blueprint in the **Blueprints** tab to open it. On the left the **block picker** (categories like the G menu,
-own categories, hotbar 1–9), in the middle the 3D view, on the right properties, physics, build guide and air.
+Click a blueprint in the **Blueprints** tab to open it. In the middle the 3D view with frame and dimensions, on the
+right properties, physics, build guide and air, at the bottom the **block picker** as a bar: tabs (hotbar, search,
+recent, custom and game categories) with counts, numbered cards (keys 1–9), paging with the arrows or the mouse wheel.
+Right-click a card to pin the block to the hotbar.
 
-## Keys and mouse
+## Keys and mouse (Blender controls)
 
 | Key | Action |
 |---|---|
@@ -11,13 +13,17 @@ own categories, hotbar 1–9), in the middle the 3D view, on the right propertie
 | Shift + middle mouse | pan |
 | Mouse wheel | zoom |
 | Left / Shift + left / drag | select / add / rectangle |
-| Right | delete block |
+| Ctrl + middle mouse | zoom |
+| Right | context menu (while placing: cancel) |
+| G, then X / Y / Z | move the selection with the mouse, lock an axis (click/Enter applies, right click/Esc cancels) |
+| A / Alt + A / Shift + A | select all / none / add block (search) |
 | R / F / V | rotate around Y / X / Z (Shift: reverse) |
-| Ctrl + C / V, Del | copy / paste, delete |
+| Ctrl + C / V, Shift + D, X / Del | copy / paste, duplicate, delete |
 | Ctrl + Z / Y | undo / redo |
 | M | symmetry mode (like in the game) |
 | H, Page Up / Page Down | look inside: hide layers and step through them |
 | Numpad 1 / 3 / 7 / 5 | front / right / top / orthographic |
+| Numpad 2 / 4 / 6 / 8, 9, + / − | rotate in 15° steps, opposite side, zoom |
 | Home | show all |
 | Ctrl + S | save (a backup is made first) |
 
