@@ -1,10 +1,11 @@
 # Editor
 
-Blaupause im Reiter **Blaupausen** anklicken – sie öffnet sich im Editor. Links die **Blockauswahl** (Kategorien wie
-das G-Menü, eigene Kategorien, Schnellleiste 1–9), in der Mitte die 3D-Ansicht, rechts Eigenschaften, Physik,
-Bauanleitung und Luft.
+Blaupause im Reiter **Blaupausen** anklicken – sie öffnet sich im Editor. In der Mitte die 3D-Ansicht mit Rahmen und
+Maßen, rechts Eigenschaften, Physik, Bauanleitung und Luft, unten die **Blockauswahl** als Leiste: Reiter (Schnellleiste,
+Suche, Zuletzt, eigene und Spielkategorien) mit Anzahl, nummerierte Karten (Tasten 1–9), Blättern mit den Pfeilen oder
+dem Mausrad. Rechtsklick auf eine Karte heftet den Block an die Schnellleiste.
 
-## Tasten und Maus
+## Tasten und Maus (Blender-Steuerung)
 
 | Taste | Wirkung |
 |---|---|
@@ -12,13 +13,17 @@ Bauanleitung und Luft.
 | Umschalt + mittlere Maustaste | verschieben |
 | Mausrad | zoomen |
 | Links / Umschalt + links / Ziehen | auswählen / hinzufügen / Rahmen |
-| Rechts | Block löschen |
+| Strg + mittlere Maustaste | zoomen |
+| Rechts | Kontextmenü (beim Platzieren: abbrechen) |
+| G, dann X / Y / Z | Auswahl mit der Maus verschieben, auf eine Achse sperren (Klick/Enter übernimmt, Rechtsklick/Esc bricht ab) |
+| A / Alt + A / Umschalt + A | alles / nichts auswählen / Block hinzufügen (Suche) |
 | R / F / V | drehen um Y / X / Z (Umschalt: andersherum) |
-| Strg + C / V, Entf | kopieren / einfügen, löschen |
+| Strg + C / V, Umschalt + D, X / Entf | kopieren / einfügen, duplizieren, löschen |
 | Strg + Z / Y | rückgängig / wiederholen |
 | M | Spiegelmodus (wie im Spiel) |
 | H, Bild↑ / Bild↓ | Ins Innere schauen: Ebenen ausblenden und blättern |
 | Ziffernblock 1 / 3 / 7 / 5 | vorne / rechts / oben / orthografisch |
+| Ziffernblock 2 / 4 / 6 / 8, 9, + / − | in 15°-Schritten drehen, Gegenseite, zoomen |
 | Pos1 | alles zeigen |
 | Strg + S | speichern (vorher wird eine Sicherung angelegt) |
 

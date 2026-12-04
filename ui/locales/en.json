@@ -208,7 +208,7 @@
     "pasting": "Pasting: {{count}} blocks",
     "pasteHint": "Click a face to paste. R/F/V rotates the group. Esc stops.",
     "stop": "Stop (Esc)",
-    "selectHint": "Click selects a block, Shift+click adds, dragging with left selects by rectangle. Right-click deletes a block.",
+    "selectHint": "Click selects a block, Shift+click adds, dragging with left selects by rectangle. Right-click opens the context menu (delete, copy, rotate …).",
     "paste": "Paste ({{count}} blocks)",
     "selected": "{{count}} blocks selected",
     "delete": "Delete",
@@ -221,7 +221,7 @@
     "approximated": "Mirrored. For these blocks the game shifts additionally (offset rule), the position is approximated: {{blocks}}",
     "copied": "{{count}} blocks copied. Ctrl+V pastes.",
     "keysTitle": "Keys and mouse",
-    "keys": "Middle mouse: rotate · Shift+middle: pan\nWheel: zoom · Alt+left: rotate\nLeft: select · Shift+left: add · drag: rectangle\nRight: delete block\nNumpad 1/3/7: front/right/top (Ctrl: opposite)\nNumpad 5: orthographic/perspective\nNumpad . : focus selection · Home: show all\nDel/X: delete selection · Ctrl+C/V: copy/paste\nCtrl+Z: undo · Ctrl+Y: redo · Ctrl+A: all\nR/F/V: rotate around Y/X/Z (Shift: reverse)\nEsc: stop placing or clear selection\nM: symmetry mode on/off\nCtrl+B / Ctrl+Shift+B: show/hide left / right sidebar\nH: look inside (cut) on/off · Page Up/Down: layer (with a selection: Shift)",
+    "keys": "Blender controls\nMiddle mouse: rotate · Shift+middle: pan · Ctrl+middle: zoom\nWheel: zoom · without a middle button: Alt+left (with Shift/Ctrl as above)\nLeft: select · Shift+left: add · drag: rectangle\nRight: context menu (while placing: cancel)\nNumpad 1/3/7: front/right/top (Ctrl: opposite) · 9: opposite side\nNumpad 2/4/6/8: rotate in 15° steps · +/−: zoom · 5: orthographic\nNumpad . : focus selection · Home: show all\nA: select all · Alt+A: none · Shift+A: add block (search)\nX/Del: delete · Shift+D: duplicate · Ctrl+C/V: copy/paste\nCtrl+Z: undo · Ctrl+Y: redo\nR/F/V: rotate around Y/X/Z (Shift: reverse)\nEsc: stop placing or clear selection · M: symmetry mode\nCtrl+B / Ctrl+Shift+B: show/hide block bar / right side\nH: look inside (cut) · Page Up/Down: layer (with a selection: Shift)\nG: move the selection with the mouse (X/Y/Z: axis, click/Enter: apply, right click/Esc: cancel)",
     "err": {
       "overlap": "There is already a block there.",
       "gridSize": "The block doesn't match the grid size (Large/Small).",
@@ -261,7 +261,7 @@
     "secSelection": "Selection",
     "secBlueprint": "Blueprint",
     "orientation": "Forward {{forward}} · up {{up}}",
-    "placeHintShort": "Click places the block · R/F/V rotates · right-click deletes · Esc stops",
+    "placeHintShort": "Click places the block · R/F/V rotates · right-click or Esc stops",
     "selectedGrids": "spread over {{count}} grids – rotate, mirror and copy only work within one grid",
     "position": "Position (cells)",
     "show": "Show",
@@ -285,14 +285,27 @@
     "showRight": "Show right sidebar (Ctrl+Shift+B)",
     "resizeSide": "Drag to resize",
     "orthoShort": "Ortho",
-    "orthoHint": "Orthographic view on/off (no vanishing point, good for floor plans)"
+    "orthoHint": "Orthographic view on/off (no vanishing point, good for floor plans)",
+    "frame": "Size",
+    "frameHint": "Frame with length, width and height in metres and build pad ring on/off",
+    "menu": {
+      "title_one": "{{count}} block",
+      "title_other": "{{count}} blocks",
+      "nothing": "Nothing selected",
+      "duplicate": "Duplicate",
+      "focus": "Focus selection",
+      "selectAll": "Select all",
+      "selectNone": "Select none"
+    },
+    "grabHint": "Move: move the mouse · X/Y/Z locks an axis · left click or Enter applies · right click or Esc cancels",
+    "grabCancelled": "Move cancelled."
   },
   "palette": {
     "search": "Search blocks …",
     "all": "All",
     "none": "No blocks found.",
     "variants": "{{count}} variants",
-    "hint": "Tabs on the left choose the category. Click picks the block, right-click pins it to the hotbar. Drag: reorder blocks and tabs, drop onto a custom tab or the hotbar. Mouse wheel on a group cycles through the variants.",
+    "hint": "Click a card or press 1–9 to pick the block; the mouse wheel pages through the cards and scrolls the tab row. Right-click pins to the hotbar (there: unpin). Drag: reorder cards and tabs or drop them on a custom tab.",
     "emptySlot": "Free slot – right-click a block in the list to pin it here",
     "recent": "Recent",
     "title": "Blocks",
@@ -310,7 +323,12 @@
     "reset": "Reset",
     "resetHint": "Tab and block order as in the game, show all tabs (custom categories stay)",
     "tileSize": "Tile size",
-    "removeFromCategory": "Remove from this category"
+    "removeFromCategory": "Remove from this category",
+    "hotbar": "Hotbar",
+    "hotbarEmpty": "Still empty – right-click a card in another tab to pin the block here.",
+    "newCategoryShort": "Category",
+    "pagePrev": "Previous page (mouse wheel)",
+    "pageNext": "Next page (mouse wheel)"
   },
   "physics": {
     "title": "Physics",

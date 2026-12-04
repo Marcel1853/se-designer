@@ -12,3 +12,6 @@ sudo_pass.env
 
 # Eigenes, privates Repo (Pläne, Analysen, Ideen)
 docs/
+
+# Fremde Programme (z. B. SE2PrototypeHub.exe) nie einchecken
+*.exe

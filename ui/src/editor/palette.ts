@@ -1,8 +1,9 @@
-// Blockauswahl wie das G-Menü im Spiel bzw. das Creative-Menü (Phase 16): senkrechte Reiter mit Symbolen (Suche,
-// Zuletzt, eigene Kategorien, Spielkategorien), daneben das Raster nur des gewählten Reiters, Varianten in einem
-// Feld (Klick öffnet, Mausrad blättert). Selbst anpassbar: Blöcke und Reiter per Ziehen umsortieren, eigene
-// Kategorien, Reiter ausblenden, Kachelgröße. Kategorien und Variantengruppen kommen aus den Spieldateien
-// (BlockCategories.sbc, BlockVariantGroups.sbc); die eigene Ordnung steht in den Einstellungen.
+// Blockauswahl als Leiste unten (Phase 22, Stil angelehnt an die Modul-Leiste des SE2-Prototyps „Virtual Shipyard“):
+// links Suche, Gridgröße und Kategorie-Werkzeuge; oben Reiter mit Anzahl (Schnellleiste, Suche, Zuletzt, eigene
+// Kategorien, Spielkategorien), rechts Blättern; darunter nummerierte Karten (Tasten 1–9). Varianten einer Gruppe als
+// Zusatzzeile. Selbst anpassbar: Blöcke und Reiter per Ziehen umsortieren, eigene Kategorien, Reiter ausblenden.
+// Kategorien und Variantengruppen kommen aus den Spieldateien (BlockCategories.sbc, BlockVariantGroups.sbc); die eigene
+// Ordnung steht in den Einstellungen.
 import type { CatalogView } from "../api";
 import { clear, h } from "../dom";
 import { lang, t } from "../i18n";
@@ -10,7 +11,8 @@ import type { PaletteBlock } from "./editor";
 import { iconImg } from "./icons";
 import { hideHoverPreview, hoverPreview } from "./model-preview";
 import { icon } from "./ui-icons";
-import { DRAG_BLOCK, DRAG_TAB, moveBefore, ordered, readLayout, type PaletteLayout } from "./palette-layout";
+import { DRAG_BLOCK, DRAG_TAB, moveBefore, readLayout, type PaletteLayout } from "./palette-layout";
+import { buildTabs, tabColor, type Tab } from "./palette-tabs";
 
 /** Ein Feld im Raster: eine Variantengruppe oder ein einzelner Block. */
 export interface PaletteEntry {
@@ -32,6 +34,9 @@ export interface PaletteContext {
   pin: (b: PaletteBlock) => void;
   /** zuletzt benutzte Blöcke (Schlüssel) */
   recent: () => string[];
+  /** angeheftete Blöcke der Schnellleiste und Lösen */
+  pinned: () => string[];
+  unpin: (key: string) => void;
   /** eigene Ordnung lesen/speichern */
   layout: () => unknown;
   saveLayout: (l: PaletteLayout) => void;
@@ -39,18 +44,12 @@ export interface PaletteContext {
 
 export const keyOf = (b: { typeId: string; subtypeId: string }) => `${b.typeId}/${b.subtypeId}`;
 
-interface Tab {
-  id: string;
-  label: string;
-  /** Symbol: Bild eines Blocks oder ein Zeichen */
-  iconKey?: string;
-  glyph?: string;
-  entries: PaletteEntry[];
-  kind: "search" | "recent" | "custom" | "game";
-}
+
+/** Breite einer Karte samt Abstand (px), für die Zahl der Karten je Seite */
+const CARD_STEP = 108;
 
 export class Palette {
-  readonly el = h("div", { class: "palette" });
+  readonly el = h("div", { class: "palette dock" });
   private search = "";
   private size: "" | "Large" | "Small" = "";
   private tab = "";
@@ -59,18 +58,60 @@ export class Palette {
   private blocks = new Map<string, PaletteBlock>();
   /** Suchfeld bleibt bestehen, damit es beim Neuzeichnen den Fokus behält (sonst landen Tasten im Editor) */
   private searchInput = h("input", { type: "search", class: "pal-search" });
-  private tabsEl = h("div", { class: "pal-tabs" });
-  private body = h("div", { class: "pal-body" });
+  private leftEl = h("div", { class: "dock-left" });
+  private tabsEl = h("div", { class: "dock-tabs" });
+  private navEl = h("div", { class: "dock-nav" });
+  private extraEl = h("div", { class: "dock-extra" });
+  private cardsEl = h("div", { class: "dock-cards" });
   private naming = false;
-  private lastTab = "";
+  /** Seite je Reiter und gerade sichtbare Felder (für die Tasten 1–9) */
+  private page = new Map<string, number>();
+  private visible: PaletteEntry[] = [];
+  private perPage = 8;
 
   constructor(private ctx: PaletteContext) {
     this.searchInput.addEventListener("input", () => {
       this.search = this.searchInput.value;
       if (this.search.trim()) this.tab = "search";
+      this.page.set("search", 0);
       this.render();
     });
-    this.el.append(this.tabsEl, h("div", { class: "pal-main" }, this.searchInput, this.body));
+    this.el.append(this.leftEl, h("div", { class: "dock-main" }, h("div", { class: "dock-top" }, this.tabsEl, this.navEl), this.extraEl, this.cardsEl));
+    // Zahl der Karten je Seite folgt der Breite
+    new ResizeObserver(() => {
+      const per = Math.max(1, Math.floor((this.cardsEl.clientWidth + 6) / CARD_STEP));
+      if (per !== this.perPage) { this.perPage = per; this.render(); }
+    }).observe(this.cardsEl);
+    // Mausrad über den Reitern schiebt die Reiterzeile seitlich
+    this.tabsEl.addEventListener("wheel", (e) => { e.preventDefault(); this.tabsEl.scrollLeft += e.deltaY + e.deltaX; }, { passive: false });
+    // Mausrad über den Karten blättert die Seiten
+    this.cardsEl.addEventListener("wheel", (e) => { e.preventDefault(); this.turn(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  }
+
+  /** Umschalt+A (Blender „Hinzufügen“): in die Suche springen */
+  focusSearch(): void {
+    this.tab = "search";
+    this.render();
+    this.searchInput.focus();
+    this.searchInput.select();
+  }
+
+  /** Seite weiterblättern */
+  private turn(d: number): void {
+    const p = (this.page.get(this.tab) ?? 0) + d;
+    this.page.set(this.tab, Math.max(0, p));
+    this.render();
+  }
+
+  /** Taste 1–9: Karte dieser Nummer auf der sichtbaren Seite wählen */
+  pickCard(i: number): boolean {
+    const e = this.visible[i];
+    if (!e) return false;
+    const b = e.blocks.find((x) => !x.locked) ?? e.blocks[0];
+    this.openGroup = e.blocks.length > 1 ? e.key : null;
+    this.ctx.pick(b);
+    this.render();
+    return true;
   }
 
   private get layout(): PaletteLayout {
@@ -134,56 +175,15 @@ export class Palette {
 
   /** Alle Reiter in Anzeige-Reihenfolge (ohne ausgeblendete) */
   private tabs(all: PaletteEntry[], layout: PaletteLayout): Tab[] {
-    const l = lang();
-    const byKey = new Map(all.map((e) => [e.key, e]));
-    const q = this.search.trim().toLowerCase();
-    const search: Tab = {
-      id: "search", kind: "search", label: t("palette.tabSearch"), glyph: "⌕",
-      entries: q ? all.filter((e) => e.name.toLowerCase().includes(q) || e.blocks.some((b) => b.name.toLowerCase().includes(q) || b.subtypeId.toLowerCase().includes(q)))
-        .sort((a, b) => a.name.localeCompare(b.name, l)) : [...all].sort((a, b) => a.name.localeCompare(b.name, l)),
-    };
-    const recentKeys = this.ctx.recent();
-    const recent: Tab = {
-      id: "recent", kind: "recent", label: t("palette.recent"), glyph: "⟲",
-      entries: recentKeys.map((k) => all.find((e) => e.key === k || e.blocks.some((b) => keyOf(b) === k))).filter((e): e is PaletteEntry => !!e)
-        .filter((e, i, a) => a.indexOf(e) === i),
-    };
-    const custom: Tab[] = layout.custom.map((c) => {
-      // auch einzelne Varianten aus einer Gruppe (beim Ziehen aus der Variantenleiste)
-      const single = (k: string): PaletteEntry | undefined => {
-        const b = this.blocks.get(k);
-        return b && b.gridSize === this.currentSize() ? { key: k, iconKey: k, name: b.name, blocks: [b] } : undefined;
-      };
-      const entries = c.items.map((k) => byKey.get(k) ?? single(k)).filter((e): e is PaletteEntry => !!e);
-      return { id: `custom:${c.id}`, kind: "custom", label: c.name || t("palette.customUnnamed"), iconKey: entries[0]?.iconKey, glyph: entries.length ? undefined : "★", entries };
-    });
-    // Spielkategorien in G-Menü-Reihenfolge (der Name enthält Abschnitt und Position)
-    // Spielkategorien („Section…_Position…“) zuerst, Kategorien aus Mods dahinter
-    const rank = (n: string) => (/^Section\d/i.test(n) ? 0 : 1);
-    const game: Tab[] = [...(this.ctx.catalog()?.categories ?? [])]
-      .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true }))
-      .map((c) => {
-        const pos = new Map(c.items.map((k, i) => [k, i]));
-        const first = (e: PaletteEntry) => Math.min(...e.blocks.map((b) => pos.get(keyOf(b)) ?? 1e9));
-        const entries = all.filter((e) => e.blocks.some((b) => pos.has(keyOf(b)))).sort((a, b) => first(a) - first(b));
-        return { id: c.name, kind: "game" as const, label: c.displayName[l], iconKey: entries[0]?.iconKey, entries };
-      })
-      .filter((tab) => tab.entries.length);
-    const movable = ordered([...custom, ...game], (x) => x.id, layout.tabOrder).filter((x) => !layout.hidden.includes(x.id));
-    return [search, recent, ...movable].map((tab) => ({ ...tab, entries: ordered(tab.entries, (e) => e.key, layout.blockOrder[tab.id]) }));
+    return buildTabs({ all, layout, search: this.search, size: this.currentSize(), blocks: this.blocks, recent: this.ctx.recent(), pinned: this.ctx.pinned(), catalog: this.ctx.catalog() });
   }
 
   render(): void {
     if (!this.blocks.size) this.buildBlocks();
     this.searchInput.placeholder = t("palette.search");
-    // Scroll-Position von Raster und Reiterleiste beim Neuzeichnen behalten
-    const gridTop = this.body.querySelector(".tile-grid")?.scrollTop ?? 0;
-    const tabsTop = this.tabsEl.scrollTop;
-    const sameTab = this.lastTab === this.tab;
-    clear(this.tabsEl);
-    clear(this.body);
+    const tabsLeft = this.tabsEl.scrollLeft;
+    for (const el of [this.leftEl, this.tabsEl, this.navEl, this.extraEl, this.cardsEl]) clear(el);
     const layout = this.layout;
-    this.el.style.setProperty("--tile", `${layout.tile}px`);
     const all = this.entries();
     const tabs = this.tabs(all, layout);
     let current = tabs.find((x) => x.id === this.tab);
@@ -191,37 +191,43 @@ export class Palette {
       current = tabs.find((x) => x.kind === "game") ?? tabs[0];
       this.tab = current.id;
     }
-    for (const tab of tabs) this.tabsEl.append(this.tabButton(tab, tabs));
-    const plus = h("button", { class: "pal-tab add", title: t("palette.newCategory") }, "+");
-    plus.addEventListener("click", () => { this.naming = true; this.render(); });
-    this.tabsEl.append(plus);
-
+    // links: Suche, Gridgröße, Kategorie-Werkzeuge
     const sizeBtn = (s: "Large" | "Small") =>
       h("button", { class: this.currentSize() === s ? "seg active" : "seg", onclick: () => { this.size = s; this.openGroup = null; this.render(); } }, s);
-    const tileSize = h("input", { type: "range", min: "40", max: "110", step: "4", value: String(layout.tile), title: t("palette.tileSize"), class: "pal-size" });
-    tileSize.addEventListener("input", () => this.el.style.setProperty("--tile", `${tileSize.value}px`));
-    tileSize.addEventListener("change", () => this.save({ ...this.layout, tile: Number(tileSize.value) }));
-
-    const grid = h("div", { class: "tile-grid" });
-    for (const e of current.entries) grid.append(this.tile(e, current));
-    if (!current.entries.length) grid.append(h("p", { class: "hint small" }, current.kind === "custom" ? t("palette.customEmpty") : t("palette.none")));
-
-    this.body.append(
-      h("div", { class: "seg-row" }, sizeBtn("Large"), sizeBtn("Small"), tileSize),
-      this.naming ? this.nameBox() : "",
-      this.tabHead(current),
-      this.variantStrip(all),
-      grid,
-      this.footer(layout),
-    );
-    this.tabsEl.scrollTop = tabsTop;
-    if (sameTab) grid.scrollTop = gridTop;
-    this.lastTab = this.tab;
+    const plus = h("button", { class: "dock-add", title: t("palette.newCategory") }, "+ ", t("palette.newCategoryShort"));
+    plus.addEventListener("click", () => { this.naming = true; this.render(); });
+    this.leftEl.append(this.searchInput, h("div", { class: "seg-row" }, sizeBtn("Large"), sizeBtn("Small")),
+      this.naming ? this.nameBox() : plus, this.tabHead(current), this.footer(layout));
+    // oben: Reiter mit Anzahl
+    for (const tab of tabs) this.tabsEl.append(this.tabButton(tab, tabs));
+    this.tabsEl.scrollLeft = tabsLeft;
+    // rechts: Hinweis und Blättern
+    const per = this.perPage;
+    const pages = Math.max(1, Math.ceil(current.entries.length / per));
+    const page = Math.min(this.page.get(current.id) ?? 0, pages - 1);
+    this.page.set(current.id, page);
+    this.navEl.append(
+      h("button", { class: "dock-page", disabled: page <= 0, title: t("palette.pagePrev"), onclick: () => this.turn(-1) }, "‹"),
+      h("span", { class: "dock-pages" }, `${page + 1} / ${pages}`),
+      h("button", { class: "dock-page", disabled: page >= pages - 1, title: t("palette.pageNext"), onclick: () => this.turn(1) }, "›"));
+    // Varianten der geöffneten Gruppe
+    const v = this.variantStrip(all);
+    if (v) this.extraEl.append(v);
+    // Karten der Seite, nummeriert (Tasten 1–9); Kopffarbe je Reiter wie bei der Werft
+    const games = tabs.filter((x) => x.kind === "game");
+    this.cardsEl.style.setProperty("--card-c", tabColor(current, games.indexOf(current)));
+    this.visible = current.entries.slice(page * per, page * per + per);
+    this.visible.forEach((e, i) => this.cardsEl.append(this.tile(e, current!, i + 1)));
+    if (!current.entries.length) {
+      this.cardsEl.append(h("p", { class: "hint small" }, current.kind === "custom" ? t("palette.customEmpty") : current.kind === "hotbar" ? t("palette.hotbarEmpty") : t("palette.none")));
+    }
   }
 
   private tabButton(tab: Tab, tabs: Tab[]): HTMLElement {
-    const b = h("button", { class: `pal-tab${tab.id === this.tab ? " active" : ""}${tab.kind === "custom" ? " custom" : ""}`, title: tab.label },
-      tab.iconKey ? iconImg(tab.iconKey) : h("span", { class: "pal-glyph" }, tab.glyph ?? "?"));
+    const b = h("button", { class: `pal-tab${tab.id === this.tab ? " active" : ""}${tab.kind === "custom" ? " custom" : ""}`, title: tab.label,
+      style: `--tab-c: ${tabColor(tab, tabs.filter((x) => x.kind === "game").indexOf(tab))}` },
+      tab.iconKey ? iconImg(tab.iconKey) : h("span", { class: "pal-glyph" }, tab.glyph ?? "?"),
+      h("span", { class: "tab-label" }, tab.label), h("span", { class: "tab-count" }, String(tab.entries.length)));
     b.addEventListener("click", () => { this.tab = tab.id; this.openGroup = null; if (tab.kind !== "search") { this.search = ""; this.searchInput.value = ""; } this.render(); });
     const movable = tab.kind === "custom" || tab.kind === "game";
     if (movable) {
@@ -318,7 +324,7 @@ export class Palette {
     return true;
   }
 
-  private tile(e: PaletteEntry, tab: Tab): HTMLElement {
+  private tile(e: PaletteEntry, tab: Tab, no: number): HTMLElement {
     const active = this.ctx.active();
     const isActive = active !== null && e.blocks.some((b) => keyOf(b) === active);
     const locked = e.blocks.every((b) => b.locked);
@@ -326,7 +332,11 @@ export class Palette {
       class: `tile${isActive ? " active" : ""}${locked ? " locked" : ""}${this.openGroup === e.key ? " open" : ""}`,
       title: `${e.name}${e.blocks.length > 1 ? ` (${t("palette.variants", { count: e.blocks.length })})` : ` · ${e.blocks[0].size.join("×")}`}${locked ? `\n${e.blocks[0].locked}` : ""}`,
       draggable: "true",
-    }, iconImg(e.iconKey), e.blocks.length > 1 ? h("span", { class: "tile-count" }, String(e.blocks.length)) : "", locked ? h("span", { class: "tile-lock" }, "🔒") : "");
+    }, h("span", { class: "card-no" }, no <= 9 ? String(no) : ""), h("span", { class: "card-img" }, iconImg(e.iconKey)),
+      h("span", { class: "card-name" }, e.name),
+      h("span", { class: "card-info" }, e.blocks.length > 1 ? t("palette.variants", { count: e.blocks.length }) : e.blocks[0].size.join("×")),
+      locked ? h("span", { class: "tile-lock" }, "🔒") : "");
+    tile.classList.add("card");
     const primary = e.blocks.find((b) => !b.locked) ?? e.blocks[0];
     tile.addEventListener("click", () => {
       if (e.blocks.length > 1) {
@@ -338,13 +348,17 @@ export class Palette {
       }
       this.render();
     });
-    tile.addEventListener("contextmenu", (ev) => { ev.preventDefault(); this.ctx.pin(primary); });
+    tile.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      if (tab.kind === "hotbar") this.ctx.unpin(e.key); else this.ctx.pin(primary);
+      this.render();
+    });
     // 3D-Vorschau nach kurzem Verweilen (Phase 19)
     tile.addEventListener("pointerenter", () => hoverPreview(tile, keyOf(primary), e.name));
     for (const ev of ["pointerleave", "pointerdown", "dragstart"]) tile.addEventListener(ev, hideHoverPreview);
     // Ziehen: umsortieren (im selben Reiter), in eigene Kategorie (auf deren Reiter), auf die Schnellleiste
     tile.addEventListener("dragstart", (ev) => ev.dataTransfer?.setData(DRAG_BLOCK, `${e.key}|${keyOf(primary)}`));
-    if (tab.kind !== "search" && tab.kind !== "recent") {
+    if (tab.kind !== "search" && tab.kind !== "recent" && tab.kind !== "hotbar") {
       tile.addEventListener("dragover", (ev) => { if (ev.dataTransfer?.types.includes(DRAG_BLOCK)) { ev.preventDefault(); tile.classList.add("drop"); } });
       tile.addEventListener("dragleave", () => tile.classList.remove("drop"));
       tile.addEventListener("drop", (ev) => {

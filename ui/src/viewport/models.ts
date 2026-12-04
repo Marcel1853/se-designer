@@ -145,7 +145,7 @@ export function capsuleMesh(c: { start: THREE.Vector3; end: THREE.Vector3; radiu
 }
 
 /** gemeinsame Farbe für „schon gebaut“ (Bauanleitung); die Szene setzt sie für Export-Bilder um */
-export const fadeUniform = { value: new THREE.Color(0x1c2229) };
+export const fadeUniform = { value: new THREE.Color(0x0d1e2e) };
 
 function paintMaterial(map: THREE.Texture | null, glass: boolean, normal: THREE.Texture | null = null): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ map, roughness: 0.6, metalness: 0.15, transparent: glass, opacity: glass ? 0.35 : 1, depthWrite: !glass });
