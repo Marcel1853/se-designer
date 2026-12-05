@@ -7,8 +7,8 @@
 # Windows ist ungetestet (kein Windows-Rechner) und im Programm so gekennzeichnet.
 #
 # Neue Version: Version in Cargo.toml (Workspace) und crates/app/tauri.conf.json hochzählen, Abschnitt
-# „## X.Y.Z – …“ in CHANGELOG.md (Deutsch) und CHANGELOG.en.md (Englisch) anlegen, auf main pushen.
-# Der Release-Text auf GitHub ist englisch (aus CHANGELOG.en.md).
+# „## X.Y.Z – …“ in CHANGELOG.md (Englisch) und CHANGELOG.de.md (Deutsch) anlegen, auf main pushen.
+# Der Release-Text auf GitHub ist englisch (aus CHANGELOG.md).
 name: Release
 
 on:
@@ -194,8 +194,8 @@ jobs:
           {
             echo "## SE Designer $VERSION"
             echo
-            # Abschnitt „## $VERSION – …“ aus CHANGELOG.en.md bis zum nächsten „## “
-            awk -v v="## $VERSION" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.en.md
+            # Abschnitt „## $VERSION – …“ aus CHANGELOG.md bis zum nächsten „## “
+            awk -v v="## $VERSION" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md
             echo
             echo "| File | For |"
             echo "|---|---|"
@@ -209,7 +209,7 @@ jobs:
               echo "> The Windows version for this release will follow."
             fi
             echo
-            echo "Requires an installed copy of Space Engineers (game data is only read, nothing is shipped). German changelog: [CHANGELOG.md](https://github.com/Marcel1853/se-designer/blob/main/CHANGELOG.md)."
+            echo "Requires an installed copy of Space Engineers (game data is only read, nothing is shipped). German changelog: [CHANGELOG.de.md](https://github.com/Marcel1853/se-designer/blob/main/CHANGELOG.de.md)."
           } > release-notes.md
           cat release-notes.md
 

@@ -1,376 +1,291 @@
 # Changelog
 
-Deutsch · [English](CHANGELOG.en.md)
-
-## 0.24.0 – KI-Anbindung, Tastenbelegung, Flugmodus, Logs (05.12.2026)
-
-### KI-Programme (MCP-Server)
-- SE Designer ist jetzt auch ein **MCP-Server** (Model Context Protocol). KI-Programme wie Claude Code können
-  Blaupausen öffnen oder neu anlegen, Blöcke suchen, setzen, Quader füllen (auch hohl), löschen, anmalen,
-  rückgängig machen, die Physik prüfen, Bausteine verwenden und speichern. Es gelten dieselben Regeln wie im Editor:
-  Montagepunkte, Meine DLCs, Sicherung vor dem Überschreiben, nur lokale Blaupausen werden überschrieben.
-- **Live:** Einstellungen → MCP-Server für KI-Programme (Standard aus, nur 127.0.0.1, Port 47863). Die KI baut an der
-  offenen Blaupause, die Ansicht folgt sofort, Strg+Z nimmt Änderungen zurück. Ungespeicherte Änderungen verwirft sie
-  nur auf ausdrücklichen Wunsch.
-- **Ohne Fenster:** `se-designer --mcp` bearbeitet die Dateien direkt. Fertige Befehle zum Eintragen zeigt die
-  Einstellungskarte, Einzelheiten das Wiki „MCP-Server“.
-
-### Tastenbelegung
-- Neuer Reiter **Tastenbelegung**: jede Aktion des Editors umbelegen (bis zu zwei Tasten), Doppelbelegungen werden rot
-  markiert, zurücksetzen je Aktion oder alles. Die Hinweise im Editor zeigen immer die eigene Belegung.
-- Maus: Verschieben und Zoomen zwischen Umschalt und Strg + mittlerer Taste tauschen, Alt + links abschaltbar.
-
-### Flugmodus
-- **Umschalt + Leertaste** wie in Blender: mit W/A/S/D durch große Stationen fliegen, Leertaste/C hoch und runter, die
-  Maus schaut sich um, das Mausrad stellt die Geschwindigkeit ein, Umschalt fliegt schneller.
-- Klick, Enter oder nochmal Umschalt + Leertaste bleibt dort, Esc oder Rechtsklick springt zurück. Alle Flugtasten sind
-  umstellbar.
-
-### Logs und Fehlerberichte
-- Knopf **Logs** oben: Programm-Log, eigenes Log für KI-Aufrufe und Absturzberichte, live mit Filter, Kopieren und
-  Ordner öffnen. Nach einem Absturz fragt SE Designer beim nächsten Start nach dem Bericht.
-- **Fehlerbericht erstellen** fasst alles in einer Datei zusammen (der Benutzerordner wird dabei zu `~`).
-  **Auf GitHub melden** und **Idee vorschlagen** öffnen die passende Seite im Browser.
-
-### Bausteine
-- R/F/V dreht einen Baustein beim Einsetzen jetzt wirklich; angedockt wird der Punkt, der danach zur Fläche zeigt.
-  Tab wählt einen anderen Punkt, D schaltet das Andocken aus (frei an die Fläche setzen).
-- Bausteine können einen deutschen und einen englischen Namen haben.
-
-### Behoben
-- Beim Start griff der Editor kurz auf noch nicht geladene Einstellungen zu.
-
-## 0.23.0 – Werft-Funktionen (05.12.2026)
-
-### Physik
-- Probleme-Liste in Rot (scheitert im Spiel) und Gelb (knapp): keine Stromquelle, keine Triebwerke, kein Schub nach
-  oben, Schub reicht auf dem Planeten nicht oder nur knapp, zu wenige Gyros, kein Cockpit, Wasserstoff-Triebwerke ohne
-  Tank, Atmosphären-Triebwerke ohne Luft, Ionen-Triebwerke in dichter Luft, keine Landefüße. Stationen werden nur auf
-  Strom geprüft.
-- Abheben: stärkste Schwerkraft, in der das Schiff noch abhebt – ohne Luft und in Luft. Bedarfsmarke im Schub-Balken
-  nach oben. PCU der Blaupause.
-- **Gelenke verstellen:** Rotoren und Scharniere (Grad) und Kolben (Meter) lassen sich im Reiter Physik verstellen; was
-  daran hängt, bewegt sich mit, Masse, Schwerpunkt und Trägheit werden neu gerechnet. Angedockte Schiffe lassen sich
-  aus der Rechnung nehmen.
-- Triebwerksflammen werden gegen die echte Form der Blöcke geprüft (auch Schrägen) statt gegen volle Würfel.
-
-### Neue Blaupausen
-- **Neu** (Blaupausen-Liste, Editor, Strg+N): Name, Art (Raumschiff, Fahrzeug, Station), Gridgröße, Beschreibung und
-  Vorschaubild. Eine Station wird als statisches Grid angelegt. Beschreibung und Vorschaubild lassen sich später unter
-  Eigenschaften ändern, auch „Aus Ansicht“.
-- Die Physik zeigt nur, was zur Art passt (Station ohne Schub und Abheben, Fahrzeug mit Rädern).
-
-### Bausteine
-- Eine Auswahl lässt sich als **Baustein** speichern (Rechtsklick → „Als Baustein speichern …“): Name und Art
-  (Cockpit, Antrieb, Rumpf, Fracht, Energie, Sonstiges). Ein Baustein ist eine normale Blaupause im Datenordner.
-- Andockpunkte werden erkannt (bevorzugt auf Förder-, Verbinder- und Mergeblöcken) und lassen sich im geöffneten
-  Baustein per Rechtsklick setzen oder entfernen.
-- Leiste unten mit Umschalter **Blöcke / Bausteine**; einsetzen per Klick, der orange Andockpunkt dockt an der Fläche
-  unter der Maus an. Karten zeigen Masse, PCU und Komponenten.
-
-### Ansichten
-- **Funktion:** Blöcke in der Farbe ihrer Aufgabe (Waffen, Energie, Antrieb, Logistik, Produktion, Steuerung,
-  Panzerung) nach den Kategorien des Baumenüs im Spiel, mit Legende.
-- **Förder-Netz:** Blöcke je Netz eingefärbt, nicht angeschlossene rot, Lücken (falsch gedreht, klein gegen groß) als
-  rote Punkte.
-- Weitere Wirkbereiche bei Auswahl: Sendereichweite von Antenne und Bake, Erzdetektor, Schwerkraftfeld,
-  Zielreichweite von Geschütztürmen.
-- Große Blaupausen laden einfachere Modellstufen (LOD); die Grenze steht in den Einstellungen.
-
-### Bauen
-- **Subgrids:** Rotor-, Scharnier- und Kolbenkopf anlegen, Verbindung lösen, Auswahl als eigenes Grid abtrennen, zwei
-  Grids zusammenschweißen.
-- **Förderweg legen:** zwei Blöcke auswählen, SE Designer legt den kürzesten freien Weg mit richtig gedrehten Rohren
-  und Kurven.
-
-### Sonstiges
-- **Arbeitsstand über Neustarts:** Beim Start öffnet SE Designer die zuletzt offene Blaupause wieder, mit Verlauf und
-  ungespeicherten Änderungen (einstellbar unter Einstellungen → Beim Start). Wurde die Datei inzwischen woanders
-  geändert, gilt die Datei.
-- **Mod-Namen aus dem Workshop:** Mods ohne Namen holen ihren Namen auf Knopfdruck von Steam; danach offline gespeichert.
-
-## 0.22.0 – Werft-Stil, Blockauswahl unten, Blender-Steuerung
-
-Hinweis: 0.21.1 (Sicherheitszone einstellen, Einstellungsseite) war nicht einzeln veröffentlicht und ist hier enthalten.
-
-- Neues Aussehen, angelehnt an den SE2-Prototyp „Virtual Shipyard“ – Nachtblau, feine
-Cyan-Linien, Orange als Akzent; 3D-Ansicht mit blauem Gitter, rundem Bauplatz und Rahmen mit Eckwinkeln und Maßen in
-Metern (Knopf „Maße“); Abschnittsüberschriften wie Anzeigetafeln, Zahlen rechtsbündig.
-- Blockauswahl als Leiste unten (statt Seitenleiste links), angelehnt an die Modul-Leiste der Werft: Reiter mit Anzahl,
-  Blättern „‹ 1/3 ›“ (auch Mausrad), nummerierte Karten mit Bild, Name und Größe bzw. Varianten; Tasten 1–9 wählen die
-  Karte. Die frühere Schnellleiste ist jetzt der Reiter „Schnellleiste“ (Rechtsklick heftet an bzw. löst). Strg+B
-  blendet die Leiste aus. Kartenköpfe und aktiver Reiter in der Farbe der Kategorie.
-- Blender-Steuerung: Strg+mittlere Maustaste zoomt, Alt+links (mit Umschalt/Strg) ersetzt die mittlere Taste;
-  Ziffernblock 2/4/6/8 dreht in 15°-Schritten, 9 Gegenseite, +/− zoomt; A / Alt+A alles bzw. nichts auswählen,
-  Umschalt+A Block hinzufügen (Suche), Umschalt+D duplizieren. Die rechte Maustaste öffnet ein Kontextmenü (Löschen,
-  Kopieren, Duplizieren, Drehen, Zentrieren, Auswahl) statt sofort zu löschen; beim Platzieren bricht sie ab.
-- G verschiebt die Auswahl mit der Maus (Vorschau), X/Y/Z sperrt auf eine Achse, Linksklick/Enter übernimmt,
-  Rechtsklick/Esc bricht ab.
-
-## 0.21.1 – Sicherheitszone einstellen, Einstellungsseite
-
-- Sicherheitszone: Form (Kugel/Quader), Radius (10–500 m) und Breite/Höhe/Tiefe (10–1.000 m) in den Eigenschaften
-  einstellen – gespeichert im Block wie vom Spiel (Grenzen wie die Regler im Spiel). Neue Zonen starten mit dem
-  Standardradius 10 m, wie beim Bauen im Spiel.
-- Einstellungen als Karten über die ganze Breite (Sprache und Updates, Pfade, Entfernen; DLCs darunter), DLC-Liste mit
-  festem Aufbau je Eintrag.
-- Lesbare Fehlermeldungen statt Code, z. B. „Das passt nicht mehr hinein – das Inventar ist voll (5,2 / 5,0 L)“.
-
-## 0.21.0 – Wirkbereiche und Deinstallation ohne Reste
-
-- Sensor: Erfassungsbereich als blauer Quader in der 3D-Ansicht, sobald der Sensor ausgewählt ist; wächst beim
-  Einstellen der Reichweiten mit.
-- Safe Zone: Zone als orange Kugel bzw. Quader – Größe und Form, wie sie im Block gespeichert sind, sonst der
-  Standardradius der Definition.
-- Bohrer: Abbaubereich vor dem Bohrkopf – Linksklick (mit Einsammeln) kräftig rot, Rechtsklick (ohne Einsammeln,
-  `DiscardingMultiplier`-mal größer) blass rot, Erz-Erkennung als gelbes Gitter.
-- Version und Updates unter Einstellungen: zeigt die Version, prüft auf GitHub, ob es eine neue gibt (beim Start
-  abschaltbar), und installiert sie – AppImage ersetzt sich selbst und startet neu, .deb/.rpm öffnen sich in der
-  Softwareverwaltung, unter Windows startet der Installer. Hinweis „Update x.y.z“ oben in der Kopfleiste.
-- „SE Designer vollständig entfernen“ unter Einstellungen: zeigt alle Ordner, die SE Designer angelegt hat
-  (Einstellungen, Sicherungen, gemerkte Ansichten, Zwischenspeicher), und löscht sie auf einmal; Blaupausen und
-  Spieldateien bleiben unberührt.
-- Alle eigenen Daten liegen jetzt unter der App-Kennung `de.marcel.sedesigner` (bestehende Einstellungen und
-  Sicherungen ziehen beim ersten Start um). Der Windows-Deinstaller entfernt sie mit „App-Daten löschen“.
-
-## 0.20.0 – Ladeanzeige
-
-- Startbild beim Programmstart: SE Designer zeigt, was gerade geladen wird (Mods, Blaupausen, Spieldaten), und
-  blendet die Oberfläche erst ein, wenn alles bereit ist.
-- Schmaler Ladebalken oben, solange etwas lädt: Spieldaten neu laden, Blaupause öffnen, 3D-Modelle (mit Fortschritt
-  „geladen / gesamt“).
-
-## 0.19.0 – Offene Ideenliste
-
-- Orthografische Ansicht: Ziffernblock 5 oder Knopf „Ortho“ (ohne Fluchtpunkt, gut für Grundrisse mit dem Schnitt).
-- Blockkatalog mit Blockbildern in der Liste und groß in den Details.
-- Liste der Überschreibungen: im Katalog aufklappbar, nach Mod gruppiert („Mod X: 12 Ersetzungen“, je Eintrag
-  Art, ID und was vorher galt).
-- Physik merkt sich Planet, Höhe, Fracht usw. je Blaupause.
-- Physik: Diagramm „Schub nach oben und Gewicht über der Höhe“ (mit Fadenkreuz und Tabellenansicht).
-- Bauanleitung Schritt für Schritt: wahlweise „Vom Boden aus“ (für Stationen) und „Nur über Montagepunkte“ (ein
-  Block hängt nur an, wo sich passende Montageflächen berühren – wie im Spiel); Pfeile „vorn“/„oben“ am aktuellen
-  Block und die Ausrichtung in Worten; Fortschritt „Bis hier gebaut“ je Blaupause gemerkt, mit „Weiter bei der
-  ersten offenen Stelle“.
-- Blaupausen-Liste: je Karte Blockzahl, Gridgröße, Schiff/Station, nötige DLCs und unbekannte Blöcke; Filter nach
-  Gridgröße, Schiff/Station und „Nur mit meinen DLCs“ (Übersicht wird im Hintergrund geprüft und zwischengespeichert). Station = Hauptgrid statisch.
-- Physik: Fracht auch in Cockpits (1 m³), Verbindern und Bohrern (Größen aus dem Spielcode, s. Inventar-Quellen);
-  Ladung nach Inventarvolumen auf die Blöcke verteilt. Diese Inventare lassen sich jetzt auch befüllen.
-- Physik/Strom: weitere Verbraucher (Lampen, Raffinerien, Assembler, Türen, Sprungantriebe …) laut Blockdefinition –
-  Höchst- und Ruhebedarf je Blockart mit Feldname, Summe „höchstens“ und „Alles auf Volllast“ gegen die Erzeugung.
-- Luft: Sauerstofftanks je Grid; je Raum, wie viele Füllungen bzw. Schleusengänge volle Tanks hergeben, und Warnung,
-  wenn eine Füllung mehr braucht als ein Tank fasst (1 Raum-Einheit = 1 L Tankinhalt, belegt).
-- Skript-Editor mit C#-Syntaxhervorhebung, Zeilennummern, Suchen (Strg+F) und Einrücken (CodeMirror 6).
-- Behoben: Einige Terminal-Schalter (z. B. „Auf HUD anzeigen“) waren ohne Standardwert und galten deshalb immer als geändert.
-- Echte Modelle: innen liegende Panzerwürfel (ringsum von Panzerwürfeln umschlossen) werden nicht gezeichnet –
-  schneller bei dicken Rümpfen, ohne sichtbaren Unterschied; bei Schnitt und Bauanleitung werden sie wieder gezeichnet.
-- 3D-Vorschau mit dem echten Modell: in den Details des Blockkatalogs (dreht sich, mit der Maus drehbar) und in der
-  Blockauswahl beim Verweilen über einer Kachel.
-- Echte Modelle mit Normal-Maps (`NormalGlossTexture`/`_ng`): Fugen und Plattenkanten wirken plastisch.
-- GitHub-Workflow (ohne Cache): Prüfungen bei jedem Push, Pakete für Linux (.deb, .rpm, AppImage) und Windows
-  (.exe, .msi) und Release je neuer Version. Version jetzt 0.19.0 (Cargo.toml und tauri.conf.json).
-
-## 0.18.0 – Ins Innere schauen
-
-- Knopf „Schnitt“ bzw. Taste H: blendet Blöcke eines Grids jenseits einer Ebene aus – „Darüber ausblenden“ (Dach
-  weg), „Darunter ausblenden“ oder „Nur diese Ebene“, entlang X, Y oder Z. Bild↑/Bild↓ blättert Ebene für Ebene
-  (bei einer Auswahl mit Umschalt, sonst verschieben die Tasten die Auswahl).
-- Klicks und Rahmenauswahl gehen durch ausgeblendete Blöcke hindurch; diese bleiben in der Blaupause und belegen
-  ihre Zellen. Physik, Luft, Bauanleitung und Speichern sehen weiter alle Blöcke.
-- Ausgeblendete Blöcke wahlweise als durchsichtiger Umriss (ein-/ausschaltbar). Anzeige, wie viele Blöcke
-  ausgeblendet sind, und „Alles zeigen“.
-- Intern: 3D-Ansicht aufgeteilt (Achsenanzeige, Platzier-Vorschau, Spiegelebenen, Schnitt, Export-Rand je eigene Datei).
-
-## 0.17.0 – Alle Blockeinstellungen
-
-Stufe 3 (29.11.2026): alle restlichen Fälle, Prüfliste leer – 183 Einstellungen in 59 Blocktypen.
-- Lampen und Suchscheinwerfer über die Tabelle: Farbe, Radius, Intensität, Abfall, Versatz, Blinken mit Grenzen aus
-  der Definition. Behoben: Beim Scheinwerfer schrieb der Radius-Regler `Radius` statt `ReflectorRadius`.
-- Farbwähler (Lampen; Abluft-Farben bei minimaler/maximaler Last), Projektor-Versatz und -Drehung (in Grad, Schritt
-  aus der Definition), Rotor-/Gelenkgrenzen in Grad (leer = unbegrenzt), Gyro-Übersteuerung in U/min,
-  Schwerkraftfeld, Prozentwerte (Sprungweite, Lautstärke, Verbinder-Stärke, Schwelle, Leistungsabhängigkeit,
-  Bremskraft), Turm-Abweichung in Grad, Erzdetektor, HUD-Text, Spawn-Name, LCD-Titel, „Auf HUD zeigen“ u. a.
-- Bewusst ausgelassen, mit Begründung: Verweise auf andere Blöcke/Laufzeitlisten, Aktionen, Doppelungen.
-
-Stufe 2 (29.11.2026): Sensor-Reichweiten, Timer-Verzögerung und Warhead-Zündzeit mit belegter Umrechnung
-(Vektor-Bestandteil, Vorzeichen, s ↔ ms); 131 Einstellungen in 52 Blocktypen. Auswertung als Werkzeug
-`tools/terminal-tabelle.sh`.
-
-Stufe 1 (29.11.2026):
-- Abschnitt „Terminal“ zeigt alle Einstellungen des Blocks wie im Spiel: Reihenfolge, Beschriftung (Lokalisierung
-  des Spiels), Grenzen (auch aus der Blockdefinition), Standard; Abweichungen markiert, „↺“ auf Standard.
-- Grundlage: Datentabelle aus dem Spielcode (112 Einstellungen in 50 Blocktypen, nur 1:1 gespeicherte Werte).
-- Fehlende Felder werden an der Stelle angelegt, an der das Spiel sie speichert; mehrere gleiche Blöcke gemeinsam.
-- Nachbesserungen Blockauswahl/Fenster: schlanke Scroll-Anzeige statt Scrollbalken, kein Zurückspringen nach
-  Änderungen, Inventar-Auswahl bleibt stehen, Mausrad blättert keine Varianten mehr, kompaktere Blockauswahl,
-  Eigenschaften neu sortiert und auf-/zuklappbar mit Gedächtnis.
-
-## 0.16.0 – Blockauswahl und Seitenleisten (29.11.2026)
-
-- Blockauswahl wie das G-Menü bzw. das Creative-Menü: senkrechte Reiter mit Symbolen (Suche, Zuletzt, eigene
-  Kategorien, Spielkategorien), daneben nur die Blöcke des gewählten Reiters; Kachelgröße per Schieber;
-  Mausrad auf einer Variantengruppe blättert durch die Varianten.
-- Selbst anpassen: Blöcke und Reiter per Ziehen umsortieren, eigene Kategorien anlegen/umbenennen/löschen und per
-  Ziehen befüllen, Reiter ausblenden, „Zurücksetzen“; Blöcke auf die Schnellleiste ziehen. Gespeichert in den
-  Einstellungen.
-- Seitenleisten links/rechts ein- und ausklappbar (Knopf am Rand, Strg+B / Strg+Umschalt+B), Breite ziehbar.
-- Testläufe speichern ihre Einstellungen im Testordner und verändern die eigenen Einstellungen nicht mehr.
-
-## 0.15.0 – Inventar (29.11.2026)
-
-- Neuer Abschnitt „Inventar“ in den Blockeinstellungen: Inhalt mit Namen aus dem Spiel, Menge, Volumen und
-  Füllstand; Produktionsblöcke mit Eingang und Ausgang.
-- Hinzufügen nur, was der Block im Spiel annimmt (Reaktor Uran, Generator Eis, Raffinerie Erz, Geschütz seine
-  Munition …), Menge ändern, entfernen, „Auffüllen“ bis voll; mehrere gleiche Blöcke gemeinsam; rückgängig machbar.
-- Vorhandene Gegenstände (Werkzeuge, Datapads …) bleiben unverändert; beim Einfügen im Spiel bleibt der Inhalt.
-- Physik: Fracht „Inhalt der Blaupause“ rechnet mit dem echten Inhalt.
-
-## 0.14.0 – Montagepunkte (29.11.2026)
-
-- Blöcke halten nur, wo ein Montagepunkt einen passenden Montagepunkt eines Nachbarn berührt – wie im Spiel
-  (Masken, Kopplungs-Tags, Blöcke ohne Montagepunkt-Liste). Die Vorschau wird sonst rot, Platzieren wird abgelehnt.
-- Grüne Flächen in der Vorschau zeigen, wo der Block andocken kann (z. B. Triebwerk nur hinten).
-- Spiegelmodus und Einfügen prüfen genauso; Verschieben/Drehen meldet nur einen Hinweis.
-- Schalter „Montagepunkte prüfen“ in der Werkzeugkarte (für freies Entwerfen abschaltbar).
-- Spiegelmodus: Beim Setzen einer Ebene per Klick zeigt eine Vorschau, wo sie landet.
-
-## 0.13.0 – Spiegelmodus (29.11.2026)
-
-- Spiegelmodus wie im Spiel (Taste M, Schalter „Symmetrie“): Ebenen X/Y/Z je Grid, frei versetzbar, auf einer
-  Zelle oder zwischen zwei Zellen, per Zahl oder Klick auf einen Block setzbar; farbige Flächen in der Ansicht.
-- Platzieren, Löschen, Anmalen und Einfügen werden an allen Ebenen mitgemacht (bis 8 Kopien, gespiegelte Varianten
-  wie Aufhängung links/rechts samt Rad); die Vorschau zeigt alle Kopien; ein Rückgängig-Schritt.
-- Die Ebenen stehen in der Blaupause wie beim Spiel (`XMirroxPlane` …) und erscheinen dort wieder.
-- Testwerkzeuge: Umlaute in Dump- und Fotonamen erlaubt, Testordner heißt jetzt `private/test-blöcke`.
-- Overlay „Schwerpunkt“ (Nachtrag): Mitte des Umrisses, Beschriftungen und Legende wie bei Raketenspielen;
-  der Physik-Reiter zeigt, wie weit der Schwerpunkt von der Mitte entfernt liegt.
-
-## 0.12.0 – Gyroskope und Schwerpunkt (28.11.2026)
-
-- Reiter „Physik“, Abschnitt „Drehen“: Drehmoment und Strom der Gyros, Zeiten für 90°/180°, bis zur höchsten
-  Drehgeschwindigkeit und zum Abbremsen je Achse; „Wunsch: 180° in … s“ zeigt, wie viele Gyros je Typ nötig sind.
-- Drehmoment durch schiefen Schub je Richtung und ob die Gyros es ausgleichen.
-- Fahrzeuge: Schwerpunkthöhe, Kippwinkel seitlich/längs, reichen die Gyros zum Aufrichten.
-- Schalter „Schwerpunkt“: Schwerpunkt (Drehpunkt), Schubmittelpunkte als Pfeile und Radaufstandspunkte in der 3D-Ansicht.
-
-## 0.11.0 – Fahrzeuge (28.11.2026)
-
-Teil A – Räder bauen (28.11.2026):
-- Eine Radaufhängung bekommt automatisch ihr Rad (eigenes Grid, verknüpft wie im Spiel); auch in der Vorschau.
-- Löschen, Drehen, Verschieben, Spiegeln, Kopieren und die Höhe nehmen das Rad mit; alles in einem Rückgängig-Schritt.
-- Einstellungen der Aufhängung: Höhe, Stärke, Reibung, Leistung, Tempolimit, Lenkwinkel, Antrieb/Lenkung/Bremsen.
-- Beim Öffnen bekommen Aufhängungen ohne Rad (z. B. mit älteren Versionen gebaut) ihr Rad (rückgängig machbar).
-
-Teil B – Rover-Physik (28.11.2026):
-- Reiter „Physik“, Abschnitt „Fahrzeug“: Last je Rad (Schwerpunkt), Antrieb, Haftung je Boden, Beschleunigung,
-  steilste Steigung, gebremst halten, Höchstgeschwindigkeit mit Grund, Strombedarf; Formeln aus dem Spielcode.
-- Warnung, wenn ein Rad abhebt (Schwerpunkt außerhalb der Räder).
-
-## 0.10.0 – Editor-Komfort (28.11.2026)
-
-- Auswahl mit Pfeiltasten verschieben (Richtung nach der Kamera), Bild auf/ab = hoch/runter.
-- Mehrere Blöcke auf einmal benennen („Triebwerk {n}“), ein-/ausschalten und gemeinsam einstellen.
-- Terminal-Einstellungen: Schub-Override, Lampenfarbe/Radius/Intensität/Blinken, LCD-Text und Schriftgröße.
-
-## 0.9.0 – Vorschau, Flammen, Malen (28.11.2026)
-
-- Beim Platzieren zeigt die Vorschau das echte Modell in der gewählten Drehung (grün/rot), bei Triebwerken mit Flammenbereich.
-- Schalter „Flammen“: Schadensbereich aller Triebwerke; der Reiter „Physik“ warnt, wenn Flammen eigene Blöcke treffen.
-- Neues Werkzeug „Malen“ (P): Spielfarben-Palette (14 Plätze, änderbar), Pipette per Rechtsklick, Skins mit
-  echten Texturen (DLC-Skins nur mit DLC), Auswahl anmalen, gleiche Farbe auswählen.
-
-## 0.8.0 – Luftdichtheit und Belüfter (28.11.2026)
-
-- Neuer Reiter „Luft“: dichte Räume mit Volumen, Belüftern, Füll- und Abpumpzeit, Schleusen mit Zykluszeit.
-- Undichte Belüfter mit Leckstelle; Klick markiert Raum bzw. Leckweg in der 3D-Ansicht (durch den Rumpf sichtbar).
-- Regeln wie im Spiel (IsAirTight, Montagepunkte, Türarten); Schalter „Türen offen“.
-
-## 0.7.0 – echte Blockmodelle (28.11.2026)
-
-- Die 3D-Ansicht zeigt die echten Modelle des Spiels (bzw. der Mods) mit Texturen und Lackfarbe –
-  Triebwerke, Cockpits, Türen mit Flügeln usw. Umschalter „Modelle“ in der Werkzeugleiste.
-- Panzerblöcke werden wie im Spiel aus Seitenplatten zusammengesetzt (Würfel, Schrägen, Ecken, Rundungen).
-- Türen und andere Blöcke mit beweglichen Teilen zeigen ihre Unterteile (z. B. Türflügel).
-- Behoben gegenüber dem ersten Stand: Man konnte in Triebwerke „hineinsehen“ (Drehrichtung der Dreiecke).
-- Werkzeug `tools/testblaupause.sh`: viele Blöcke nebeneinander zum Ansehen.
-
-## 0.6.0 – Blockeinstellungen und Skripte (28.11.2026)
-
-- Name und Custom Data eines Blocks bearbeiten (Reiter „Eigenschaften“ → „Einstellungen“).
-- Programmierblöcke: Skript anzeigen, bearbeiten, aus Datei einfügen, in Datei speichern, leeren;
-  Standard-Argument; gespeicherten Skriptzustand optional leeren. Ausführen wird nicht unterstützt.
-- Gruppen: anzeigen (Klick wählt die Blöcke), anlegen aus der Auswahl, Blöcke hinzufügen/entfernen,
-  umbenennen, löschen. Liste aller Programmierblöcke.
-- Alles mit Rückgängig/Wiederholen und verlustfrei gespeichert.
-- Testwerkzeug `tools/ui-test.py`: Oberflächentests als Textabläufe, ohne Klick-Koordinaten.
-
-## 0.5.0 – Bauanleitung (28.11.2026)
-
-- Neuer Reiter „Bauanleitung“ im Editor: Ebenen-Modus (Achse und Richtung wählbar) und Schritt-Modus
-  (Baureihenfolge vom Kern nach außen, jeder Block hängt an einem gebauten), Blättern mit ← → und Schieberegler.
-- Stückliste für Ebene, Grid oder ganze Blaupause: Komponenten, Barren und Erz – mit Assembler-Effizienz der
-  Welt, Raffinerie und Ausbeute-Modulen, alles aus Rezepten und Spielcode.
-- Export als eigenständige, druckbare HTML-Datei mit Bildern je Ebene; PDF über den Browser-Druck.
-- Physik: Die Inventargröße heißt jetzt richtig „Block-Inventargröße der Welt“ (Standard 1).
-
-## 0.4.0 – Physik (28.11.2026)
-
-- Neuer Reiter „Physik“ im Editor: Planet (auch Mod-Planeten) mit Durchmesser, Höhe, Fracht (Masse oder
-  Füllstand mit Gegenstand und Inventargröße der Welt) und Richtung weg vom Planeten.
-- Schub, TWR und Beschleunigung für alle 6 Richtungen, bezogen auf das Hauptcockpit; Wirkungsgrad je
-  Triebwerkstyp abhängig von der Luftdichte.
-- Ampel (reicht / knapp / reicht nicht), Schweben auf der gewählten Höhe und maximale Schwebehöhe.
-- Strom (Erzeugung gegen Bedarf im Leerlauf, beim Schweben und bei Volllast, Batterielaufzeit) und
-  Wasserstoff (L/s, Tanks, Flugzeit).
-- Annahmen und Formeln offen im UI; alle Werte aus den Spieldateien bzw. dem Spielcode.
-- Standard-Durchmesser der Planeten aus den mitgelieferten Welten des Spiels.
-- Behoben: Gyroskope galten als Triebwerke, weil sie ebenfalls `ForceMagnitude` haben.
-
-## 0.3.2 – Editor-Oberfläche und Blockauswahl (28.11.2026)
-
-- Editor im Aufbau anderer 3D-Editoren: Werkzeugleiste mit Symbolen (Öffnen, Speichern, Speichern unter,
-  Rückgängig, Werkzeuge, Drehen, Spiegeln, Ansichten), Seitenbereiche mit Überschriften, Statusleiste
-  (Meldung, Modus, Auswahl, Zelle unter der Maus), Achsenanzeige unten links, Strg+S speichert.
-- Blockauswahl wie im Spiel: Bilder der Blöcke (aus den DDS-Dateien des Spiels bzw. der Mods), Kategorien des
-  Baumenüs, Variantengruppen in einem Feld.
-- Schnellleiste mit 9 Plätzen (Rechtsklick auf einen Block heftet ihn an, Tasten 1–9) und „zuletzt benutzt“.
-- Behoben: Beim Tippen in die Blocksuche ging der Fokus verloren und Tasten lösten Editor-Befehle aus.
-
-## 0.3.1 – Editor nach Feedback (28.11.2026)
-
-- Editor als eigener Tab; „Blaupausen“ ist jetzt eine Übersicht mit großen Vorschaubildern (Klick öffnet im Editor).
-- Rechtsklick löscht den Block unter der Maus (wie im Spiel); Kamera verschieben mit Umschalt + mittlerer Maustaste.
-- Bodenraster bleibt nach dem ersten Block sichtbar und wächst mit der Blaupause.
-- Rasterlinien liegen auf den Zellgrenzen – Blöcke sitzen in den Feldern statt auf den Schnittpunkten.
-
-## 0.3.0 – Editor (27.11.2026)
-
-- Blöcke platzieren (Palette mit Suche, Vorschau grün/rot, R/F/V drehen), löschen, drehen, spiegeln (Regeln wie
-  im Spiel, an Ort oder als Kopie), kopieren und einfügen – auch zwischen Blaupausen.
-- Undo/Redo, Auswahl per Klick, Umschalt, Rahmen und Strg+A.
-- Neue leere Blaupause (Large oder Small).
-- DLC-Blöcke lassen sich nur platzieren, wenn das DLC unter „Meine DLCs“ steht.
-- Blockgruppen werden beim Bearbeiten mitgeführt, die DLC-Liste der Blaupause beim Speichern angepasst.
-- Kamera wie in Blender (mittlere Maustaste, Ziffernblock-Ansichten, Auswahl zentrieren).
-
-## 0.2.0 – Blaupausen laden, anzeigen, speichern (27.11.2026)
-
-- Blaupausen-Liste (lokal und Workshop) mit Vorschaubildern und Suche.
-- 3D-Ansicht mit Platzhalterquadern in richtiger Größe, Lage, Ausrichtung und Farbe; alle Grids samt Subgrids;
-  Block anklicken für Details; Grids ein-/ausblenden.
-- Verlustfreies Speichern: unveränderte Teile bleiben Byte für Byte gleich. Vorher automatisches Backup,
-  danach wird die Cache-Datei des Spiels gelöscht. Workshop-Blaupausen nur „Speichern unter“.
-- DLCs: „Meine DLCs“ mit Vorschlag, DLC-Kennzeichnung im Katalog und in Blaupausen.
-- Größenangaben in beiden XML-Formen (z. B. Leitern) werden gelesen.
-
-## 0.1.0 – Spieldaten einlesen (27.11.2026)
-
-- Blöcke, Komponenten, Rezepte und Planeten aus Spiel und Mods lesen, wie das Spiel: alle `.sbc` in allen
-  Unterordnern, erst das Spiel, dann die Mods in Ladereihenfolge, spätere überschreiben frühere.
-- Lokalisierung aus den `.resx` von Spiel und Mods (Deutsch/Englisch, Rückfall auf Englisch),
-  inklusive `{LOC:…}`-Verweisen in Mod-Namen.
-- Blockkatalog mit Suche, Filtern und Detailansicht; Masse aus den Komponenten.
-- Mods: aktivieren, Reihenfolge, Mod-Liste aus einem Spielstand übernehmen, Namen aus den Spielständen,
-  Kennzeichnung von Mods mit C#-Skripten.
-- Einstellungen: Sprache ohne Neustart, Pfade automatisch erkannt (Steam-Bibliotheken, Proton) und überschreibbar.
-- Tests gegen die echte Installation und Prüfskripte in `tools/`.
+English · [Deutsch](CHANGELOG.de.md)
+
+## 0.24.0 – AI integration, key bindings, fly mode, logs (2026-12-05)
+
+### AI programs (MCP server)
+- SE Designer is now also an **MCP server** (Model Context Protocol). AI programs such as Claude Code can open or create
+  blueprints, search and place blocks, fill boxes (optionally hollow), delete, paint, undo, check the physics, use
+  modules and save. The same rules as in the editor apply: mount points, My DLCs, backup before overwriting, only local
+  blueprints are overwritten.
+- **Live:** Settings → MCP server for AI programs (off by default, 127.0.0.1 only, port 47863). The AI builds on the open
+  blueprint, the view follows immediately, Ctrl+Z undoes its changes. It discards unsaved changes only when explicitly
+  asked to.
+- **Without a window:** `se-designer --mcp` edits the files directly. The settings card shows ready-made commands; see
+  the wiki page “MCP server” for details.
+
+### Key bindings
+- New **Key bindings** tab: rebind every editor action (up to two keys), duplicates are marked red, reset per action or
+  all at once. Hints in the editor always show your own bindings.
+- Mouse: swap pan and zoom between Shift and Ctrl + middle button, Alt + left can be turned off.
+
+### Fly mode
+- **Shift + Space**, like in Blender: fly through large stations with W/A/S/D, Space/C up and down, the mouse looks
+  around, the wheel sets the speed, Shift flies faster.
+- Click, Enter or Shift + Space again stays there, Esc or right-click jumps back. All fly keys can be rebound.
+
+### Logs and bug reports
+- **Logs** button at the top: app log, a separate log of AI calls, and crash reports – live, with filter, copy and open
+  folder. After a crash, SE Designer offers the report on the next start.
+- **Create bug report** collects everything in one file (your home folder becomes `~`). **Report on GitHub** and
+  **Suggest an idea** open the matching page in your browser.
+
+### Modules
+- R/F/V now really rotates a module while placing it; the docking point that then faces the surface docks. Tab picks
+  another point, D turns docking off (place freely at the surface).
+- Modules can have a German and an English name.
+
+### Fixed
+- On start, the editor briefly accessed settings that were not loaded yet.
+
+## 0.23.0 – Shipyard features (2026-12-05)
+
+### Physics
+- Issue list in red (fails in the game) and yellow (tight): no power source, no thrusters, no upward thrust, thrust not
+  or barely enough on the planet, too few gyros, no cockpit, hydrogen thrusters without a tank, atmospheric thrusters
+  without air, ion thrusters in dense air, no landing gear. Stations are only checked for power.
+- Lift-off: the strongest gravity in which the ship still lifts off – without and with air. Demand marker on the upward
+  thrust bar. Blueprint PCU.
+- **Adjust joints:** rotors and hinges (degrees) and pistons (meters) can be set in the Physics tab; everything attached
+  moves along, mass, center of mass and inertia are recalculated. Docked ships can be left out of the calculation.
+- Thruster flames are checked against the real shape of the blocks (including slopes) instead of full cubes.
+
+### New blueprints
+- **New** (blueprint list, editor, Ctrl+N): name, kind (spaceship, vehicle, station), grid size, description and
+  thumbnail. A station is created as a static grid. Description and thumbnail can be changed later under Properties,
+  also “From view”.
+- The Physics tab only shows what fits the kind (station without thrust and lift-off, vehicle with wheels).
+
+### Modules
+- A selection can be saved as a **module** (right-click → “Save as module …”): name and kind (cockpit, drive, hull,
+  cargo, power, other). A module is a normal blueprint in SE Designer's data folder.
+- Docking points are detected (preferably on conveyor, connector and merge blocks) and can be set or removed by
+  right-clicking a face in the opened module.
+- Bar at the bottom with a **Blocks / Modules** switch; click a card to place it, the orange docking point docks to the
+  face under the mouse. Cards show mass, PCU and components.
+
+### Views
+- **Function:** blocks colored by their job (weapons, power, propulsion, logistics, production, control, armor),
+  following the build menu categories of the game, with a legend.
+- **Conveyor network:** blocks colored per network, unconnected ones red, gaps (wrong rotation, small vs. large) as red
+  dots.
+- More ranges when a block is selected: antenna and beacon broadcast range, ore detector, gravity field, turret target
+  range.
+- Large blueprints load simpler model levels (LOD); the threshold is in the settings.
+
+### Building
+- **Subgrids:** add rotor, hinge and piston heads, detach, split the selection into its own grid, weld two grids
+  together.
+- **Lay conveyor route:** select two blocks and SE Designer lays the shortest free route with correctly rotated tubes
+  and curves.
+
+### Other
+- **Work state across restarts:** on start, SE Designer reopens the last blueprint with its undo history and unsaved
+  changes (Settings → On start). If the file was changed elsewhere in the meantime, the file wins.
+- **Mod names from the Workshop:** mods without a name fetch it from Steam at the press of a button; stored offline
+  afterwards.
+
+## 0.22.0 – Shipyard look, block bar at the bottom, Blender controls
+
+Includes 0.21.1, which was not released separately.
+- New look inspired by the SE2 prototype “Virtual Shipyard”: night blue, fine cyan lines, orange accents; 3D view with a
+  blue grid, round build pad and a frame with corner marks and sizes in meters (“Dimensions” button).
+- Block selection as a bar at the bottom: tabs with counts, paging (also mouse wheel), numbered cards with picture, name
+  and size or variants; keys 1–9 pick a card. The former hotbar is now the “Hotbar” tab. Ctrl+B hides the bar.
+- Blender controls: Ctrl + middle button zooms, Alt + left replaces the middle button; numpad 2/4/6/8 orbits in 15°
+  steps, 9 opposite side, +/− zoom; A / Alt+A select all/none, Shift+A add block (search), Shift+D duplicate. The right
+  mouse button opens a context menu instead of deleting; while placing it cancels.
+- G moves the selection with the mouse (preview), X/Y/Z locks an axis, click/Enter confirms, right-click/Esc cancels.
+
+## 0.21.1 – Safe zone settings, settings page
+
+- Safe zone: shape (sphere/box), radius (10–500 m) and width/height/depth (10–1,000 m) in the properties, stored in the
+  block like the game does. New zones start with the default radius of 10 m.
+- Settings as cards across the full width.
+- Readable error messages instead of codes, e.g. “That no longer fits – the inventory is full (5.2 / 5.0 L)”.
+
+## 0.21.0 – Ranges and clean uninstall
+
+- Sensor: detection area as a blue box when the sensor is selected; grows while you adjust the ranges.
+- Safe zone: zone as an orange sphere or box.
+- Drill: mining area in front of the drill head (left-click and right-click mode) and ore detection.
+- Version and updates in the settings: shows the version, checks GitHub for a newer one (can be turned off at start)
+  and installs it – the AppImage replaces itself and restarts, .deb/.rpm open in the software manager, on Windows the
+  installer starts. “Update x.y.z” hint in the header.
+- “Remove SE Designer completely” in the settings: lists and deletes all folders SE Designer created; blueprints and
+  game files stay untouched.
+- All own data now lives under the app ID `de.marcel.sedesigner` (existing settings move on first start).
+
+## 0.20.0 – Loading screen
+
+- Splash screen at start showing what is being loaded (mods, blueprints, game data).
+- Thin progress bar at the top while something loads (game data, blueprint, 3D models with progress).
+
+## 0.19.0 – Open ideas list
+
+- Orthographic view: numpad 5 or the “Ortho” button.
+- Block catalog with block pictures; list of overrides per mod.
+- The Physics tab remembers planet, altitude, cargo etc. per blueprint, and shows a chart of upward thrust and weight
+  over altitude.
+- Build guide step by step: “From the ground up” (for stations) and “Only via mount points”; arrows for front/up on the
+  current block; progress “Built up to here” remembered per blueprint.
+- Blueprint list: block count, grid size, ship/station, required DLCs and unknown blocks per card; filters for grid
+  size, ship/station and “Only with my DLCs”.
+- Physics: cargo also in cockpits, connectors and drills; more power consumers (lights, refineries, assemblers, doors,
+  jump drives …) with peak and idle demand.
+- Air: oxygen tanks per grid; how many fills or airlock cycles full tanks provide per room.
+- Script editor with C# syntax highlighting, line numbers, search (Ctrl+F) and indentation.
+- 3D preview with the real model in the catalog and when hovering a tile; real models with normal maps; hidden inner
+  armor cubes are skipped for speed.
+- Packages for Linux (.deb, .rpm, AppImage) and Windows (.exe, .msi) for every new version.
+
+## 0.18.0 – Look inside
+
+- “Cut” button or H: hides blocks of a grid beyond a plane – above, below or only this layer, along X, Y or Z.
+  Page Up/Down steps layer by layer.
+- Clicks and box selection go through hidden blocks; physics, air, build guide and saving still see all blocks.
+- Hidden blocks optionally as a transparent outline; count of hidden blocks and “Show all”.
+
+## 0.17.0 – All block settings
+
+- The “Terminal” section shows all settings of a block like in the game: order, label (game localization), limits,
+  default; changes are marked, “↺” resets. 183 settings in 59 block types, including lights, spotlights, color pickers,
+  projector offset and rotation, rotor/hinge limits in degrees, gyro override in RPM, sensor ranges, timer delay and
+  more.
+- Missing fields are created where the game stores them; several identical blocks can be edited together.
+- Smaller fixes to the block selection and windows (slim scroll indicator, collapsible properties with memory).
+
+## 0.16.0 – Block selection and sidebars (2026-11-29)
+
+- Block selection like the G menu: vertical tabs with icons (search, recent, own categories, game categories), tile size
+  slider, mouse wheel cycles variants.
+- Customize: reorder blocks and tabs by dragging, own categories, hide tabs, reset; drag blocks onto the hotbar.
+- Left and right sidebars collapsible (button at the edge, Ctrl+B / Ctrl+Shift+B), width adjustable.
+
+## 0.15.0 – Inventory (2026-11-29)
+
+- New “Inventory” section: contents with game names, amount, volume and fill level; production blocks with input and
+  output.
+- Add only what the block accepts in the game (reactor uranium, generator ice, refinery ore, turret its ammo …), change
+  amounts, remove, “Fill up”; several blocks at once; undoable.
+- Physics: cargo “Blueprint contents” uses the real contents.
+
+## 0.14.0 – Mount points (2026-11-29)
+
+- Blocks only attach where a mount point touches a matching mount point of a neighbor – like in the game. Otherwise the
+  preview turns red and placing is refused.
+- Green areas in the preview show where the block can attach (e.g. thruster only at the back).
+- Mirror mode and paste check the same way; “Check mount points” switch for free design.
+
+## 0.13.0 – Mirror mode (2026-11-29)
+
+- Mirror mode like in the game (M key, “Symmetry” switch): X/Y/Z planes per grid, on a cell or between two cells, set by
+  number or by clicking a block.
+- Placing, deleting, painting and pasting are mirrored on all planes (up to 8 copies, mirrored variants such as left and
+  right suspensions with wheels); one undo step.
+- The planes are stored in the blueprint like the game does.
+- “Center of mass” overlay with labels and legend; the Physics tab shows how far the center of mass is from the middle.
+
+## 0.12.0 – Gyroscopes and center of mass (2026-11-28)
+
+- Physics, “Rotation”: gyro torque and power, times for 90°/180°, to top rotation speed and to stop per axis; “Target:
+  180° in … s” shows how many gyros of each type are needed.
+- Torque from off-center thrust per direction and whether the gyros compensate.
+- Vehicles: height of the center of mass, tipping angles, whether the gyros can right the vehicle.
+- “Center of mass” switch: center of mass, thrust centers as arrows and wheel contact points in the 3D view.
+
+## 0.11.0 – Vehicles (2026-11-28)
+
+- A suspension automatically gets its wheel (own grid, linked like in the game), also in the preview. Delete, rotate,
+  move, mirror and copy take the wheel along.
+- Suspension settings: height, strength, friction, power, speed limit, steering angle, propulsion/steering/brakes.
+- Physics, “Vehicle”: load per wheel, drive, grip per surface, acceleration, steepest slope, holding with brakes, top
+  speed with reason, power demand; formulas from the game code. Warning when a wheel lifts off.
+
+## 0.10.0 – Editor comfort (2026-11-28)
+
+- Move the selection with the arrow keys (direction follows the camera), Page Up/Down = up/down.
+- Name several blocks at once (“Thruster {n}”), turn them on/off and set them together.
+- Terminal settings: thrust override, light color/radius/intensity/blinking, LCD text and font size.
+
+## 0.9.0 – Preview, flames, painting (2026-11-28)
+
+- While placing, the preview shows the real model in the chosen rotation (green/red), thrusters with their flame area.
+- “Flames” switch: damage area of all thrusters; the Physics tab warns when flames hit own blocks.
+- New “Paint” tool (P): game color palette (14 slots), eyedropper by right-click, skins with real textures (DLC skins
+  only with the DLC), paint the selection, select same color.
+
+## 0.8.0 – Airtightness and vents (2026-11-28)
+
+- New “Air” tab: airtight rooms with volume, vents, fill and drain time, airlocks with cycle time.
+- Leaking vents with the leak location; clicking highlights the room or leak path in the 3D view.
+- Rules like in the game (IsAirTight, mount points, door types); “Doors open” switch.
+
+## 0.7.0 – Real block models (2026-11-28)
+
+- The 3D view shows the real models of the game and mods with textures and paint color. “Models” switch in the toolbar.
+- Armor blocks are assembled from side plates like in the game (cubes, slopes, corners, rounded shapes).
+- Doors and other blocks with moving parts show their subparts.
+
+## 0.6.0 – Block settings and scripts (2026-11-28)
+
+- Edit a block's name and Custom Data.
+- Programmable blocks: view, edit, load from file, save to file and clear the script; default argument; optionally clear
+  the stored script state. Running scripts is not supported.
+- Groups: show, create from the selection, add/remove blocks, rename, delete. List of all programmable blocks.
+- Everything with undo/redo and saved losslessly.
+
+## 0.5.0 – Build guide (2026-11-28)
+
+- New “Build guide” tab: layer mode (axis and direction selectable) and step mode (build order from the core outwards).
+- Bill of materials for a layer, grid or the whole blueprint: components, ingots and ore – with the world's assembler
+  efficiency, refinery and yield modules.
+- Export as a standalone, printable HTML file with pictures per layer.
+
+## 0.4.0 – Physics (2026-11-28)
+
+- New “Physics” tab: planet (including mod planets) with diameter, altitude, cargo and direction away from the planet.
+- Thrust, TWR and acceleration in all 6 directions relative to the main cockpit; thruster efficiency by air density.
+- Traffic light (enough / tight / not enough), hovering at the chosen altitude and maximum hover altitude.
+- Power (generation vs. demand idle, hovering and at full load, battery runtime) and hydrogen (L/s, tanks, flight
+  time).
+- Assumptions and formulas shown openly; all values from the game files and game code.
+
+## 0.3.2 – Editor layout and block selection (2026-11-28)
+
+- Editor laid out like other 3D editors: toolbar with icons, side panels with headings, status bar, axis indicator,
+  Ctrl+S saves.
+- Block selection like in the game: block pictures, build menu categories, variant groups in one tile.
+- Hotbar with 9 slots (keys 1–9) and “recently used”.
+
+## 0.3.1 – Editor after feedback (2026-11-28)
+
+- Editor as its own tab; “Blueprints” is an overview with large thumbnails.
+- Pan the camera with Shift + middle mouse button.
+- Floor grid stays visible and grows with the blueprint; blocks sit inside the grid cells.
+
+## 0.3.0 – Editor (2026-11-27)
+
+- Place blocks (palette with search, green/red preview, R/F/V rotate), delete, rotate, mirror, copy and paste – also
+  between blueprints.
+- Undo/redo, selection by click, Shift, box and Ctrl+A. New empty blueprint (large or small grid).
+- DLC blocks can only be placed if the DLC is listed under “My DLCs”.
+- Camera like in Blender (middle mouse button, numpad views, center selection).
+
+## 0.2.0 – Load, show and save blueprints (2026-11-27)
+
+- Blueprint list (local and Workshop) with thumbnails and search.
+- 3D view with placeholder boxes in the right size, position, orientation and color; all grids including subgrids.
+- Lossless saving: unchanged parts stay byte for byte identical. Automatic backup first, the game's cache file is
+  deleted afterwards. Workshop blueprints only via “Save as”.
+- DLCs: “My DLCs” with a suggestion, DLC markers in the catalog and in blueprints.
+
+## 0.1.0 – Reading game data (2026-11-27)
+
+- Read blocks, components, recipes and planets from the game and mods, like the game does: all `.sbc` files, the game
+  first, then mods in load order, later ones override earlier ones.
+- Localization from the `.resx` files of game and mods (German/English, falling back to English).
+- Block catalog with search, filters and details; mass from the components.
+- Mods: enable, order, take the mod list from a save, names from saves, marking of mods with C# scripts.
+- Settings: language without restart, paths detected automatically (Steam libraries, Proton) and overridable.

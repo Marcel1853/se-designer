@@ -66,8 +66,8 @@ Use *Settings → Remove SE Designer completely* to delete all program data, the
 
 Bug reports, ideas and pull requests are welcome – please open an
 [issue](https://github.com/Marcel1853/se-designer/issues) or a pull request. Inside the app, the **Logs** window has
-**Create bug report**, **Report on GitHub** and **Suggest an idea**. What changed: [changelog](CHANGELOG.en.md)
-([Deutsch](CHANGELOG.md)).
+**Create bug report**, **Report on GitHub** and **Suggest an idea**. What changed: [changelog](CHANGELOG.md)
+([Deutsch](CHANGELOG.de.md)).
 
 ## Building
 
