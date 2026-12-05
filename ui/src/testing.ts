@@ -68,6 +68,16 @@ async function waitFor(text: string, ms = 45000): Promise<void> {
   throw new Error(`Text nicht erschienen: ${text}`);
 }
 
+/** Warten, bis ein Text nicht mehr zu sehen ist */
+async function waitGone(text: string, ms = 15000): Promise<void> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (!low(document.body.innerText).includes(low(text))) return;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error(`Text noch da: ${text}`);
+}
+
 function dumpText(): string {
   const txt = (sel: string) => norm(document.querySelector<HTMLElement>(sel)?.innerText);
   const block = (sel: string, max = 6000) => {
@@ -141,6 +151,7 @@ async function run(cmd: string): Promise<void> {
       break;
     }
     case "bis": await waitFor(arg); break;
+    case "ohne": await waitGone(arg); break;
     case "warte": await new Promise((r) => setTimeout(r, Number(arg) || 500)); break;
     case "zeige": {
       const el = find("*", arg);

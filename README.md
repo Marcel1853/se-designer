@@ -19,7 +19,20 @@ Blueprint editor for **Space Engineers** – plan, view and edit ships, rovers a
   ([wiki](https://github.com/Marcel1853/se-designer/wiki/en-MCP-Server)).
 - **Your own key bindings** (keys and mouse) and a **fly mode** (W/A/S/D) to move through large stations.
 - **Logs and bug reports** built in: app log, AI call log, crash reports, one-click bug report.
+- **Which way is forward?** A heading arrow shows what the physics treats as forward; a hint helps set the main cockpit.
+- **The view aligns itself** to the main cockpit or the largest grid, so stations with docked ships lie flat. Any grid
+  can be made the **main grid** and saved as a new blueprint.
 - English and German.
+
+## About this project
+
+SE Designer is **AI-generated** – "vibe coding": I describe what the program should do, and the code is written by an
+AI (Claude Code). I test every feature myself, in the app and in the game, and report back what does not work yet.
+
+The goal is simply a program that works well. **No statistics, no tracking:** SE Designer sends nothing about you or
+your blueprints anywhere. It only goes online for the update check on start (GitHub, can be switched off) and when you
+press a button for it yourself: fetching mod names from the Steam Workshop (only the workshop IDs are sent),
+downloading an update, or opening a bug report or idea on GitHub.
 
 ## Screenshots
 

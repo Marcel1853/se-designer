@@ -19,6 +19,12 @@ function label(text: string, at: THREE.Vector3): CSS2DObject {
   return o;
 }
 
+/** Mitte, Radius und Höhe des runden Bauplatzes unter einem Quader */
+export function ringOf(b: THREE.Box3): { c: THREE.Vector3; r: number; y: number } {
+  const size = b.getSize(new THREE.Vector3());
+  return { c: b.getCenter(new THREE.Vector3()), r: 0.5 * Math.hypot(size.x, size.z) * 1.12 + 1, y: b.min.y - 0.02 };
+}
+
 /** Rahmen, Eckwinkel, Bauplatz und Maße für einen Quader (leer = nichts) */
 export function buildFrame(b: THREE.Box3, fmt: (m: number) => string): THREE.Group {
   const g = new THREE.Group();
@@ -42,8 +48,7 @@ export function buildFrame(b: THREE.Box3, fmt: (m: number) => string): THREE.Gro
   }
   g.add(lines(pts, 0.85));
   // runder Bauplatz am Boden: zwei Ringe und Teilstriche
-  const r = 0.5 * Math.hypot(size.x, size.z) * 1.12 + 1;
-  const y = min.y - 0.02;
+  const { r, y } = ringOf(b);
   const ring = (radius: number, opacity: number) => {
     const p: THREE.Vector3[] = [];
     const n = 96;

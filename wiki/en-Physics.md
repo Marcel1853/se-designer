@@ -14,6 +14,20 @@ from the game data:
 
 Missing values (e.g. with mods) are shown as a note – nothing is guessed.
 
+## Which way is forward?
+
+“Forward” (forward thrust, driving direction of rovers) comes from the **main cockpit** (“Main cockpit” checkbox in the
+terminal). Without one, the first cockpit or remote control on the main grid counts, otherwise the grid axes. Passenger
+seats and other seats without ship control do not count.
+
+- **Heading** button in the toolbar: a hologram arrow on the build pad shows what the physics treats as forward, with
+  the cockpit's name. If it faces up or down, the arrow stands upright at the edge.
+- If several cockpits face different directions and none is the main cockpit, the hint **“Which way is forward?”**
+  appears. Pick a cockpit there, jump to it with **Show** and check the box with **Set as main cockpit** (it is removed
+  from the others; Ctrl+Z undoes it).
+- **Don't show this hint again** turns it off; turn it back on under Settings → “Show a hint when it is unclear which way
+  is forward”.
+
 ## Joints and docked ships
 
 If the blueprint has rotors, hinges or pistons, **Adjust joints** sets them to another angle or extension. Everything

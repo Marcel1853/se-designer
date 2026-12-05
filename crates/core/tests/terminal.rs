@@ -259,3 +259,31 @@ fn weitere_wirkbereiche() {
     let a = bp.block_area(cat, 0, tur).unwrap();
     assert_eq!((a.kind, a.radius), ("turret", f("LargeGatlingTurret", "", "MaxRangeMeters").unwrap_or(800.0).min(600.0)));
 }
+
+/// Hauptcockpit festlegen (Phase 39): Feld an der Stelle wie im Spiel (nach `SelectedGunId`), beim alten entfernt,
+/// Bezug „vorne“ folgt, ein Undo-Schritt byte-genau
+#[test]
+fn hauptcockpit_festlegen() {
+    let cockpit = |fwd: &str, extra: &str| format!(
+        "        <MyObjectBuilder_CubeBlock xsi:type=\"MyObjectBuilder_Cockpit\">\n          <SubtypeName>LargeBlockCockpit</SubtypeName>\n          <Min x=\"0\" y=\"0\" z=\"0\" />\n          <BlockOrientation Forward=\"{fwd}\" Up=\"Up\" />\n          <SelectedGunId xsi:nil=\"true\" />\n{extra}          <BuildToolbar />\n        </MyObjectBuilder_CubeBlock>\n");
+    let blocks = cockpit("Forward", "") + &cockpit("Backward", "") + &cockpit("Left", "          <IsMainCockpit>true</IsMainCockpit>\n");
+    let xml = format!("<?xml version=\"1.0\"?>\n<Definitions xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <ShipBlueprints>\n    <ShipBlueprint>\n      <CubeGrids>\n        <CubeGrid>\n          <GridSizeEnum>Large</GridSizeEnum>\n          <CubeBlocks>\n{blocks}          </CubeBlocks>\n        </CubeGrid>\n      </CubeGrids>\n    </ShipBlueprint>\n  </ShipBlueprints>\n</Definitions>\n");
+    let mut bp = Blueprint::parse(xml.as_bytes()).unwrap();
+    let before = bp.doc.to_bytes();
+    assert_eq!(se_core::physics::reference::reference(&bp, None).chosen, Some(2));
+    assert_eq!(bp.set_main_cockpit(0, 1).unwrap(), 2, "neues setzen + altes entfernen");
+    let text = String::from_utf8(bp.doc.to_bytes()).unwrap();
+    assert_eq!(text.matches("<IsMainCockpit>true</IsMainCockpit>").count(), 1);
+    let gun = text.match_indices("<SelectedGunId").nth(1).unwrap().0;
+    let main = text.find("<IsMainCockpit>").unwrap();
+    let build = text.match_indices("<BuildToolbar").nth(1).unwrap().0;
+    assert!(gun < main && main < build, "Stelle wie im Spiel");
+    let r = se_core::physics::reference::reference(&bp, None);
+    assert_eq!((r.chosen, r.ambiguous), (Some(1), false));
+    assert!(r.forward[2] > 0.99, "Blick nach hinten: {:?}", r.forward);
+    // keine Änderung, wenn es schon das Hauptcockpit ist; Undo stellt alles wieder her
+    assert_eq!(bp.set_main_cockpit(0, 1).unwrap(), 0);
+    bp.undo();
+    assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
+    assert!(bp.set_main_cockpit(0, 9).is_err());
+}

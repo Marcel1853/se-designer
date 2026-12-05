@@ -86,6 +86,10 @@ export interface PhysicsLinks {
   docked: number[];
 }
 
+/** Bezug „vorne“ (Phase 39), Richtungen in Achsen von Grid 0 */
+export interface CockpitRef { grid: number; block: number; name: string; forward: Vec3; up: Vec3; main: boolean }
+export interface PhysicsReference { forward: Vec3; up: Vec3; chosen: number | null; cockpits: CockpitRef[]; ambiguous: boolean }
+
 export interface RoverReport {
   centerOfMass: Vec3;
   wheels: Array<{ grid: number; block: number; subtype: string; share: number; loadKg: number; driven: boolean; driveN: number; gripN: number; radiusM: number; mu: number; contact: Vec3 }>;

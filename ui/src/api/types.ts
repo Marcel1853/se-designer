@@ -1,5 +1,5 @@
 // Datentypen der Tauri-Befehle: Einstellungen, Katalog, Blaupausen, Editor, Bausteine.
-import type { BomLine } from "./types-tools";
+import type { BomLine, PhysicsReference } from "./types-tools";
 
 export interface Settings {
   language: string | null;
@@ -111,7 +111,7 @@ export interface BlueprintEntry {
 }
 
 /** Kurzübersicht für die Filter der Blaupausen-Liste */
-export interface BpSummary { grids: number; large: boolean; small: boolean; isStatic: boolean; blocks: number; dlcs: string[]; unknownBlocks: number }
+export interface BpSummary { grids: number; large: boolean; small: boolean; mainSize: "Large" | "Small" | null; isStatic: boolean; blocks: number; dlcs: string[]; unknownBlocks: number }
 
 export interface Pose {
   position: [number, number, number];
@@ -219,6 +219,8 @@ export interface OpenedBlueprint {
   thumb: string | null;
   /** neues Vorschaubild gemerkt, wird beim Speichern geschrieben */
   thumbPending: boolean;
+  /** Bezug „vorne“ (Phase 39/40) */
+  reference: PhysicsReference;
 }
 
 export type Vec3 = [number, number, number];

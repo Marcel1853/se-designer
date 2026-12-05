@@ -1289,5 +1289,44 @@
     "ideaHint": "Neue Funktion oder Verbesserung vorschlagen: öffnet die Seite für eine neue Meldung auf GitHub mit einer Vorlage. Absenden machst du dort selbst.",
     "ideaTitle": "Idee: ",
     "ideaBody": "**SE Designer:** {{version}}\n\n**Was soll SE Designer können?**\n\n\n**Wofür brauchst du das / wie würdest du es benutzen?**\n\n\n**Wie sieht das im Spiel aus (falls es das dort gibt)?**\n"
+  },
+  "cockpitHint": {
+    "title": "Wo ist vorne?",
+    "text": "{{n}} Cockpits schauen in verschiedene Richtungen, und keins ist als Hauptcockpit markiert. Die Physik nimmt „{{name}}“ ({{dir}}) als vorne – nur weil es in der Datei zuerst kommt. Im Spiel kann das anders sein. Leg am besten ein Hauptcockpit fest.",
+    "pick": "Cockpit wählen",
+    "show": "Zeigen",
+    "showHint": "Cockpit auswählen und hinfahren",
+    "setMain": "Als Hauptcockpit festlegen",
+    "done": "„{{name}}“ ist jetzt das Hauptcockpit (Haken „Hauptcockpit“ gesetzt, bei den anderen entfernt).",
+    "never": "Diesen Hinweis nicht mehr zeigen",
+    "close": "Schließen (bis zur nächsten Blaupause)",
+    "setting": "Hinweis zeigen, wenn unklar ist, wo vorne ist",
+    "settingHint": "Erscheint im Editor, wenn mehrere Cockpits in verschiedene Richtungen schauen und keins Hauptcockpit ist.",
+    "arrow": "Fahrtrichtung",
+    "arrowHint": "Pfeil auf dem Bauplatz an/aus: zeigt, was die Physik als vorne nimmt (Hauptcockpit, sonst erstes Cockpit)",
+    "front": "VORNE",
+    "gridAxis": "kein Cockpit – Grid-Achse",
+    "dir": {
+      "front": "nach vorn",
+      "back": "nach hinten",
+      "left": "nach links",
+      "right": "nach rechts",
+      "up": "nach oben",
+      "down": "nach unten"
+    }
+  },
+  "align": {
+    "hint": "Wonach sich oben und vorn der Ansicht richten. Automatisch: Hauptcockpit, wenn gesetzt, sonst größtes Grid. Nur die Ansicht dreht sich, die Datei bleibt unverändert.",
+    "auto": "Ausrichten: automatisch",
+    "largest": "Ausrichten: größtes Grid",
+    "cockpit": "Ausrichten: Cockpit",
+    "first": "Ausrichten: erstes Grid"
+  },
+  "mainGrid": {
+    "set": "Als Hauptgrid",
+    "setHint": "„{{name}}“ als Hauptgrid festlegen: an die erste Stelle der Blaupause setzen. Danach richten sich Station/Schiff und Größe in der Liste. Alles Angeschlossene bleibt.",
+    "isMain": "Hauptgrid",
+    "isMainHint": "Das erste Grid ist das Hauptgrid der Blaupause",
+    "done": "„{{name}}“ ist jetzt das Hauptgrid. Mit „Speichern unter“ als neue Blaupause speichern – „Speichern“ würde das Original überschreiben."
   }
 }

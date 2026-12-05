@@ -105,3 +105,16 @@
 .nd-thumb-btns { display: flex; flex-direction: column; gap: 4px; }
 .bp-thumb { width: 100%; aspect-ratio: 682 / 383; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); }
 .side-empty button + button { margin-top: 6px; }
+
+/* Fahrtrichtung und Hauptcockpit-Hinweis (Phase 39) */
+.heading-label { display: flex; flex-direction: column; align-items: center; padding: 2px 8px; border: 1px solid rgba(111, 247, 210, 0.5); border-radius: 3px; background: rgba(6, 22, 26, 0.75); color: #6ff7d2; font-size: 11px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 6px rgba(111, 247, 210, 0.6); }
+.heading-label strong { letter-spacing: 0.12em; font-size: 12px; }
+.heading-label span { opacity: 0.8; }
+.cockpit-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; max-width: min(560px, 90%); padding: 10px 12px; border: 1px solid rgba(111, 247, 210, 0.45); border-radius: 6px; background: rgba(8, 20, 31, 0.94); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); font-size: 13px; }
+.cockpit-hint[hidden] { display: none; }
+.cockpit-hint p { margin: 6px 0 8px; line-height: 1.4; }
+.cockpit-hint .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cockpit-hint select { flex: 1; min-width: 160px; }
+.cockpit-hint-head { display: flex; align-items: center; gap: 8px; color: #6ff7d2; }
+.cockpit-hint-close { margin-left: auto; background: none; border: 0; color: var(--muted, #8aa); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.cockpit-hint button.link { margin-top: 6px; background: none; border: 0; padding: 0; color: var(--muted, #8aa); text-decoration: underline; cursor: pointer; }

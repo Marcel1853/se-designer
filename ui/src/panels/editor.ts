@@ -235,6 +235,18 @@ export class EditorPanel extends EditorPanelBase {
   }
 
   /** Strg+S: überschreiben, wenn möglich, sonst „Speichern unter“ öffnen. */
+  /** Grid als Hauptgrid an die erste Stelle (Phase 41); danach „Speichern unter“ mit seinem Namen anbieten */
+  protected async setMainGrid(grid: number): Promise<void> {
+    const name = this.editor.bp?.grids[grid]?.displayName ?? null;
+    try {
+      this.editor.setBlueprint((await api.setMainGrid(grid)).blueprint, false);
+      this.setStatus(t("mainGrid.done", { name: name ?? `${grid + 1}` }), "hint");
+      this.tb?.openSaveAs(name);
+    } catch (e) {
+      this.setStatus(this.describeError(String(e)), "error");
+    }
+  }
+
   protected async save(): Promise<void> {
     const bp = this.editor.bp;
     if (!bp) return;
@@ -327,7 +339,7 @@ export class EditorPanel extends EditorPanelBase {
       sel.length > 1 ? this.section(t("blockset.title"), [this.settings.renderMulti(sel)], true, "multi") : "",
       this.section(t("symmetry.title", { grid: groupGrid + 1 }), [symBox], ed.symmetric || ed.planePick !== null, "symmetry"),
       this.section(t("editor.secBlueprint"), [...blueprintInfo(bp, this.dlc(), this.currentKind(bp), (k) => void this.changeKind(k)), ...this.meta.section(bp), ...this.modules.infoSection()], false, "blueprint"),
-      this.section(t("blueprints.gridList", { count: bp.grids.length }), [gridList(bp, this.hiddenGrids, (i, show) => { this.viewport.setGridVisible(i, show); this.renderRight(); })], false, "grids"),
+      this.section(t("blueprints.gridList", { count: bp.grids.length }), [gridList(bp, this.hiddenGrids, (i, show) => { this.viewport.setGridVisible(i, show); this.renderRight(); }, (i) => void this.setMainGrid(i))], false, "grids"),
       this.section(t("blockset.groups", { grid: groupGrid + 1 }), [this.settings.renderGroups(groupGrid)], false, "groups"),
       this.section(t("blockset.pbs"), [this.settings.renderScripts()], false, "pbs"),
       this.section(t("editor.keysTitle"), [h("pre", { class: "keys-list" }, keysHelp())], false, "keys"),

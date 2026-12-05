@@ -2,7 +2,7 @@
 //! Alle Richtungen im Bezugssystem von Grid 0 (Achsen wie im Spiel: vorn −Z, oben +Y, rechts +X).
 
 use super::{vec, Note, V3};
-use crate::blueprint::{Blueprint, Pose};
+use crate::blueprint::Blueprint;
 use crate::catalog::Catalog;
 use crate::defs::{BlockDef, Source, ThrustDef};
 use std::collections::BTreeMap;
@@ -67,21 +67,7 @@ const IDLE_FIELDS: [&str; 5] = ["StandbyPowerConsumption", "MinPowerConsumption"
 /// Schon eigens gerechnet (Triebwerke, Gyros, Radaufhängungen) bzw. Erzeuger/Speicher
 const NOT_CONSUMERS: [&str; 6] = ["Thrust", "Gyro", "MotorSuspension", "BatteryBlock", "Reactor", "HydrogenEngine"];
 
-/// Grid-Achsen in Welt: (rechts, oben, vorn)
-fn basis(p: &Pose) -> [V3; 3] {
-    let f = vec::norm(p.forward);
-    let u = vec::norm(p.up);
-    [vec::cross(f, u), u, f]
-}
-
-/// Lokaler Vektor (x rechts, y oben, −z vorn) → Welt
-fn to_world(b: &[V3; 3], v: V3) -> V3 {
-    vec::add(vec::add(vec::scale(b[0], v[0]), vec::scale(b[1], v[1])), vec::scale(b[2], -v[2]))
-}
-
-fn to_local(b: &[V3; 3], w: V3) -> V3 {
-    [vec::dot(w, b[0]), vec::dot(w, b[1]), -vec::dot(w, b[2])]
-}
+use super::reference::{basis, to_local, to_world};
 
 fn field(def: &BlockDef, name: &str) -> Option<f64> {
     def.fields.get(name).and_then(|v| v.trim().parse().ok())
@@ -91,8 +77,6 @@ pub fn collect(bp: &Blueprint, cat: &Catalog, notes: &mut Vec<Note>) -> Ship {
     let mut ship = Ship { forward: [0.0, 0.0, -1.0], up: [0.0, 1.0, 0.0], ..Default::default() };
     let Some(g0) = bp.grids.first() else { return ship };
     let base0 = basis(&g0.pose);
-    // Bezugs-Cockpit: Hauptcockpit vor Cockpit auf Grid 1 vor anderen (Rang 2 / 1 / 0, erstes gewinnt)
-    let mut cockpit: Option<(u8, V3, V3, String)> = None;
     let mut script_mods = std::collections::BTreeSet::new();
     if g0.is_static {
         notes.push(Note::info("staticGrid", String::new()));
@@ -163,20 +147,14 @@ pub fn collect(bp: &Blueprint, cat: &Catalog, notes: &mut Vec<Note>) -> Ship {
                     None => notes.push(Note::assumed("cargoUnknown", format!("{}/{}", id.type_id, id.subtype_id))),
                 }
             }
-            let is_cockpit = matches!(id.type_id.as_str(), "Cockpit" | "RemoteControl");
-            let rank = if b.main_cockpit { 2 } else { u8::from(gi == 0) };
-            if is_cockpit && cockpit.as_ref().is_none_or(|c| rank > c.0) {
-                let up = b.orientation.up.vector();
-                let name = b.custom_name.clone().unwrap_or_else(|| id.subtype_id.clone());
-                cockpit = Some((rank, into0(fwd), into0(up), name));
-            }
         }
     }
-    if let Some((_, f, u, name)) = cockpit {
-        ship.forward = f;
-        ship.up = u;
-        ship.reference_cockpit = Some(name);
-    } else {
+    // Bezug „vorne“: Hauptcockpit vor Cockpit auf Grid 0 vor anderen (siehe `reference`)
+    let r = super::reference::reference(bp, Some(cat));
+    ship.forward = r.forward;
+    ship.up = r.up;
+    ship.reference_cockpit = r.chosen.map(|i| r.cockpits[i].name.clone());
+    if r.chosen.is_none() {
         notes.push(Note::assumed("noCockpit", String::new()));
     }
     ship.script_mods = script_mods.into_iter().collect();

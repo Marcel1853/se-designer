@@ -12,6 +12,7 @@ import { keyOf, Palette } from "../editor/palette";
 import { AirPanel } from "../editor/air";
 import { BlockSettingsView } from "../editor/block-settings";
 import { CutPanel } from "../editor/cut-panel";
+import { CockpitHint } from "../editor/cockpit-hint";
 import { ModulesController } from "../editor/modules-ctl";
 import { BpMeta } from "../editor/bp-meta";
 import { describeEditError } from "./editor-errors";
@@ -73,6 +74,7 @@ export abstract class EditorPanelBase {
   protected convView!: ConveyorView;
   protected guide: GuidePanel;
   protected settings: BlockSettingsView;
+  protected cockpitHint!: CockpitHint;
   protected paintPanel!: PaintPanel;
   catalog: CatalogView | null = null;
 
@@ -133,6 +135,7 @@ export abstract class EditorPanelBase {
         if (this.rightTab === "guide") void this.guide.reload();
         if (this.rightTab === "air") void this.air.refresh();
         this.settings.invalidate();
+        this.cockpitHint.refresh(bp);
       },
       onStatus: (m, kind) => this.setStatus(m, kind),
       onChange: () => { if (this.editor.selectedCount() !== 1) this.viewport.setArea(null); this.renderChrome(); },
@@ -194,6 +197,14 @@ export abstract class EditorPanelBase {
       status: (m, kind) => this.setStatus(m, kind),
       showArea: (grid, block, area) => this.viewport.setArea(area ? { grid, block, area } : null),
     });
+    this.cockpitHint = new CockpitHint({
+      viewport: this.viewport,
+      path: () => this.editor.bp?.path ?? null,
+      apply: (r, sel) => this.editor.setBlueprint(r.blueprint, true, sel),
+      focus: (g, b) => { this.editor.select([[g, b]]); this.viewport.focus([[g, b]]); },
+      status: (m, kind) => this.setStatus(m, kind),
+      describeError: (raw) => this.describeError(raw),
+    });
     const center = h("div", { class: "ed-center" }, this.viewport.el, ...this.sideControls());
     // Blockauswahl als Leiste unten (Phase 22); die frühere Schnellleiste ist dort ein Reiter
     this.viewport.el.append(this.cutPanel.el);
@@ -202,6 +213,7 @@ export abstract class EditorPanelBase {
       editor: this.editor,
       viewport: this.viewport,
       cutPanel: this.cutPanel,
+      cockpitHint: this.cockpitHint,
       station: () => !!this.editor.bp && this.currentKind(this.editor.bp) === "station",
       physOverlay: () => this.physOverlay,
       togglePhysOverlay: () => {
@@ -280,6 +292,12 @@ export abstract class EditorPanelBase {
   }
 
   /** Katalog oder DLC-Auswahl hat sich geändert. */
+  /** Sprache gewechselt: Blocknamen der Palette und Schnellleiste neu (sie stehen dort schon übersetzt) */
+  languageChanged(): void {
+    this.palette.invalidate();
+    this.render();
+  }
+
   catalogChanged(): void {
     this.palette.invalidate();
     void this.paintPanel.loadSkins();

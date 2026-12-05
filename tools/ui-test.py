@@ -113,6 +113,15 @@ def main():
 
         for line in lines:
             word, _, arg = line.partition(" ")
+            if word == "fenster":
+                # Fenstergröße setzen (Inhalt), z. B. „fenster 1400 900“ für gleich große Bilder
+                w, _, hgt = arg.partition(" ")
+                wid = window_of(app.pid)
+                subprocess.run(["wmctrl", "-i", "-r", wid, "-b", "remove,maximized_vert,maximized_horz"], check=False)
+                subprocess.run(["wmctrl", "-i", "-r", wid, "-e", f"0,-1,-1,{w},{hgt}"], check=True)
+                time.sleep(1.0)
+                print(f"fenster {w}x{hgt}")
+                continue
             if word == "foto":
                 name, _, pct = arg.partition(" ")
                 path = os.path.join(out, f"{name or 'foto'}.png")

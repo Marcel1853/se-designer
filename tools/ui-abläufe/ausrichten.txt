@@ -1,0 +1,15 @@
+# Ansicht ausrichten (Phase 40): „Small Grid 2874“ hat als erstes Grid einen schrägen kleinen Miner. Automatisch
+# (kein Hauptcockpit → größtes Grid) liegt die Station waagerecht (Rahmen 308,6 × 212,9 m), nach dem ersten Grid steht
+# sie hochkant wie früher (Höhe 270,3 m). Danach Cockpit und zurück auf automatisch.
+öffne private/blueprints/Small Grid 2874/bp.sbc
+bis geöffnet
+wahl Ausrichten: automatisch
+bis 212,9 m
+wahl Ausrichten: erstes Grid
+bis 270,3 m
+ohne 212,9 m
+wahl Ausrichten: Cockpit
+bis 134,7 m
+wahl Ausrichten: automatisch
+bis 212,9 m
+dump ausrichten.txt

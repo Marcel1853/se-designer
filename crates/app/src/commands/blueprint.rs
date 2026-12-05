@@ -68,6 +68,8 @@ pub struct OpenedBlueprint {
     pub thumb: Option<String>,
     /// neues Vorschaubild gemerkt, noch nicht gespeichert
     pub thumb_pending: bool,
+    /// Bezug „vorne“ (Phase 39/40): Cockpits, gewähltes, mehrdeutig – für Pfeil, Hinweis und Ausrichtung der Ansicht
+    pub reference: se_core::physics::reference::Reference,
 }
 
 pub fn opened(state: &AppState, bp: &Blueprint) -> CmdResult<OpenedBlueprint> {
@@ -85,6 +87,7 @@ pub fn opened(state: &AppState, bp: &Blueprint) -> CmdResult<OpenedBlueprint> {
         description: bp.description(),
         thumb: bp.path.as_ref().and_then(|p| p.parent()).map(|d| d.join("thumb.png")).filter(|t| t.is_file()).map(|t| t.display().to_string()),
         thumb_pending: state.pending_thumb.lock().unwrap().is_some(),
+        reference: se_core::physics::reference::reference(bp, Some(&cat)),
     })
 }
 

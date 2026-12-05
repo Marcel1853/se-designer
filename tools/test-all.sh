@@ -60,6 +60,9 @@ case " $* " in *" --ui "*)
       if { [ "$n" = "schnitt" ] || [ "$n" = "funktion" ] || [ "$n" = "förder" ] || [ "$n" = "lod" ]; } && [ ! -f "private/blueprints/Statische Blockkonstruktion 8549/bp.sbc" ]; then
         echo "--     Oberfläche: $n übersprungen (Testkopie fehlt)"; continue
       fi
+      if { [ "$n" = "fahrtrichtung" ] || [ "$n" = "ausrichten" ] || [ "$n" = "hauptgrid" ]; } && [ ! -f "private/blueprints/Small Grid 2874/bp.sbc" ]; then
+        echo "--     Oberfläche: $n übersprungen (Testkopie Small Grid 2874 fehlt)"; continue
+      fi
       if [ "$n" = "gelenke" ] && [ ! -f "private/blueprints/workshop-2923012732 Theta Outpost/bp.sbc" ]; then
         echo "--     Oberfläche: gelenke übersprungen (Testkopie Theta Outpost fehlt)"; continue
       fi

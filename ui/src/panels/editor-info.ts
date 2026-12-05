@@ -63,8 +63,8 @@ changeKind: (k: BlueprintKind) => void): Array<Node | string> {
   ];
 }
 
-/** Grids mit Auge zum Aus-/Einblenden */
-export function gridList(bp: OpenedBlueprint, hiddenGrids: Set<number>, setVisible: (grid: number, show: boolean) => void): HTMLElement {
+/** Grids mit Auge zum Aus-/Einblenden und „Als Hauptgrid festlegen“ */
+export function gridList(bp: OpenedBlueprint, hiddenGrids: Set<number>, setVisible: (grid: number, show: boolean) => void, setMain: (grid: number) => void): HTMLElement {
   const list = h("div", { class: "outliner" });
   bp.grids.forEach((g, i) => {
     const hidden = hiddenGrids.has(i);
@@ -75,7 +75,11 @@ export function gridList(bp: OpenedBlueprint, hiddenGrids: Set<number>, setVisib
     });
     list.append(h("div", { class: `outliner-row${hidden ? " hidden" : ""}` }, eye,
       h("span", { class: "outliner-name" }, `${i + 1}. ${g.displayName ?? t("blueprints.grid")}`),
-      h("span", { class: "hint small" }, `${g.gridSize}${g.isStatic ? ` · ${t("blueprints.static")}` : ""} · ${fmtNumber(g.blockCount, 0)}`)));
+      h("span", { class: "hint small" }, `${g.gridSize}${g.isStatic ? ` · ${t("blueprints.static")}` : ""} · ${fmtNumber(g.blockCount, 0)}`),
+      // Hauptgrid = erstes Grid (Phase 41)
+      i === 0
+        ? h("span", { class: "main-grid-badge", title: t("mainGrid.isMainHint") }, t("mainGrid.isMain"))
+        : h("button", { class: "main-grid-btn", title: t("mainGrid.setHint", { name: g.displayName ?? `${i + 1}` }), onclick: () => setMain(i) }, t("mainGrid.set"))));
   });
   return list;
 }

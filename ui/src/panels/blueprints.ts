@@ -4,6 +4,13 @@ import { newBlueprintDialog, type NewBlueprint } from "../editor/new-dialog";
 import { clear, h } from "../dom";
 import { fmtNumber, fmtUnit, t } from "../i18n";
 
+/** Größe des Hauptgrids, weitere Größen in Klammern: „Large (+ Small)“ */
+function sizeText(s: BpSummary): string {
+  const main = s.mainSize ?? (s.large ? "Large" : "Small");
+  const other = main === "Large" ? s.small : s.large;
+  return other ? `${main} (+ ${main === "Large" ? "Small" : "Large"})` : main;
+}
+
 export class BlueprintsPanel {
   readonly el = h("section", { class: "panel bp-overview" });
   private entries: BlueprintEntry[] = [];
@@ -66,8 +73,8 @@ export class BlueprintsPanel {
     if (!this.sizeFilter && !this.kindFilter && !this.dlcOnly) return true;
     const s = this.summaries.get(e.path);
     if (!s) return null; // noch nicht geprüft
-    if (this.sizeFilter === "Large" && !s.large) return false;
-    if (this.sizeFilter === "Small" && !s.small) return false;
+    // Größe des Hauptgrids (das erste; Phase 41)
+    if (this.sizeFilter && (s.mainSize ?? (s.large ? "Large" : "Small")) !== this.sizeFilter) return false;
     if (this.kindFilter === "station" && !s.isStatic) return false;
     if (this.kindFilter === "ship" && s.isStatic) return false;
     const own = this.owned();
@@ -78,7 +85,7 @@ export class BlueprintsPanel {
   private infoText(e: BlueprintEntry): string {
     const s = this.summaries.get(e.path);
     if (!s) return "";
-    const parts = [t("blueprints.blocks", { count: s.blocks, n: fmtNumber(s.blocks, 0) }), [s.large ? "Large" : "", s.small ? "Small" : ""].filter(Boolean).join("/"),
+    const parts = [t("blueprints.blocks", { count: s.blocks, n: fmtNumber(s.blocks, 0) }), sizeText(s),
       s.isStatic ? t("blueprints.station") : t("blueprints.ship")];
     if (s.dlcs.length) parts.push(`DLC: ${s.dlcs.map((d) => this.dlcName(d)).join(", ")}`);
     if (s.unknownBlocks) parts.push(t("blueprints.unknownBlocks", { n: fmtNumber(s.unknownBlocks, 0) }));

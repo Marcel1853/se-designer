@@ -353,3 +353,26 @@ impl Blueprint {
         })
     }
 }
+
+impl Blueprint {
+    /// Hauptcockpit festlegen (Phase 39): `<IsMainCockpit>true</IsMainCockpit>` an der Stelle wie im Spiel (nach
+    /// `SelectedGunId`), bei allen anderen Cockpits und Fernsteuerungen entfernen. Ein Undo-Schritt.
+    pub fn set_main_cockpit(&mut self, grid: usize, block: usize) -> Result<usize, super::EditError> {
+        let b = self.grids.get(grid).ok_or(super::EditError::NoSuchGrid)?.blocks.get(block).ok_or(super::EditError::NoSuchBlock)?;
+        if !matches!(b.def_id().type_id.as_str(), "Cockpit" | "RemoteControl") {
+            return Err(super::EditError::FieldNotEditable("IsMainCockpit".into()));
+        }
+        let targets: Vec<(usize, usize)> = self.grids.iter().enumerate()
+            .flat_map(|(g, gr)| gr.blocks.iter().enumerate().filter(move |(i, b)| b.main_cockpit || (g, *i) == (grid, block)).map(move |(i, _)| (g, i)))
+            .collect();
+        self.edit_blocks(targets, "mainCockpit", |doc, el, key| {
+            if key == (grid, block) {
+                let prev = prev_fields(el, "IsMainCockpit");
+                let prev: Vec<&str> = prev.iter().map(String::as_str).collect();
+                super::settings_xml::set_text_field(doc, el, "IsMainCockpit", "true", &prev);
+            } else {
+                super::settings_xml::remove_field(doc, el, "IsMainCockpit");
+            }
+        })
+    }
+}

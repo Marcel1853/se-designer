@@ -1,0 +1,98 @@
+# Bilder für README und Wiki (deutsch). Fotos in voller Größe (1400 × 900); GIF-Bilder heißen <gif>-NN und werden von
+# screenshots.sh zusammengesetzt. Keine Pfade mit Benutzerordner ins Bild (Einstellungen nur ab „Meine DLCs“).
+fenster 1400 900
+klick Einstellungen
+bis Sprache
+wahl Deutsch
+warte 800
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+warte 6000
+foto editor 100
+klick Physik
+warte 4000
+foto physik 100
+klick Eigenschaften
+taste h
+bis Ins Innere schauen
+warte 1500
+foto schnitt-01 100
+taste PageDown
+taste PageDown
+warte 1200
+foto schnitt-02 100
+taste PageDown
+taste PageDown
+warte 1200
+foto schnitt-03 100
+taste PageDown
+taste PageDown
+warte 1200
+foto schnitt-04 100
+foto schnitt 100
+taste PageDown
+taste PageDown
+warte 1200
+foto schnitt-05 100
+wahl Nur diese Ebene
+warte 1200
+foto schnitt-06 100
+klick Alles zeigen
+warte 1500
+foto schnitt-07 100
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2000
+klick Fahrtrichtung
+klick Bauanleitung
+bis Ebene 1
+warte 1500
+foto anleitung-01 100
+klick Schritte
+bis Vorderseite
+warte 1000
+foto anleitung-02 100
+taste ArrowRight
+warte 800
+foto anleitung-03 100
+taste ArrowRight
+warte 800
+foto anleitung-04 100
+taste ArrowRight
+warte 800
+foto anleitung-05 100
+taste ArrowRight
+warte 800
+foto anleitung-06 100
+foto bauanleitung 100
+klick Fahrtrichtung
+klick Blockkatalog
+warte 3000
+foto katalog 100
+feld Suchen = Industrial Cockpit
+warte 1500
+klick Industrielles Cockpit
+warte 2500
+foto katalog-vorschau-01 100
+warte 400
+foto katalog-vorschau-02 100
+warte 400
+foto katalog-vorschau-03 100
+warte 400
+foto katalog-vorschau-04 100
+warte 400
+foto katalog-vorschau-05 100
+warte 400
+foto katalog-vorschau-06 100
+warte 400
+foto katalog-vorschau-07 100
+warte 400
+foto katalog-vorschau-08 100
+klick Mods
+warte 2500
+foto mods 100
+klick Einstellungen
+bis Meine DLCs
+zeige Vorschlag übernehmen
+warte 800
+foto einstellungen 100

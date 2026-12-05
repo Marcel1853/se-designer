@@ -5,11 +5,13 @@ import * as THREE from "three";
 import { ModelLayer } from "./models";
 import { AxisGizmo } from "./gizmo";
 import type { Cut } from "./cut";
-import { CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { buildFrame } from "./frame";
+import { HeadingArrow, type HeadingInfo } from "./heading";
+import { alignment, axisAligned, buildGround, largestGrid, poseMatrix, type Alignment, type AlignMode } from "./align";
 import { fmtNumber } from "../i18n";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { GridView, OpenedBlueprint, Pose } from "../api";
+import type { GridView, OpenedBlueprint } from "../api";
 import { mouse } from "../keymap";
 import type { Vec3 } from "../editor/orient";
 
@@ -30,13 +32,6 @@ export const SELECT_COLOR = new THREE.Color(0xf0a830);
 export const FADE_COLOR = new THREE.Color(0x0d1e2e);
 /** … und im Export-Bild (weißer Grund) zu Hellgrau hin aufgehellt */
 export const FADE_LIGHT = new THREE.Color(0xe4e7ea);
-
-export function poseMatrix(p: Pose): THREE.Matrix4 {
-  const f = new THREE.Vector3(...p.forward).normalize();
-  const u = new THREE.Vector3(...p.up).normalize();
-  const r = new THREE.Vector3().crossVectors(f, u).normalize();
-  return new THREE.Matrix4().makeBasis(r, u, f.clone().negate()).setPosition(...p.position);
-}
 
 /** Farbe eines Blocks in `out` schreiben (linear, z. B. mit `out.set(hex)`); Ergebnis true = blass zeigen */
 export type BlockTint = (gi: number, bi: number, out: THREE.Color) => boolean;
@@ -75,10 +70,16 @@ export abstract class ViewportCore {
   /** Werft-Stil (Phase 22): Rahmen mit Maßen und Bauplatz; Schrift über CSS2DRenderer */
   protected frameGroup = new THREE.Group();
   protected frameOn = true;
+  /** Fahrtrichtung (Phase 39) */
+  readonly heading: HeadingArrow;
   protected labels = new CSS2DRenderer();
   protected ground: THREE.GridHelper | null = null;
   /** Zellebene direkt unter dem Bodenraster */
   protected groundY = -1;
+  /** Ausrichtung der Ansicht (Phase 40) */
+  protected alignMode: AlignMode = "auto";
+  protected align: Alignment | null = null;
+  private headingRaw: HeadingInfo | null = null;
   protected resizeObserver: ResizeObserver;
   protected frame = 0;
   protected selectionKeys = new Set<string>();
@@ -124,6 +125,7 @@ export abstract class ViewportCore {
     this.scene.add(this.stepArrows);
     this.scene.add(this.areaGroup);
     this.scene.add(this.frameGroup);
+    this.heading = new HeadingArrow(this.scene);
     this.labels.domElement.className = "dim-layer";
     this.models = new ModelLayer(this.scene);
 
@@ -195,7 +197,11 @@ export abstract class ViewportCore {
     this.guide = null;
     this.grids = bp.grids;
     if (!bp.grids.length) return;
-    const base = poseMatrix(bp.grids[0].pose).invert();
+    const before = this.align;
+    this.align = alignment(bp, this.alignMode, keepCamera && before?.cockpit === null ? before.grid : null);
+    // Ausrichtung gewechselt (z. B. Hauptcockpit festgelegt): Kamera neu einpassen, sonst schaut sie ins Leere
+    if (before && (before.grid !== this.align.grid || before.cockpit !== this.align.cockpit)) keepCamera = false;
+    const base = this.align.base;
     const geom = new THREE.BoxGeometry(1, 1, 1);
     bp.grids.forEach((g) => {
       const mesh = this.gridMesh(g, geom);
@@ -206,7 +212,14 @@ export abstract class ViewportCore {
       this.scene.add(mesh);
       this.meshes.push(mesh);
     });
-    this.addGround(bp.grids[0]);
+    // Boden unter dem größten Grid, wenn es achsparallel liegt, sonst unter dem Grid der Ausrichtung
+    const big = largestGrid(bp.grids);
+    const gi = axisAligned(this.meshes[big].matrix) ? big : this.align.grid;
+    const gr = buildGround(bp.grids[gi], this.meshes[gi].matrix);
+    this.ground = gr.ground;
+    this.groundY = gr.y;
+    this.scene.add(this.ground);
+    this.applyHeading();
     this.updateFrame();
     this.applyCut();
     if (!keepCamera) this.fitAll();
@@ -238,35 +251,6 @@ export abstract class ViewportCore {
 
   get modelsEnabled(): boolean {
     return this.modelsOn;
-  }
-
-  /**
-   * Bodenraster unter dem ersten Grid. Die Linien liegen auf den Zellgrenzen (Zellmitten sind Vielfache der
-   * Zellgröße, Grenzen also bei ±½ Zelle), damit jeder Block genau in einem Feld sitzt. Es wächst mit der
-   * Blaupause mit und liegt unter den untersten Blöcken.
-   */
-  protected addGround(g: GridView): void {
-    const cell = g.cellM;
-    let lo = [0, 0, 0];
-    let hi = [0, 0, 0];
-    if (g.blockCount) {
-      lo = [Infinity, Infinity, Infinity];
-      hi = [-Infinity, -Infinity, -Infinity];
-      for (let i = 0; i < g.blockCount; i++) {
-        for (let k = 0; k < 3; k++) {
-          lo[k] = Math.min(lo[k], g.cells[i * 6 + k]);
-          hi[k] = Math.max(hi[k], g.cells[i * 6 + k] + g.cells[i * 6 + 3 + k] - 1);
-        }
-      }
-    }
-    const extent = Math.max(hi[0] - lo[0], hi[2] - lo[2]) + 1;
-    const n = Math.max(20, 2 * Math.ceil((extent + 10) / 2)); // gerade Zahl → Linien bei halben Zellen
-    const cx = Math.round((lo[0] + hi[0]) / 2);
-    const cz = Math.round((lo[2] + hi[2]) / 2);
-    this.ground = new THREE.GridHelper(cell * n, n, 0x1f5a78, 0x10304a);
-    this.ground.position.set((cx + 0.5) * cell, (lo[1] - 0.5) * cell, (cz + 0.5) * cell);
-    this.groundY = lo[1] - 1;
-    this.scene.add(this.ground);
   }
 
   protected gridMesh(g: GridView, geom: THREE.BoxGeometry): THREE.InstancedMesh {
@@ -308,15 +292,39 @@ export abstract class ViewportCore {
     this.updateFrame();
   }
 
-  /** Rahmen mit Maßen und Bauplatz neu aufbauen (nach Blaupause, Grids ein-/ausblenden) */
+  /** Rahmen mit Maßen, Bauplatz und Fahrtrichtung neu aufbauen (nach Blaupause, Grids ein-/ausblenden) */
   protected updateFrame(): void {
+    // Beschriftungen stecken in einer Untergruppe: deren HTML entfernt CSS2DRenderer beim clear() nicht
+    this.frameGroup.traverse((o) => { if (o instanceof CSS2DObject) o.element.remove(); });
     this.frameGroup.clear();
-    if (!this.frameOn) return;
     const bounds = new THREE.Box3();
     for (const mesh of this.meshes) {
       if (mesh.visible && mesh.boundingBox && mesh.count > 0) bounds.union(mesh.boundingBox.clone().applyMatrix4(mesh.matrix));
     }
-    this.frameGroup.add(buildFrame(bounds, (m) => `${fmtNumber(m, 1)} m`));
+    this.heading.update(bounds);
+    if (this.frameOn) this.frameGroup.add(buildFrame(bounds, (m) => `${fmtNumber(m, 1)} m`));
+  }
+
+  /** Ausrichtung der Ansicht ändern (Phase 40): neu aufbauen und einpassen */
+  setAlignMode(mode: AlignMode): void {
+    this.alignMode = mode;
+    if (this.bp) this.show(this.bp, false);
+  }
+
+  get alignModeValue(): AlignMode {
+    return this.alignMode;
+  }
+
+  /** Fahrtrichtung (Richtung in Achsen von Grid 0) */
+  setHeading(info: HeadingInfo | null): void {
+    this.headingRaw = info;
+    this.applyHeading();
+  }
+
+  private applyHeading(): void {
+    const i = this.headingRaw, m = this.meshes[0]?.matrix;
+    const f = i && m ? new THREE.Vector3(...i.forward).transformDirection(m) : null;
+    this.heading.setInfo(i && f ? { ...i, forward: [f.x, f.y, f.z] } : i);
   }
 
   /** Rahmen und Maße an/aus */

@@ -198,3 +198,8 @@ tr.muted td { opacity: 0.55; }
 .phys-joint { display: grid; grid-template-columns: 1fr 90px; gap: 2px 8px; align-items: center; margin-top: 6px; }
 .phys-joint > .hint { grid-column: 1 / -1; }
 .phys-joint button.link { background: none; border: 0; padding: 0; color: var(--accent, #3b9eff); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Hauptgrid in der Grid-Liste (Phase 41) */
+.outliner-row:has(.main-grid-btn, .main-grid-badge) { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
+.main-grid-btn { padding: 1px 6px; font-size: 11px; opacity: 0; }
+.outliner-row:hover .main-grid-btn, .main-grid-btn:focus { opacity: 1; }
+.main-grid-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; color: var(--cyan, #3fc1e8); }

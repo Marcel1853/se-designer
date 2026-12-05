@@ -18,6 +18,7 @@ pub mod thrust;
 pub mod issues;
 pub mod joints;
 pub mod report;
+pub mod reference;
 
 pub use flight::{analyze, dir_vectors, Cargo, DirResult, FlightInput, FlightReport, HoverResult, PowerResult, Traffic, DIRECTIONS};
 pub use planet::PlanetModel;
