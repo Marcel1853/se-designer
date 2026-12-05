@@ -12,6 +12,12 @@ foto editor 100
 klick Physik
 warte 4000
 foto physik 100
+klick Luft
+warte 3000
+klick Brahmin Air Vent
+warte 1500
+foto luft 100
+klick Brahmin Air Vent
 klick Eigenschaften
 taste h
 bis Ins Innere schauen
