@@ -1,7 +1,8 @@
 //! Triebwerksflammen, die eigene Blöcke treffen (das Spiel beschädigt sie: `MyThrust.DamageGrid`).
 //! Schadenskapsel wie im Spielcode (`GetDamageCapsuleLine`, siehe `models::Flame`): bei Volllast
 //! L = 5 · Radius · FlameLengthScale · FlameDamageLengthScale, Kapsel 2L − R ab Düse, Radius R.
-//! Annäherung: Blöcke als Quader ihrer Zellen (das Spiel prüft die Kollisionsform).
+//! Treffer: erst der Zellquader, dann die Dreiecke des Blockmodells (Phase 33, flame_mesh.rs); das Spiel prüft
+//! seine Havok-Kollisionsform, die nicht gelesen wird.
 
 use crate::blueprint::Blueprint;
 use crate::catalog::Catalog;
@@ -27,6 +28,27 @@ fn field(cat: &Catalog, id: &crate::defs::DefId, n: &str) -> Option<f64> {
 fn dist_box(p: [f64; 3], lo: [f64; 3], hi: [f64; 3]) -> f64 {
     let d: f64 = (0..3).map(|k| (lo[k] - p[k]).max(0.0).max(p[k] - hi[k]).powi(2)).sum();
     d.sqrt()
+}
+
+/// Trifft die Flamme (Kugeln um `samples`, Grid-Koordinaten) die Form des Blocks? Ohne Modell: ja (Quader).
+fn touches_model(cat: &Catalog, b: &crate::blueprint::Block, (lo, hi): ([f64; 3], [f64; 3]), samples: &[[f64; 3]], r: f64) -> bool {
+    let id = b.def_id();
+    let tris = super::flame_mesh::triangles(cat, &id);
+    if tris.is_empty() {
+        return true;
+    }
+    let center = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.0);
+    let offset = cat.blocks.get(&id).and_then(|(d, _)| d.model_offset).unwrap_or([0.0; 3]);
+    let basis = b.orientation.basis().map(|c| c.map(f64::from));
+    // Grid → Modell: Rᵀ · (p − Mitte) − ModelOffset
+    let local: Vec<[f64; 3]> = samples
+        .iter()
+        .map(|p| {
+            let v = [0, 1, 2].map(|k| p[k] - center[k]);
+            [0, 1, 2].map(|j| basis[j][0] * v[0] + basis[j][1] * v[1] + basis[j][2] * v[2] - offset[j])
+        })
+        .collect();
+    super::flame_mesh::spheres_touch(&tris, &local, r)
 }
 
 pub fn flame_hits(bp: &Blueprint, cat: &Catalog) -> Vec<FlameHit> {
@@ -72,14 +94,16 @@ pub fn flame_hits(bp: &Blueprint, cat: &Catalog) -> Vec<FlameHit> {
                 let d = to_grid([0, 1, 2].map(|k| f64::from(f.direction[k])));
                 let (a, len) = if l > r { (p, 2.0 * l - r) } else { ([0, 1, 2].map(|k| p[k] + d[k] * l), 0.0) };
                 let steps = ((len / (cm / 4.0)).ceil() as usize).max(1);
+                let samples: Vec<[f64; 3]> = (0..=steps).map(|s| {
+                    let t = len * s as f64 / steps as f64;
+                    [0, 1, 2].map(|k| a[k] + d[k] * t)
+                }).collect();
                 for (bi, &(blo, bhi)) in boxes.iter().enumerate() {
                     if bi == ti || hit.contains(&bi) {
                         continue;
                     }
-                    if (0..=steps).any(|s| {
-                        let t = len * s as f64 / steps as f64;
-                        dist_box([0, 1, 2].map(|k| a[k] + d[k] * t), blo, bhi) < r
-                    }) {
+                    // erst der Zellquader, dann die Form des Modells (Phase 33)
+                    if samples.iter().any(|&q| dist_box(q, blo, bhi) < r) && touches_model(cat, &g.blocks[bi], (blo, bhi), &samples, r) {
                         hit.insert(bi);
                     }
                 }

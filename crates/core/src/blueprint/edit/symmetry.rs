@@ -85,7 +85,7 @@ impl Blueprint {
     }
 
     /// Eine Operation, die das Feld `name` in `<CubeGrid>` setzt (`Some`) oder entfernt (`None`).
-    fn field_op(&self, grid: usize, name: &str, xml: Option<&str>) -> Option<Op> {
+    pub(super) fn field_op(&self, grid: usize, name: &str, xml: Option<&str>) -> Option<Op> {
         let g = self.target(Target::Grid(grid))?;
         let t = Target::Grid(grid);
         let pos = g.child_index(name);

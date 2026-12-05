@@ -45,6 +45,10 @@ pub struct Ship {
     pub script_mods: Vec<String>,
     /// Weitere Stromverbraucher je Block-Typ (Phase 19), Angaben laut Definition
     pub consumers: BTreeMap<crate::defs::DefId, Consumer>,
+    /// PCU aller Blöcke (Phase 23): `<PCU>` der Definition, Standard 1 (`MyObjectBuilder_CubeBlockDefinition..ctor`)
+    pub pcu: u64,
+    /// Landefüße und Magnetplatten (Typ `LandingGear`)
+    pub landing_gear: usize,
 }
 
 /// Stromverbraucher laut Definition: Höchst- und Ruhebedarf (MW) und aus welchen Feldern sie stammen
@@ -93,8 +97,8 @@ pub fn collect(bp: &Blueprint, cat: &Catalog, notes: &mut Vec<Note>) -> Ship {
     if g0.is_static {
         notes.push(Note::info("staticGrid", String::new()));
     }
-    // Rad-Grids (nur ein Radblock) gehören zum Fahrzeug und zählen nicht als weitere Grids
-    let grids = bp.grids.iter().filter(|g| !(g.blocks.len() == 1 && g.blocks[0].xsi_type.ends_with("_Wheel"))).count();
+    // Rad-Grids (nur ein Radblock) gehören zum Fahrzeug und zählen nicht als weitere Grids; leere (ausgeklammerte) auch nicht
+    let grids = bp.grids.iter().filter(|g| !g.blocks.is_empty() && !(g.blocks.len() == 1 && g.blocks[0].xsi_type.ends_with("_Wheel"))).count();
     if grids > 1 {
         notes.push(Note::assumed("multiGrid", grids.to_string()));
     }
@@ -137,6 +141,10 @@ pub fn collect(bp: &Blueprint, cat: &Catalog, notes: &mut Vec<Note>) -> Ship {
             }
             if let (Some(cap), Some(gas)) = (field(def, "Capacity"), def.stored_gas.as_ref()) {
                 *ship.tanks_l.entry(gas.clone()).or_default() += cap;
+            }
+            ship.pcu += field(def, "PCU").map_or(1, |v| v.max(0.0) as u64);
+            if id.type_id == "LandingGear" {
+                ship.landing_gear += 1;
             }
             if !NOT_CONSUMERS.contains(&id.type_id.as_str()) && field(def, "MaxPowerOutput").is_none() {
                 if let Some((mf, mw)) = MAX_FIELDS.iter().find_map(|f| field(def, f).map(|v| (*f, v))) {

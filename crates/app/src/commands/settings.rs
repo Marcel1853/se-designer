@@ -57,7 +57,9 @@ pub fn get_mods(state: tauri::State<AppState>) -> Vec<ModRow> {
     let settings = state.settings();
     let installed: Vec<ModInfo> =
         settings.effective_paths().workshop.iter().flat_map(|w| list_mods(w)).collect();
-    let names = saves::mod_names(&all_worlds(&settings));
+    // Namen aus den Welten, sonst aus dem Workshop-Zwischenspeicher (Phase 28)
+    let mut names = super::workshop::cached_names();
+    names.extend(saves::mod_names(&all_worlds(&settings)));
     let row = |m: &ModInfo, enabled: bool| ModRow {
         name: names.get(&m.workshop_id).cloned(),
         info: m.clone(),

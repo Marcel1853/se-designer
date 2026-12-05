@@ -1,6 +1,7 @@
 //! Der Blockkatalog: alle Definitionen aus Spiel und Mods, aufgelöst und durchsuchbar.
 
 mod entries;
+pub mod function;
 mod load;
 
 pub use entries::{BlockEntry, ComponentLine, LocalizedName, NameSource};
@@ -93,6 +94,21 @@ impl Catalog {
         }
         let cube = b.cube.as_ref()?;
         Some(crate::models::cube::build(&cube.topology, &cube.sides, &resolve))
+    }
+
+    /// Modell einer LOD-Stufe (1 = erste Stufe nach dem Hauptmodell; gibt es weniger, die letzte vorhandene).
+    /// Ohne LOD-Stufen oder bei Panzerwürfeln: das Hauptmodell.
+    pub fn block_model_lod(&self, id: &DefId, lod: usize) -> Option<Result<crate::models::Model, crate::models::ModelError>> {
+        if lod > 0 {
+            if let Some((path, origin)) = self.block_model_path(id) {
+                let lods = crate::models::lods(&path).unwrap_or_default();
+                let resolve = |rel: &str| self.resolve_asset(rel, &origin);
+                if let Some(p) = lods.get(lod.min(lods.len()).wrapping_sub(1)).and_then(|(_, m, _)| resolve(m)) {
+                    return Some(crate::models::read(&p, &resolve));
+                }
+            }
+        }
+        self.block_model(id)
     }
 
     /// Modelldatei eines Blocks und ein Auflöser für weitere Pfade (Geometrie, Texturen) mit gleicher Herkunft.

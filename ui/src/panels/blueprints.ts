@@ -1,5 +1,6 @@
 // Blaupausen: Übersicht (lokal + Workshop) mit Vorschaubildern. Klick öffnet im Editor, „Neu“ legt eine an.
 import { api, type BlueprintEntry, type BpSummary } from "../api";
+import { newBlueprintDialog, type NewBlueprint } from "../editor/new-dialog";
 import { clear, h } from "../dom";
 import { fmtNumber, fmtUnit, t } from "../i18n";
 
@@ -10,7 +11,6 @@ export class BlueprintsPanel {
   private sourceFilter: "" | "local" | "workshop" = "";
   private thumbs = new Map<string, string>();
   private observer: IntersectionObserver;
-  private showNewForm = false;
   /** Inhaltsfilter (Phase 19) aus der Kurzübersicht je Blaupause, die im Hintergrund nachgeladen wird */
   private summaries = new Map<string, BpSummary>();
   private sizeFilter: "" | "Large" | "Small" = "";
@@ -23,7 +23,7 @@ export class BlueprintsPanel {
 
   constructor(
     private onOpen: (e: BlueprintEntry) => Promise<void>,
-    private onNew: (name: string, size: "Large" | "Small") => Promise<void>,
+    private onNew: (r: NewBlueprint) => Promise<void>,
     private owned: () => string[] | null = () => null,
     private dlcName: (id: string) => string = (id) => id,
   ) {
@@ -119,23 +119,14 @@ export class BlueprintsPanel {
     dlc.addEventListener("change", () => { this.dlcOnly = dlc.checked; this.renderCards(items); });
     this.el.append(
       h("div", { class: "filters" }, search, src, size, kind, h("label", { class: "check", title: t("blueprints.dlcOnlyHint") }, dlc, t("blueprints.dlcOnly")),
-        h("button", { class: "primary", onclick: () => { this.showNewForm = !this.showNewForm; this.render(); } }, t("editor.new"))),
-      this.showNewForm ? this.newForm() : "",
+        h("button", { class: "primary", onclick: async () => {
+          const r = await newBlueprintDialog(t("editor.newName"));
+          if (r) await this.onNew(r);
+        } }, t("editor.new"))),
       h("p", { class: "hint small" }, t("blueprints.openHint")),
       items,
     );
     this.renderCards(items);
-  }
-
-  private newForm(): HTMLElement {
-    const name = h("input", { type: "text", value: t("editor.newName") });
-    const size = h("select", {}, h("option", { value: "Large" }, "Large (2,5 m)"), h("option", { value: "Small" }, "Small (0,5 m)"));
-    const create = async () => {
-      await this.onNew(name.value, size.value as "Large" | "Small");
-      this.showNewForm = false;
-      this.render();
-    };
-    return h("div", { class: "filters new-form-row" }, name, size, h("button", { onclick: () => void create() }, t("editor.create")));
   }
 
   private renderCards(box: HTMLElement): void {

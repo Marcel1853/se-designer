@@ -1,5 +1,8 @@
 // Einstieg: Einstellungen laden, Sprache setzen, Bereiche aufbauen, Katalog laden.
 import "./style.css";
+import "./styles/editor.css";
+import "./styles/werkzeuge.css";
+import "./styles/werft.css";
 import { hideSplash, showSplash, withLoading } from "./loading";
 import { api, type BlueprintEntry, type CatalogView, type Settings } from "./api";
 import { h } from "./dom";
@@ -47,8 +50,8 @@ const blueprints = new BlueprintsPanel(
       showTab("editor");
     }
   },
-  async (name, size) => {
-    if (await editor.createNew(name, size)) {
+  async (r) => {
+    if (await editor.createNew(r)) {
       blueprints.openedPath = null;
       showTab("editor");
     }
@@ -58,7 +61,8 @@ const blueprints = new BlueprintsPanel(
 );
 editor.onOpenList = () => showTab("blueprints");
 testHooks.pick = (key) => editor.pickKey(key);
-testHooks.select = (g, b) => editor.selectBlock(g, b);
+testHooks.select = (list) => editor.selectBlocks(list);
+testHooks.menu = () => editor.openMenu();
 testHooks.category = (name, key) => editor.testCategory(name, key);
 testHooks.resetSides = () => editor.resetSides();
 testHooks.resetSections = () => editor.resetSections();
@@ -162,6 +166,12 @@ async function start(): Promise<void> {
   try {
     await withLoading(t("loading.mods"), refreshPathsAndMods());
     await Promise.all([withLoading(t("loading.blueprints"), blueprints.refreshList()), reloadCatalog()]);
+    // letzten Arbeitsstand wiederherstellen (Einstellung „Beim Start“)
+    const restored = await withLoading(t("loading.session"), editor.restoreSession());
+    if (restored) {
+      blueprints.openedPath = restored.path;
+      showTab("editor");
+    }
   } finally {
     hideSplash(); // auch bei Fehlern, sonst bliebe das Startbild stehen
   }

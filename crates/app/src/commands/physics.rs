@@ -87,8 +87,11 @@ pub async fn physics_options(state: tauri::State<'_, AppState>) -> CmdResult<Phy
 pub fn analyze_flight(state: tauri::State<AppState>, mut input: FlightInput) -> CmdResult<FlightReport> {
     let cat = state.catalog().ok_or("Katalog nicht geladen")?;
     let guard = state.blueprint.lock().map_err(err)?;
-    let bp = guard.as_ref().ok_or("keine Blaupause offen")?;
+    let orig = guard.as_ref().ok_or("keine Blaupause offen")?;
     let mut notes = Vec::new();
+    // Gelenke verstellt, angedockte Schiffe auf Wunsch ohne Blöcke (Phase 31)
+    let prepared = physics::joints::prepare(orig, &cat, input.exclude_separate, &input.joints, &mut notes);
+    let bp: &se_core::blueprint::Blueprint = &prepared;
     // „Inhalt der Blaupause“: Masse aller Inventare (Phase 15)
     if matches!(input.cargo, physics::Cargo::Blueprint) {
         input.cargo = physics::Cargo::Mass { kg: bp.inventory_mass_kg(&cat) };
@@ -110,5 +113,17 @@ pub fn analyze_flight(state: tauri::State<AppState>, mut input: FlightInput) -> 
     let has_atm = r.planet.as_ref().is_some_and(|p| p.has_atmosphere);
     r.balance = physics::balance::analyze(&ship, props.com, &physics::dir_vectors(&ship), r.air_density, has_atm, axes, gyro_axes);
     r.rover = physics::rover::analyze(bp, &cat, r.mass_kg, props.com, r.gravity_g, input.ground_friction, ship.forward, ship.up, gyro_axes.map(|g| (g[2], g[1])));
+    let kind = physics::issues::kind_of(input.kind.as_deref(), bp.grids.first().is_some_and(|g| g.is_static), r.rover.is_some());
+    r.kind = kind.to_string();
+    r.issues = physics::issues::find(&ship, &r, kind);
     Ok(r)
+}
+
+/// Gelenke und angedockte Grids der offenen Blaupause (Phase 31)
+#[tauri::command]
+pub fn physics_links(state: tauri::State<AppState>) -> CmdResult<physics::joints::Links> {
+    let cat = state.catalog().ok_or("Katalog nicht geladen")?;
+    let guard = state.blueprint.lock().map_err(err)?;
+    let bp = guard.as_ref().ok_or("keine Blaupause offen")?;
+    Ok(physics::joints::links(bp, &cat))
 }

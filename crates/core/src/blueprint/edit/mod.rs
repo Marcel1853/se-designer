@@ -5,16 +5,23 @@ mod copies;
 mod history;
 mod ops;
 mod settings;
+mod settings_xml;
+mod groups;
 mod area;
+mod kind;
+mod meta;
 mod safezone;
 mod inventory;
 mod mounts;
 mod symmetry;
 mod terminal;
 mod wheels;
+mod tops;
+mod merge;
 mod xmlgen;
 
 pub use history::History;
+pub(crate) use history::Target;
 pub use ops::{mirror_rules, Clipboard, EditResult, NewBlock};
 pub use inventory::{InvItemView, InvSlotView};
 pub use area::BlockArea;
@@ -24,7 +31,10 @@ pub(crate) use mounts::blocks_connect;
 pub use symmetry::SymPlane;
 pub use terminal::{TermItem, TermSetting};
 pub use wheels::{suspension_limits, wheel_def, wheel_preview, SuspensionLimits, WheelCheck};
-pub use settings::{BlockSettings, GroupView, SettingsChange, CUSTOM_DATA_KEY};
+pub use groups::GroupView;
+pub use tops::{is_mechanical_base, top_def};
+pub use merge::cell_map;
+pub use settings::{BlockSettings, SettingsChange, CUSTOM_DATA_KEY};
 
 use crate::blueprint::Blueprint;
 use crate::catalog::Catalog;
@@ -57,6 +67,24 @@ pub enum EditError {
     InvalidOrientation,
     #[error("Grid gibt es nicht")]
     NoSuchGrid,
+    /// Phase 32: kein Rotor, Scharnier oder Kolben
+    #[error("kein Rotor, Scharnier oder Kolben")]
+    NotMechanical,
+    /// Phase 32: Oberteil schon angehängt
+    #[error("Oberteil schon vorhanden")]
+    TopExists,
+    /// Phase 32: Grids liegen nicht im gleichen Raster
+    #[error("Grids liegen nicht im gleichen Raster")]
+    NotAligned,
+    /// Phase 32: Trennen der ganzen Blöcke eines Grids ergibt nichts Neues
+    #[error("Auswahl ist das ganze Grid")]
+    WholeGrid,
+    /// Phase 34: kein freier Weg zwischen zwei freien Anschlüssen gleicher Leitungsart
+    #[error("kein freier Förderweg")]
+    NoRoute,
+    /// Phase 34: kein passendes Förderrohr im Katalog
+    #[error("kein passendes Förderrohr")]
+    NoTube,
     #[error("Block gibt es nicht")]
     NoSuchBlock,
     #[error("nichts ausgewählt")]
@@ -181,7 +209,8 @@ impl Blueprint {
                 i += 1;
             }
         }
-        let after = ship.child_index("DisplayName").or_else(|| ship.child_index("Id")).map_or(0, |p| p + 1);
+        // `<DLC>` folgt auf `<Description>` bzw. `<DisplayName>` (Reihenfolge der Felder in MyObjectBuilder_DefinitionBase)
+        let after = ship.child_index("Description").or_else(|| ship.child_index("DisplayName")).or_else(|| ship.child_index("Id")).map_or(0, |p| p + 1);
         let mut nodes = Vec::new();
         for d in &needed {
             nodes.push(LNode::raw_text(format!("{nl}      ")));

@@ -239,3 +239,46 @@ fn innen_liegende_panzerwuerfel() {
     let i = g.enclosed.iter().position(|&e| e == 1).unwrap();
     assert_eq!(&g.cells[i * 6..i * 6 + 3], &[1, 1, 1]);
 }
+
+/// Art der Blaupause (0.23): neue Station ist statisch ohne Undo-Schritt; Umschalten mit Undo
+#[test]
+fn station_anlegen_und_umschalten() {
+    let mut bp = Blueprint::new_empty("Basis", GridSize::Large, None, None);
+    bp.init_station();
+    assert!(bp.grids[0].is_static);
+    assert!(String::from_utf8(bp.doc.to_bytes()).unwrap().contains("<IsStatic>true</IsStatic>"));
+    assert!(!bp.history.dirty, "neue Station gilt nicht als geändert");
+    bp.set_static(0, false).unwrap();
+    assert!(!bp.grids[0].is_static);
+    bp.undo();
+    assert!(bp.grids[0].is_static);
+}
+
+#[test]
+fn beschreibung_setzen_undo_und_reihenfolge() {
+    let mut bp = Blueprint::new_empty("Test", GridSize::Large, Some("tester"), None);
+    assert_eq!(bp.description(), None);
+    bp.set_description("Erzschiff & <Bohrer>");
+    assert_eq!(bp.description().as_deref(), Some("Erzschiff & <Bohrer>"));
+    let xml = String::from_utf8(bp.doc.to_bytes()).unwrap();
+    let (d, n) = (xml.find("<Description>").unwrap(), xml.find("<DisplayName>").unwrap());
+    assert!(n < d && xml.contains("Erzschiff &amp; &lt;Bohrer&gt;"));
+    // neu laden: gleicher Text
+    assert_eq!(Blueprint::parse(&bp.doc.to_bytes()).unwrap().description().as_deref(), Some("Erzschiff & <Bohrer>"));
+    bp.set_description("Anders");
+    assert_eq!(bp.description().as_deref(), Some("Anders"));
+    bp.set_description("");
+    assert_eq!(bp.description(), None);
+    bp.undo();
+    assert_eq!(bp.description().as_deref(), Some("Anders"));
+    bp.undo();
+    bp.undo();
+    assert_eq!(bp.description(), None);
+    // echte Blaupause mit DLCs: Beschreibung vor dem ersten <DLC>
+    if let Some(p) = private_bp("Small Grid 2874") {
+        let mut bp = Blueprint::load(&p).unwrap();
+        bp.set_description("Test");
+        let xml = String::from_utf8(bp.doc.to_bytes()).unwrap();
+        assert!(xml.find("<Description>Test</Description>").unwrap() < xml.find("<DLC>").unwrap());
+    }
+}

@@ -28,6 +28,8 @@ pub struct DefView {
     pub mod_id: Option<String>,
     pub dlcs: Vec<String>,
     pub mass_kg: Option<f64>,
+    /// Funktionsgruppe (Phase 25, `catalog::function`), "" = Sonstiges
+    pub function: &'static str,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -185,6 +187,10 @@ pub fn build_view(bp: &Blueprint, cat: &Catalog) -> BlueprintView {
             gv
         })
         .collect();
+    let fmap = cat.function_map();
+    for d in &mut defs {
+        d.function = fmap.get(&format!("{}/{}", d.type_id, d.subtype_id)).copied().unwrap_or("");
+    }
 
     BlueprintView {
         name: bp.name.clone(),
@@ -214,6 +220,7 @@ fn def_view(cat: &Catalog, id: &DefId) -> DefView {
             },
             dlcs: d.dlcs.clone(),
             mass_kg: cat.block_mass_kg(d),
+            function: "",
         },
         None => DefView {
             type_id: id.type_id.clone(),
@@ -223,6 +230,7 @@ fn def_view(cat: &Catalog, id: &DefId) -> DefView {
             mod_id: None,
             dlcs: Vec::new(),
             mass_kg: None,
+            function: "",
         },
     }
 }

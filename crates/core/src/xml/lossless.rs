@@ -10,14 +10,15 @@ use quick_xml::escape::{escape, unescape};
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::Reader;
 
-/// Originaltext: Ausschnitt der Quelle oder neu erzeugter Text.
-#[derive(Debug, Clone)]
+/// Originaltext: Ausschnitt der Quelle oder neu erzeugter Text. Serialisierbar für den Arbeitsstand (Undo-Verlauf
+/// über App-Neustarts); Ausschnitte gelten nur zusammen mit derselben Quelle.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 enum Raw {
     Span(usize, usize),
     Owned(String),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LElement {
     pub name: String,
     /// Attribute in Originalreihenfolge (Werte entschlüsselt)
@@ -28,7 +29,7 @@ pub struct LElement {
     pub children: Vec<LNode>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum LNode {
     Element(LElement),
     /// Text inkl. Leerraum (roh, mit Entities)
@@ -37,7 +38,7 @@ pub enum LNode {
     Other(RawText),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RawText(Raw);
 
 #[derive(Debug, Clone)]
@@ -120,6 +121,11 @@ impl LDoc {
             LNode::Element(e) => Some(e),
             _ => None,
         })
+    }
+
+    /// Die eingelesene Quelle in ihrer Kodierung (Grundlage für den gespeicherten Arbeitsstand).
+    pub fn source_bytes(&self) -> Vec<u8> {
+        super::text::encode(&self.src, self.encoding)
     }
 
     /// Schreibt das Dokument in der ursprünglichen Kodierung.

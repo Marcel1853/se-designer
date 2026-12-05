@@ -86,7 +86,11 @@
     "takenWorld": "{{taken}} Mods aus „{{world}}“ übernommen, {{missing}} davon nicht installiert: {{ids}}",
     "takenWorldAll": "{{taken}} Mods aus „{{world}}“ übernommen.",
     "unnamed": "Name unbekannt (nur in Spielständen gespeichert)",
-    "notApplied": "Geändert – mit „Übernehmen und Katalog neu laden“ anwenden."
+    "notApplied": "Geändert – mit „Übernehmen und Katalog neu laden“ anwenden.",
+    "fetchNames": "Namen aus dem Workshop holen ({{n}})",
+    "fetchNamesHint": "Fragt bei Steam die Namen der Mods ohne Namen ab. Gesendet werden nur die Workshop-Nummern; die Namen werden gespeichert.",
+    "fetchedNames": "{{n}} von {{of}} Namen aus dem Steam-Workshop geholt.",
+    "fetchNamesFailed": "Steam-Workshop nicht erreichbar: {{error}}"
   },
   "settings": {
     "language": "Sprache",
@@ -136,7 +140,18 @@
     "updateNoAsset": "Für dieses System gibt es im Release keine passende Datei – bitte über „Was ist neu?“ laden.",
     "updateAuto": "Beim Start nach Updates suchen",
     "updatePrivacy": "Fragt nur die Release-Liste auf GitHub ab (github.com/Marcel1853/se-designer), ohne persönliche Daten. Sonst arbeitet SE Designer offline.",
-    "updateBadge": "Update {{v}}"
+    "updateBadge": "Update {{v}}",
+    "lod": "Vereinfachte Modelle (LOD) für große Blaupausen",
+    "lodFrom": "ab {{n}} Blöcken",
+    "lodNever": "nie (immer volle Modelle)",
+    "lodHint": "Große Blaupausen laden schneller und laufen flüssiger mit den vereinfachten Modellen, die das Spiel für die Ferne mitbringt. Gilt beim nächsten Öffnen.",
+    "sessionTitle": "Beim Start",
+    "session": {
+      "full": "Letzte Blaupause mit Verlauf und ungespeicherten Änderungen öffnen",
+      "open": "Nur die zuletzt offene Blaupause öffnen",
+      "off": "Nichts öffnen"
+    },
+    "sessionHint": "Der Arbeitsstand liegt im Datenordner von SE Designer und wird nach jeder Änderung geschrieben. Wurde die Datei inzwischen außerhalb geändert (z. B. im Spiel gespeichert), gilt die Datei."
   },
   "blueprints": {
     "search": "Blaupausen suchen …",
@@ -237,7 +252,13 @@
       "inventoryFull": "Das passt nicht mehr hinein – das Inventar ist voll ({{detail}}).",
       "itemNotAllowed": "Dieser Gegenstand passt nicht in dieses Inventar ({{item}}).",
       "fieldNotEditable": "Diese Einstellung lässt sich hier nicht ändern ({{field}}).",
-      "noSuchBlock": "Den Block gibt es nicht mehr."
+      "noSuchBlock": "Den Block gibt es nicht mehr.",
+      "notMechanical": "Das geht nur mit dem Fuß eines Rotors, Scharniers oder Kolbens.",
+      "topExists": "Das Oberteil ist schon angehängt.",
+      "notAligned": "Die Grids liegen nicht im gleichen Raster (gedreht oder versetzt) – so lassen sie sich nicht verbinden.",
+      "wholeGrid": "Das ist schon das ganze Grid.",
+      "noRoute": "Kein freier Weg zwischen freien Förderanschlüssen der gleichen Art (klein/groß) gefunden.",
+      "noTube": "Für diese Leitungsart gibt es kein passendes Förderrohr ohne DLC."
     },
     "openList": "Blaupause öffnen …",
     "saveAsName": "Name der neuen Blaupause",
@@ -298,7 +319,8 @@
       "selectNone": "Nichts auswählen"
     },
     "grabHint": "Verschieben: Maus bewegen · X/Y/Z sperrt auf eine Achse · Linksklick oder Enter übernimmt · Rechtsklick oder Esc bricht ab",
-    "grabCancelled": "Verschieben abgebrochen."
+    "grabCancelled": "Verschieben abgebrochen.",
+    "newBlueprintButton": "Neue Blaupause anlegen"
   },
   "palette": {
     "search": "Blöcke suchen …",
@@ -421,7 +443,7 @@
       "otherConsumers": "Nur Triebwerke verbrauchen Strom; andere Verbraucher (Lichter, Raffinerien …) sind nicht eingerechnet",
       "noCockpit": "Kein Cockpit gefunden – vorn/oben sind die Achsen von Grid 1",
       "staticGrid": "Grid 1 ist statisch (Station) – im Spiel fliegt es nicht, gerechnet wird trotzdem",
-      "multiGrid": "{{value}} Grids zusammen gerechnet, Subgrids starr in der Lage der Blaupause (Rotoren, Kolben und Verbinder nicht bewegt)",
+      "multiGrid": "{{value}} Grids zusammen gerechnet, starr verbunden: Rotoren, Scharniere und Kolben in der Lage der Blaupause oder wie unter „Gelenke verstellen“ eingestellt",
       "roverModel": "Rover: ebener Boden, gleich steife Federn, Schwerpunkt ohne Ladung, ohne Schlupf und Radträgheit (Obergrenzen).",
       "roverTips": "Mindestens ein Rad hebt ab – der Schwerpunkt liegt außerhalb der Räder, das Fahrzeug kippt.",
       "roverNoDrive": "Kein Rad hat Antrieb.",
@@ -429,7 +451,9 @@
       "gyroStop": "Drehung gilt unter 0,5 °/s als beendet (das Spiel bremst asymptotisch).",
       "gyroSubgrid": "Gyros auf Untergrids (z. B. Rotoren) werden mitgezählt, als säßen sie auf dem Hauptgrid.",
       "noGyros": "Keine Gyroskope – das Schiff kann sich nicht selbst drehen.",
-      "roverLine": "Alle Räder liegen auf einer Linie – das Fahrzeug kippt seitlich."
+      "roverLine": "Alle Räder liegen auf einer Linie – das Fahrzeug kippt seitlich.",
+      "jointsMoved": "{{value}} Gelenk(e) verstellt – gerechnet mit der neuen Lage",
+      "separateExcluded": "{{value}} angedockte bzw. lose Grids nicht mitgerechnet"
     },
     "formulasTitle": "Formeln",
     "formulaSource": "Alle Formeln aus den Spieldateien bzw. dem Spielcode; Fundstellen in docs/analyse/physik-quellen.md.",
@@ -616,7 +640,49 @@
     "allMax": "Alles auf Volllast",
     "consumersList_one": "{{count}} Blockart mit Strombedarf",
     "consumersList_other": "{{count}} Blockarten mit Strombedarf",
-    "consumersNote": "Angaben laut Blockdefinition (Feldname beim Überfahren, z. B. RequiredPowerInput oder OperationalPowerConsumption; in Klammern der Ruhebedarf). Wie viel ein Block wirklich zieht, hängt vom Betrieb ab (Raffinerie läuft, Tür bewegt sich, Sprungantrieb lädt …). Triebwerke, Gyros und Radaufhängungen stehen oben bzw. eigens."
+    "consumersNote": "Angaben laut Blockdefinition (Feldname beim Überfahren, z. B. RequiredPowerInput oder OperationalPowerConsumption; in Klammern der Ruhebedarf). Wie viel ein Block wirklich zieht, hängt vom Betrieb ab (Raffinerie läuft, Tür bewegt sich, Sprungantrieb lädt …). Triebwerke, Gyros und Radaufhängungen stehen oben bzw. eigens.",
+    "issuesTitle": "Probleme",
+    "issuesNone": "Keine Probleme gefunden.",
+    "issue": {
+      "noPower": "Keine Stromquelle – Triebwerke, Gyros und Verbraucher bleiben aus.",
+      "noThrusters": "Keine Triebwerke.",
+      "noThrustUp": "Kein Schub nach oben.",
+      "cantLift": "Schub nach oben reicht auf {{value}} nicht zum Abheben.",
+      "weakLift": "Schub nach oben auf {{value}} nur knapp.",
+      "noGyros": "Keine Gyroskope – das Schiff kann sich nicht drehen.",
+      "fewGyros_one": "Für 180° in {{s}} s fehlt {{count}} Gyroskop.",
+      "fewGyros_other": "Für 180° in {{s}} s fehlen {{count}} Gyroskope.",
+      "noCockpit": "Kein Cockpit und keine Fernsteuerung – lässt sich nicht steuern.",
+      "h2NoTank": "Wasserstoff-Triebwerke ohne Wasserstofftank.",
+      "atmoNoAir_one": "{{count}} Atmosphären-Triebwerk schiebt hier kaum (zu wenig Luft).",
+      "atmoNoAir_other": "{{count}} Atmosphären-Triebwerke schieben hier kaum (zu wenig Luft).",
+      "ionInAir_one": "{{count}} Ionen-Triebwerk schiebt in dieser Luft kaum.",
+      "ionInAir_other": "{{count}} Ionen-Triebwerke schieben in dieser Luft kaum.",
+      "noLandingGear": "Keine Landefüße – das Schiff kann nicht parken.",
+      "noWheels": "Keine Räder (Radaufhängung) – das Fahrzeug kann nicht fahren."
+    },
+    "pcu": "PCU",
+    "needMark": "Gewicht: {{force}}",
+    "needMarkHint": "Der weiße Strich zeigt, wie viel Schub nach oben das Gewicht braucht.",
+    "liftTitle": "Abheben",
+    "liftVacuum": "Ohne Luft (Mond, luftlose Welten)",
+    "liftAir": "In Luft (am Boden eines Erdplaneten)",
+    "liftUpTo": "bis {{g}} g",
+    "liftNo": "geht nicht",
+    "liftHint": "Stärkste Schwerkraft, in der der Schub nach oben das Schiff noch trägt (1 g = 9,81 m/s²).",
+    "joints": {
+      "exclude_one": "Angedocktes Grid nicht mitrechnen ({{count}} Grid ohne Gelenk-Verbindung zu Grid 1)",
+      "exclude_other": "Angedockte Schiffe nicht mitrechnen ({{count}} Grids ohne Gelenk-Verbindung zu Grid 1)",
+      "docked_one": "{{count}} davon über Verbinder",
+      "docked_other": "{{count}} davon über Verbinder",
+      "title_one": "Gelenk verstellen ({{count}})",
+      "title_other": "Gelenke verstellen ({{count}})",
+      "hint": "Rotoren und Scharniere in Grad, Kolben in Metern. Alles, was am Gelenk hängt, bewegt sich mit; Masse, Schwerpunkt und Trägheit werden neu gerechnet.",
+      "limits": "Grenzen {{min}} bis {{max}} {{unit}}",
+      "blueprint": "Blaupause: {{value}} {{unit}}",
+      "show": "Block zeigen",
+      "reset": "Alle zurücksetzen"
+    }
   },
   "guide": {
     "title": "Bauanleitung",
@@ -656,7 +722,6 @@
     "exportTitle": "Export",
     "exportHtml": "Anleitung als HTML speichern",
     "exporting": "Exportiere …",
-    "openBrowser": "Im Browser öffnen (zum Drucken / als PDF)",
     "exportHint": "Eine Datei mit allen Bildern, in der eingestellten Sprache. PDF: im Browser „Drucken → Als PDF speichern“.",
     "exported": "Anleitung gespeichert: {{path}}",
     "exportFailed": "Export fehlgeschlagen: {{error}}",
@@ -683,7 +748,8 @@
       "3": "nach rechts (+X)",
       "4": "nach oben (+Y)",
       "5": "nach unten (−Y)"
-    }
+    },
+    "openBrowser": "Im Browser öffnen (zum Drucken / als PDF)"
   },
   "blockset": {
     "title": "Einstellungen",
@@ -724,7 +790,13 @@
     "area": {
       "sensor": "Erfassungsbereich in der Ansicht: {{size}} (blau).",
       "safeZone": "Safe Zone in der Ansicht: {{size}} (orange).",
-      "drill": "Abbaubereich in der Ansicht: Linksklick (mit Einsammeln) {{size}} – kräftig rot; Rechtsklick (ohne Einsammeln) Radius {{discard}} m – blass rot; Erz-Erkennung Radius {{sensor}} m – gelbes Gitter."
+      "drill": "Abbaubereich in der Ansicht: Linksklick (mit Einsammeln) {{size}} – kräftig rot; Rechtsklick (ohne Einsammeln) Radius {{discard}} m – blass rot; Erz-Erkennung Radius {{sensor}} m – gelbes Gitter.",
+      "antenna": "Sendereichweite der Antenne in der Ansicht: {{size}} (violett). Große Bereiche: zum Sehen herauszoomen.",
+      "beacon": "Sendereichweite der Bake in der Ansicht: {{size}} (violett). Große Bereiche: zum Sehen herauszoomen.",
+      "oreDetector": "Erz-Erkennung in der Ansicht: {{size}} (gold).",
+      "gravity": "Schwerkraftfeld in der Ansicht: {{size}} (türkis), Breite × Höhe × Tiefe in Blockrichtung.",
+      "gravitySphere": "Schwerkraftfeld in der Ansicht: {{size}} (türkis).",
+      "turret": "Zielreichweite des Geschützturms in der Ansicht: {{size}} (rosa), gemessen ab der Blockmitte."
     },
     "areaDefault": "Standard der Definition – nicht in der Blaupause gespeichert.",
     "zone": {
@@ -945,6 +1017,133 @@
     "blueprints": "Blaupausen suchen …",
     "catalog": "Spieldaten und Mods laden …",
     "blueprint": "„{{name}}“ öffnen …",
-    "models": "3D-Modelle laden"
+    "models": "3D-Modelle laden",
+    "session": "Letzten Arbeitsstand wiederherstellen …"
+  },
+  "newBp": {
+    "title": "Neue Blaupause",
+    "name": "Name",
+    "kindLabel": "Was möchtest du bauen?",
+    "kind": {
+      "ship": "Raumschiff",
+      "rover": "Fahrzeug",
+      "station": "Station"
+    },
+    "kindHint": {
+      "ship": "Fliegt mit Triebwerken – Schub, Abheben, Gyros",
+      "rover": "Fährt auf Rädern – Antrieb, Steigung, Tempo",
+      "station": "Feste Basis – Strom, Luft, Bauanleitung"
+    },
+    "sizeLabel": "Gridgröße",
+    "size": {
+      "Large": "Large (2,5 m)",
+      "Small": "Small (0,5 m)"
+    },
+    "create": "Anlegen",
+    "kindShort": "Art",
+    "desc": "Beschreibung",
+    "descPlaceholder": "Optional – wofür ist die Blaupause?",
+    "thumb": "Vorschaubild (thumb.png)",
+    "noThumb": "Kein Vorschaubild"
+  },
+  "modules": {
+    "title": "Bausteine",
+    "blocksTab": "Blöcke",
+    "howTo": "Blöcke auswählen, Rechtsklick → „Als Baustein speichern …“. Karte anklicken setzt den Baustein ein.",
+    "dockActive": "Andockpunkt {{n}} (orange) – Tab wechselt, R/F/V dreht, Esc bricht ab.",
+    "reload": "Neu laden",
+    "empty": "Noch keine Bausteine. Speichere eine Auswahl über das Kontextmenü (Rechtsklick).",
+    "loading": "Lädt …",
+    "wrongGrid": "Baustein für {{size}}-Grid – passt nicht zu dieser Blaupause",
+    "cardHint": "Klick: einsetzen · Rechtsklick: öffnen, löschen",
+    "blocks_one": "{{n}} Block",
+    "blocks_other": "{{n}} Blöcke",
+    "use": "Einsetzen",
+    "open": "Öffnen und bearbeiten",
+    "delete": "Löschen",
+    "kind": {
+      "all": "Alle",
+      "cockpit": "Cockpit",
+      "drive": "Antrieb",
+      "hull": "Rumpf",
+      "cargo": "Fracht",
+      "power": "Energie",
+      "other": "Sonstiges"
+    },
+    "saveSelection": "Als Baustein speichern …",
+    "dockSet": "Andockpunkt hier setzen",
+    "dockRemove": "Andockpunkt hier entfernen",
+    "saveTitle": "Als Baustein speichern",
+    "saveInfo_one": "{{count}} Block wird zum Baustein. Andockpunkte werden erkannt, du kannst sie später ändern.",
+    "saveInfo_other": "{{count}} Blöcke werden zum Baustein. Andockpunkte werden erkannt, du kannst sie später ändern.",
+    "name": "Name des Bausteins",
+    "kindLabel": "Art",
+    "save": "Speichern",
+    "placing": "„{{name}}“ einsetzen: Maus auf eine Fläche – der orange Andockpunkt dockt dort an. Tab wählt einen anderen Punkt.",
+    "placingNoDocks": "„{{name}}“ einsetzen (ohne Andockpunkte, wie Einfügen).",
+    "deleteConfirm": "Baustein „{{name}}“ löschen? Das lässt sich nicht rückgängig machen.",
+    "deleted": "Baustein „{{name}}“ gelöscht.",
+    "defaultName": "Baustein",
+    "saved": "Baustein „{{name}}“ gespeichert ({{docks}} Andockpunkte).",
+    "exists": "Einen Baustein „{{name}}“ gibt es schon.",
+    "redetect": "Andockpunkte neu erkennen",
+    "thisIs": "Baustein",
+    "docks": "Andockpunkte",
+    "dockEditHint": "Rechtsklick auf eine Fläche setzt oder entfernt dort einen Andockpunkt (grün). Blöcke ändern und speichern wie bei jeder Blaupause.",
+    "saveButton": "Auswahl speichern",
+    "placingTitle": "Baustein „{{name}}“",
+    "placingHint": "Andockpunkt {{n}}/{{total}} (orange) an die Fläche unter der Maus. Tab: anderer Punkt, R/F/V dreht, Klick setzt ein, Esc beendet.",
+    "mass": "Masse (leer)",
+    "components": "Komponenten:",
+    "existsShort": "Einen Baustein mit diesem Namen gibt es schon.",
+    "notAModule": "Diese Blaupause ist kein Baustein."
+  },
+  "thumb": {
+    "images": "Bilder",
+    "pick": "Bild wählen …",
+    "remove": "Entfernen",
+    "fromView": "Aus Ansicht",
+    "discard": "Verwerfen",
+    "pendingHint": "Neues Vorschaubild – wird beim Speichern als thumb.png geschrieben (ein altes kommt in die Sicherung).",
+    "failed": "Bild konnte nicht gelesen werden: {{error}}"
+  },
+  "func": {
+    "tool": "Funktion",
+    "hint": "Ansicht nach Funktion: Blöcke nach Aufgabe einfärben (Gruppen aus dem Baumenü des Spiels)",
+    "title": "Ansicht nach Funktion",
+    "other": "Sonstiges",
+    "legendHint": "Klick hebt eine Gruppe hervor, nochmal Klick zeigt alle."
+  },
+  "conv": {
+    "tool": "Förder-Netz",
+    "toolHint": "Förder-Netz: welche Blöcke über Förderanschlüsse verbunden sind und wo Anschlüsse nicht zusammenpassen",
+    "title": "Förder-Netz",
+    "net": "Netz {{n}}",
+    "netGrid": "Netz {{n}} (Grid {{grid}})",
+    "moreNets": "{{n}} weitere Netze",
+    "alone": "Nicht angeschlossen",
+    "gaps": "Lücken (rote Punkte)",
+    "noPorts": "Ohne Förderanschluss",
+    "hint": "Klick auf ein Netz hebt es hervor, Klick auf „Lücken“ wählt die Blöcke aus. Lücke = der Block davor hat Förderanschlüsse, aber keiner passt (falsch gedreht oder klein/groß). {{open}} Anschlüsse sind frei. Nur innerhalb eines Grids; Sortierer und Ein/Aus zählen nicht.",
+    "route": "Förderweg zwischen den beiden Blöcken legen",
+    "routeDone": "Förderweg gelegt (Rohre und Kurven gesetzt)."
+  },
+  "subgrid": {
+    "attach": "Oberteil anlegen (Rotor-, Scharnier- oder Kolbenkopf)",
+    "detach": "Verbindung zum Oberteil lösen",
+    "attached": "Oberteil als eigenes Grid angelegt.",
+    "detached": "Verbindung gelöst – das Oberteil bleibt als eigenes Grid.",
+    "split_one": "Block als eigenes Grid abtrennen",
+    "split_other": "{{count}} Blöcke als eigenes Grid abtrennen",
+    "splitDone": "Als Grid {{grid}} abgetrennt.",
+    "merge": "Grid {{src}} an Grid {{dst}} anschweißen",
+    "merged": "Grid {{src}} ist jetzt Teil von Grid {{dst}}."
+  },
+  "session": {
+    "restored_one": "„{{name}}“ wiederhergestellt – mit {{count}} Rückgängig-Schritt und ungespeicherten Änderungen.",
+    "restored_other": "„{{name}}“ wiederhergestellt – mit {{count}} Rückgängig-Schritten und ungespeicherten Änderungen.",
+    "open": "Zuletzt offene Blaupause „{{name}}“ wieder geöffnet.",
+    "changed": "„{{name}}“ wurde inzwischen außerhalb geändert – der alte Arbeitsstand wurde verworfen, die Datei neu geöffnet.",
+    "broken": "Der gespeicherte Arbeitsstand passte nicht mehr – „{{name}}“ wurde neu geöffnet."
   }
 }

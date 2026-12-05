@@ -1,0 +1,25 @@
+# Subgrids (Phase 32): Rotorkopf über das Kontextmenü anlegen, Physik sieht das Gelenk, Anschweißen scheitert am
+# Raster (Kopf sitzt 0,42 m versetzt), Verbindung lösen. Testkopie private/test-blöcke/rotor (ein Rotor ohne Kopf).
+öffne private/test-blöcke/rotor/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0
+menü
+bis Oberteil anlegen
+dump menü.txt
+klick Oberteil anlegen
+bis Oberteil als eigenes Grid angelegt
+klick Physik
+bis Gelenk verstellen
+dump angelegt.txt
+auswahl 0 0 1 0
+menü
+klick an Grid 1 anschweißen
+bis nicht im gleichen Raster
+dump raster.txt
+auswahl 0 0
+menü
+klick Verbindung zum Oberteil lösen
+bis Verbindung gelöst
+warte 1000
+dump gelöst.txt

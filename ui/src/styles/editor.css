@@ -1,0 +1,200 @@
+/* Editor-Aufbau, rechte Reiter (Physik, Bauanleitung, Blockeinstellungen, Luft), Malen, Inventar. Reihenfolge der Dateien siehe main.ts (spätere überschreiben frühere). */
+/* ===== Editor-Aufbau (Werkzeugleiste · Seiten · Ansicht · Statusleiste) ===== */
+.editor-panel {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--right-w, 312px);
+  grid-template-rows: auto minmax(0, 1fr) auto 26px;
+  grid-template-areas: "tb tb" "center right" "dock right" "st st";
+  background: var(--bg);
+}
+.ed-toolbar { grid-area: tb; display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: #0b1a28; border-bottom: 1px solid var(--line); min-height: 40px; flex-wrap: wrap; }
+.tb-group { display: flex; align-items: center; gap: 2px; }
+.tb-sep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line); }
+.tb-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; min-width: 30px; justify-content: center; padding: 0 6px; background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--text); }
+.tb-btn:hover:not(:disabled) { background: #13293c; border-color: var(--line); }
+.tb-btn.active { background: #3a2c12; border-color: var(--accent); color: var(--accent); }
+.tb-btn.text { font-size: 12px; padding: 0 8px; color: var(--muted); }
+.tb-btn.text:hover:not(:disabled) { color: var(--text); }
+.tb-label { font-size: 11px; font-weight: 600; }
+.tb-text { display: inline-flex; color: var(--muted); padding: 0 2px; }
+.tb-select { height: 28px; padding: 0 22px 0 8px; font-size: 12px; }
+.tb-title { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 6px; min-width: 0; }
+.tb-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+.tb-pop-wrap { position: relative; }
+.tb-pop { position: absolute; top: 36px; left: 0; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.ui-icon { display: block; flex-shrink: 0; }
+
+.ed-side { min-height: 0; display: flex; flex-direction: column; background: var(--panel); overflow: hidden; }
+.ed-left { grid-area: left; border-right: 1px solid var(--line); }
+.ed-right { grid-area: right; border-left: 1px solid var(--line); overflow-y: auto; }
+.side-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: #0b1a28; border-bottom: 1px solid var(--line); user-select: none; }
+.side-section > summary { cursor: pointer; list-style: none; }
+.side-section > summary::-webkit-details-marker { display: none; }
+.side-section > summary::before { content: "▸"; display: inline-block; width: 10px; transition: transform 0.12s; }
+.side-section[open] > summary::before { transform: rotate(90deg); }
+.side-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.side-empty { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ed-left .palette { padding: 8px; }
+
+.ed-center { grid-area: center; position: relative; min-width: 0; min-height: 0; display: flex; }
+.ed-center .viewport { flex: 1; }
+
+.tool-card { display: flex; gap: 10px; align-items: center; }
+.tool-icon { width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 6px; background: #0c1c2b; padding: 3px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.tool-icon .icon { width: 100%; height: 100%; object-fit: contain; }
+.tool-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tool-text strong { overflow: hidden; text-overflow: ellipsis; }
+table.kv.compact th, table.kv.compact td { padding: 3px 6px; font-size: 12px; }
+.keys-list { white-space: pre-wrap; margin: 0; font-family: inherit; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+.outliner { display: flex; flex-direction: column; }
+.outliner-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 2px; border-radius: 4px; font-size: 13px; }
+.outliner-row:hover { background: #112638; }
+.outliner-row.hidden .outliner-name { color: var(--muted); text-decoration: line-through; }
+.outliner-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eye { padding: 2px; background: none; border: none; color: var(--muted); }
+.eye:hover { color: var(--text); }
+
+.ed-status { grid-area: st; display: flex; align-items: center; gap: 18px; padding: 0 10px; font-size: 12px; background: #0b1a28; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+.st-msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.st-msg.ok { color: var(--ok); }
+.st-msg.error { color: var(--error); }
+.st-item { flex-shrink: 0; }
+
+/* Achsenanzeige unten links in der Ansicht */
+.axis-gizmo { position: absolute; left: 12px; bottom: 12px; width: 64px; height: 64px; pointer-events: none; }
+.axis-gizmo text { font: 600 11px system-ui, sans-serif; }
+.pal-search { min-width: 0; }
+.pal-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+
+/* ===== Physik (rechter Reiter) ===== */
+/* Breite rechts setzt das Panel (mind. 400 px bei Physik/Bauanleitung/Luft) */
+.rtabs { display: flex; border-bottom: 1px solid var(--line); background: #0b1a28; position: sticky; top: 0; z-index: 1; }
+.rtab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.rtab.active { color: var(--text); border-bottom-color: var(--accent); }
+.phys { display: flex; flex-direction: column; }
+.phys-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+.phys-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phys-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.phys-field select { width: 100%; }
+.phys-num { display: flex; align-items: center; gap: 4px; }
+.phys-num input { width: 100%; min-width: 0; }
+.phys-out { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.phys-head { margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.traffic { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: #0b1a28; }
+.traffic-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+.traffic.green .traffic-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.traffic.yellow .traffic-dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.traffic.red .traffic-dot { background: var(--error); box-shadow: 0 0 8px var(--error); }
+.traffic.green strong { color: var(--ok); }
+.traffic.yellow strong { color: var(--warn); }
+.traffic.red strong { color: var(--error); }
+table.phys-dirs th, table.phys-dirs td { padding: 3px 6px; font-size: 12px; }
+table.phys-dirs td:last-child, table.phys-dirs th:last-child { text-align: right; }
+table.phys-dirs tr.is-up td { background: rgba(240, 168, 48, 0.07); }
+.bar { height: 3px; background: #13293c; border-radius: 2px; margin-bottom: 2px; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+table.kv tr.sub th { padding-left: 16px; font-size: 11px; }
+.phys-notes { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.phys-notes summary { cursor: pointer; color: var(--muted); }
+.phys-notes .note { padding: 3px 0; }
+.phys-notes .note .badge { margin: 0 6px 0 0; }
+.phys-notes .note.assumed .badge { background: #3a3220; color: var(--warn); }
+.phys-notes .formula { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.phys-notes code { font-size: 11px; color: var(--text); white-space: pre-wrap; }
+
+/* ===== Bauanleitung (rechter Reiter) ===== */
+.guide { display: flex; flex-direction: column; }
+.guide .pad { padding: 10px; }
+.guide-nav { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 6px; text-align: center; }
+.guide-nav button { padding: 4px 0; }
+.guide-slider { width: 100%; accent-color: var(--accent); }
+.guide-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; }
+.guide-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 12px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.guide-row img, .guide-row .icon { width: 26px; height: 26px; object-fit: contain; }
+.guide-bom .seg-row .seg { padding: 4px 6px; font-size: 12px; }
+.guide-bom-table td { text-align: right; white-space: nowrap; }
+.guide-settings { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+.guide-export { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+
+/* ===== Blockeinstellungen ===== */
+.bs { display: flex; flex-direction: column; gap: 8px; }
+.bs textarea, .bs input[type="text"], .bs-groups input[type="text"] { width: 100%; box-sizing: border-box; }
+textarea.mono, pre.mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 12px; }
+textarea { font: inherit; color: var(--text); background: #13293c; border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; resize: vertical; }
+.bs-code { min-height: 260px; white-space: pre; }
+.bs-preview { margin: 0; max-height: 180px; overflow: auto; padding: 6px 8px; background: #11151a; border: 1px solid var(--line); border-radius: 4px; color: #b9c4cf; }
+.bs-script { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.row.wrap { flex-wrap: wrap; }
+.bs-group { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto auto; align-items: center; gap: 4px; padding: 2px 0; }
+.bs-group-name { text-align: left; background: none; border: none; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-group-name:hover { color: var(--accent); }
+button.mini { padding: 1px 6px; font-size: 12px; min-width: 24px; }
+.bs-groups .row { display: flex; gap: 6px; margin-top: 6px; }
+.bs-pb { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px 2px; }
+.bs-pb:hover { color: var(--accent); }
+
+/* ===== Luft ===== */
+.air { display: flex; flex-direction: column; }
+.air-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #0b1a28; }
+.air-item.open { border-color: rgba(239, 107, 107, 0.5); }
+.air-item.active { border-color: var(--accent); background: #232a32; }
+
+/* ===== Malwerkzeug ===== */
+.paint { display: flex; flex-direction: column; gap: 8px; }
+.swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.swatch { height: 26px; padding: 0; border: 2px solid var(--line); border-radius: 4px; }
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.paint input[type="color"] { width: 44px; height: 28px; padding: 0; border: 1px solid var(--line); background: none; }
+.skin-preview { display: flex; align-items: center; gap: 8px; }
+.skin-preview img { width: 48px; height: 48px; object-fit: contain; }
+
+/* Rover: Zeilen der Radtabelle wählen die Aufhängung aus */
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--hover, rgba(255, 255, 255, 0.05)); }
+
+/* Gyro-Bedarf: Typen ohne eigenes DLC gedämpft */
+tr.muted td { opacity: 0.55; }
+
+/* Spiegelebenen (Phase 13): je Achse eine Zeile in der Farbe der Ebene */
+.sym-box { display: flex; flex-direction: column; gap: 6px; }
+.sym-row { display: grid; grid-template-columns: 52px 64px 1fr auto; gap: 6px; align-items: center; padding-left: 6px; border-left: 3px solid transparent; }
+.sym-row.sym-x { border-left-color: #e0524f; }
+.sym-row.sym-y { border-left-color: #5fc96b; }
+.sym-row.sym-z { border-left-color: #4f8fe0; }
+.sym-cell { width: 100%; }
+
+/* Legende des Physik-Overlays (Schwerpunkt, Mitte, Schubmittelpunkt) */
+.phys-legend { position: absolute; left: 12px; top: 12px; max-width: 300px; padding: 8px 10px; border-radius: 6px; background: rgba(6, 16, 26, 0.82); font-size: 12px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 5; }
+.legend-item { display: flex; align-items: center; gap: 8px; }
+.legend-mark { width: 12px; height: 12px; flex: none; }
+.legend-mark.dot { border-radius: 50%; background: var(--c); }
+.legend-mark.box { border: 2px solid var(--c); }
+.legend-mark.arrow { height: 3px; background: var(--c); position: relative; }
+.legend-mark.arrow::after { content: ""; position: absolute; right: -4px; top: -4px; border: 5px solid transparent; border-left-color: var(--c); }
+
+/* Inventar (Phase 15) */
+.inv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.inv-bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.inv-bar > div { height: 100%; background: var(--accent, #f0a830); }
+.inv-table td { vertical-align: middle; }
+.inv-amount { width: 90px; }
+.inv-add { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.inv-add select { flex: 1 1 160px; min-width: 0; }
+
+/* Ansicht nach Funktion (Phase 25) */
+.func-legend { position: absolute; left: 12px; bottom: 12px; min-width: 190px; max-width: 300px; padding: 8px 10px; border-radius: 6px; background: rgba(6, 16, 26, 0.86); font-size: 12px; display: flex; flex-direction: column; gap: 2px; z-index: 5; }
+.func-title { font-weight: 600; margin-bottom: 4px; }
+.func-item { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border: 1px solid transparent; border-radius: 4px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.func-item:hover { background: rgba(255, 255, 255, 0.06); }
+.func-item.active { border-color: var(--accent, #f0a830); }
+.func-item.empty { opacity: 0.45; }
+.func-swatch { width: 12px; height: 12px; border-radius: 2px; flex: none; background: var(--c); }
+.func-name { flex: 1; }
+.func-count { font-variant-numeric: tabular-nums; opacity: 0.8; }
+/* Phase 31: Gelenke und angedockte Schiffe */
+.phys-check { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.phys-joints-list summary { cursor: pointer; }
+.phys-joint { display: grid; grid-template-columns: 1fr 90px; gap: 2px 8px; align-items: center; margin-top: 6px; }
+.phys-joint > .hint { grid-column: 1 / -1; }
+.phys-joint button.link { background: none; border: 0; padding: 0; color: var(--accent, #3b9eff); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

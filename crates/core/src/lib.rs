@@ -4,6 +4,7 @@
 pub mod air;
 pub mod blueprint;
 pub mod catalog;
+pub mod conveyor;
 pub mod defs;
 pub mod dlc;
 pub mod guide;
@@ -12,6 +13,7 @@ pub mod inventory;
 pub mod loc;
 pub mod models;
 pub mod mods;
+pub mod modules;
 pub mod paths;
 pub mod physics;
 pub mod saves;

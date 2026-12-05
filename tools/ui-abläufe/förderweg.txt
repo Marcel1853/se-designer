@@ -1,0 +1,15 @@
+# Förderweg legen (Phase 34): zwei Förderblöcke auswählen, Kontextmenü „Förderweg … legen“, danach ein Netz.
+# Vorher: tools/testblaupause.sh private/test-blöcke/förder/bp.sbc --filter LargeBlockConveyor --max 2
+öffne private/test-blöcke/förder/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0 0 1
+menü
+klick Förderweg zwischen den beiden Blöcken legen
+bis Förderweg gelegt
+klick Förder-Netz
+bis Netz 1
+dump weg.txt
+taste ctrl+z
+warte 1000
+dump undo.txt

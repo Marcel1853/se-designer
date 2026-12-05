@@ -14,6 +14,7 @@
 //   öffne <Pfad>          Blaupause über ihren Pfad im Editor öffnen (z. B. private/test-blöcke/bp.sbc)
 //   wähle <Typ/Subtyp>    Block zum Platzieren wählen (wie Klick in der Blockauswahl)
 //   maus <x%> <y%>        Mauszeiger über die 3D-Ansicht (Anteil der Breite/Höhe), z. B. für die Vorschau
+//   menü                  Kontextmenü des Editors öffnen (wie rechte Maustaste, ohne Block unter der Maus)
 import { invoke } from "@tauri-apps/api/core";
 
 const CLICKABLE = "button, a, summary, label, [role=tab], .bp-card, .tile, .slot, .outliner-row, tbody tr";
@@ -22,13 +23,17 @@ const CLICKABLE = "button, a, summary, label, [role=tab], .bp-card, .tile, .slot
 export const testHooks: {
   open?: (path: string) => Promise<void>;
   pick?: (key: string) => boolean;
-  select?: (grid: number, block: number) => void;
+  select?: (list: Array<[number, number]>) => void;
+  /** Kontextmenü des Editors öffnen (Mitte der Ansicht, ohne Block unter der Maus) */
+  menu?: () => void;
   /** eigene Kategorie anlegen/befüllen (ersetzt das Ziehen) */
   category?: (name: string, key: string) => boolean;
   /** Seitenleisten auf Standard (beide offen) */
   resetSides?: () => void;
   /** Auf-/Zuklappen der Abschnitte auf Standard (nur im Speicher, gespeicherter Stand bleibt) */
   resetSections?: () => void;
+  /** Ziel für Exporte ohne Speichern-Dialog (Befehl „exportziel <Datei>“) */
+  exportTarget?: string;
   /** Testmodus läuft (keine Ablage im Browser-Speicher) */
   active?: boolean;
 } = {};
@@ -84,6 +89,10 @@ function dumpText(): string {
       return `  ${label} = ${value}`;
     });
   if (fields.length) parts.push("FELDER:", ...fields);
+  // Legenden über der Ansicht (Funktion, Förder-Netz): aktive Einträge mit „[x]“
+  const legends = [...document.querySelectorAll<HTMLElement>(".func-legend")].filter(visible)
+    .map((l) => [...l.querySelectorAll<HTMLElement>(".func-title, .func-item")].map((i) => `  ${i.classList.contains("active") ? "[x] " : ""}${norm(i.innerText)}`).join("\n"));
+  if (legends.length) parts.push("LEGENDE:", ...legends);
   const right = block(".ed-right");
   if (right) parts.push("RECHTS:", right);
   else parts.push("INHALT:", block("main", 4000));
@@ -94,6 +103,10 @@ async function run(cmd: string): Promise<void> {
   const [word, ...rest] = cmd.split(" ");
   const arg = rest.join(" ").trim();
   switch (word) {
+    case "exportziel": {
+      testHooks.exportTarget = await invoke<string>("test_path", { name: arg });
+      break;
+    }
     case "klick": {
       const el = find(CLICKABLE, arg);
       if (!el) throw new Error(`nicht gefunden: ${arg}`);
@@ -149,9 +162,14 @@ async function run(cmd: string): Promise<void> {
       break;
     }
     case "auswahl": {
-      const [g, b] = arg.split(/\s+/).map(Number);
-      if (!testHooks.select || !Number.isInteger(g) || !Number.isInteger(b)) throw new Error("auswahl <Grid> <Block>");
-      testHooks.select(g, b);
+      const n = arg.split(/\s+/).map(Number);
+      if (!testHooks.select || n.length < 2 || n.length % 2 || !n.every(Number.isInteger)) throw new Error("auswahl <Grid> <Block> [<Grid> <Block> …]");
+      testHooks.select(n.flatMap((v, i) => (i % 2 ? [] : [[v, n[i + 1]] as [number, number]])));
+      break;
+    }
+    case "menü": {
+      if (!testHooks.menu) throw new Error("kein Editor");
+      testHooks.menu();
       break;
     }
     case "maus": {

@@ -5,6 +5,61 @@ Maßen, rechts Eigenschaften, Physik, Bauanleitung und Luft, unten die **Blockau
 Suche, Zuletzt, eigene und Spielkategorien) mit Anzahl, nummerierte Karten (Tasten 1–9), Blättern mit den Pfeilen oder
 dem Mausrad. Rechtsklick auf eine Karte heftet den Block an die Schnellleiste.
 
+## Neue Blaupause
+
+**Neu** (Blaupausen-Liste, Editor-Leiste, Strg+N oder im leeren Editor) öffnet ein Fenster: Name, Art – **Raumschiff**, **Fahrzeug**
+mit Rädern oder **Station** (feste Basis) – und Gridgröße. Die Art bestimmt, was der Physik-Reiter zeigt: bei der
+Station nur Masse und Strom, beim Fahrzeug die Räder und Flugwerte erst, wenn Triebwerke dran sind. Ändern lässt sie
+sich unter Eigenschaften. Dazu kommen Beschreibung und Vorschaubild (Bild wählen oder „Aus Ansicht“ unter
+Eigenschaften → Blaupause; geschrieben als `thumb.png` beim Speichern). Im leeren Editor gibt es dafür auch den Knopf
+**Neue Blaupause anlegen**.
+
+## Weiterarbeiten nach dem Neustart
+
+Beim Start öffnet SE Designer die zuletzt offene Blaupause wieder – mit Rückgängig/Wiederholen und allen noch nicht
+gespeicherten Änderungen (auch nach einem Absturz). Wurde die Datei inzwischen woanders geändert, etwa im Spiel
+gespeichert, gilt die Datei, und die Statuszeile sagt das. Unter **Einstellungen → Beim Start** lässt sich das auf
+„nur die Blaupause öffnen“ oder „nichts öffnen“ umstellen.
+
+## Bausteine
+
+Eigene Teile wiederverwenden: Blöcke auswählen, Rechtsklick → **Als Baustein speichern …**, Name und Art wählen. Unten
+schaltet **Bausteine** die Leiste um: Karte anklicken, dann dockt der orange Andockpunkt an der Fläche unter der Maus an
+(Tab: anderer Punkt, R/F/V: drehen, Klick: einsetzen). Rechtsklick auf eine Karte öffnet den Baustein zum Bearbeiten –
+dort setzt ein Rechtsklick auf eine Fläche einen Andockpunkt oder entfernt ihn. Bausteine sind normale Blaupausen und
+liegen im Datenordner von SE Designer (`bausteine/`).
+
+## Ansicht nach Funktion
+
+Der Knopf **Funktion** in der Werkzeugleiste färbt alle Blöcke nach ihrer Aufgabe: Waffen, Energie, Antrieb, Logistik,
+Produktion, Steuerung, Panzerung und Sonstiges. Die Gruppen kommen aus dem Baumenü des Spiels (auch Mod-Blöcke, wenn der
+Mod sie dort einsortiert). Die Legende links unten zeigt die Anzahl; ein Klick hebt eine Gruppe hervor, ein zweiter zeigt
+wieder alle. Solange die Ansicht an ist, siehst du Quader statt Modelle.
+
+## Förder-Netz
+
+**Förder-Netz** zeigt, welche Blöcke über Förderanschlüsse verbunden sind: Jedes Netz hat eine Farbe (das größte ist
+grün), nicht angeschlossene Blöcke sind rot, Blöcke ohne Förderanschluss blass. Rote Punkte markieren Lücken – dort
+sitzt ein Block mit Förderanschlüssen davor, aber keiner passt (falsch gedreht, oder kleine Leitung trifft große). Klick
+auf „Lücken“ wählt die Blöcke aus. Geprüft wird je Grid; Verbinder, Rotoren und Sortierer-Regeln zählen nicht.
+
+**Förderweg legen:** Wähle zwei Blöcke eines Grids aus (Umschalt-Klick) und nimm im Kontextmenü „Förderweg zwischen
+den beiden Blöcken legen“. SE Designer sucht den kürzesten freien Weg zwischen freien Anschlüssen gleicher Art
+(klein/groß) und setzt gerade Rohre und Kurven passend gedreht – ein Undo-Schritt.
+
+## Subgrids
+
+Rechtsklick auf den Fuß eines Rotors, Scharniers oder Kolbens: **Oberteil anlegen** setzt den Kopf als eigenes Grid an
+die Stelle, an die ihn das Spiel setzt, **Verbindung zum Oberteil lösen** trennt ihn (das Grid bleibt). **Als eigenes
+Grid abtrennen** macht aus der Auswahl ein neues Grid in gleicher Lage. Sind Blöcke aus zwei Grids ausgewählt, schweißt
+**Grid … an Grid … anschweißen** das zweite an das erste – das geht nur, wenn beide im gleichen Raster liegen.
+
+## Wirkbereiche
+
+Wählst du einen einzelnen Block aus, zeigt die Ansicht seinen Wirkbereich: Sensor, Safe Zone, Bohrer, Antenne und Bake
+(Sendereichweite), Erzdetektor, Schwerkraftgenerator (Quader oder Kugel) und Geschützturm (Zielreichweite). Große
+Bereiche (Antenne bis 50 km) siehst du erst, wenn du herauszoomst.
+
 ## Tasten und Maus (Blender-Steuerung)
 
 | Taste | Wirkung |

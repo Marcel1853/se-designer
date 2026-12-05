@@ -1,0 +1,8 @@
+# Weitere Wirkbereiche (Phase 26): Antenne auswählen – Sendereichweite (Standard MaxBroadcastRadius / 10) als Kugel.
+öffne private/test-blöcke/reichweite/bp.sbc
+bis geöffnet
+warte 1500
+auswahl 0 0
+bis Sendereichweite der Antenne
+bis Kugel, Radius 5.000 m
+dump antenne.txt

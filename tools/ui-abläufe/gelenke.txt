@@ -1,0 +1,20 @@
+# Gelenke in der Physik (Phase 31): angedockte Schiffe ausklammern, Scharnier verstellen.
+# Testkopie private/blueprints/workshop-2923012732 Theta Outpost (2 Scharniere mit Grenzen, 6 lose bzw. angedockte Grids).
+öffne private/blueprints/workshop-2923012732 Theta Outpost/bp.sbc
+bis geöffnet
+warte 1500
+klick Physik
+bis Gelenke verstellen
+dump vorher.txt
+klick Angedockte Schiffe nicht mitrechnen
+warte 1500
+dump ohne-angedockte.txt
+klick Gelenke verstellen
+warte 300
+dump gelenke.txt
+feld Garage Hinge Right = 30
+warte 1500
+dump verstellt.txt
+klick Alle zurücksetzen
+warte 1500
+dump zurück.txt

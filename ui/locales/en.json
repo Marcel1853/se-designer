@@ -86,7 +86,11 @@
     "takenWorld": "Took {{taken}} mods from “{{world}}”, {{missing}} of them not installed: {{ids}}",
     "takenWorldAll": "Took {{taken}} mods from “{{world}}”.",
     "unnamed": "Name unknown (only stored in saves)",
-    "notApplied": "Changed – use “Apply and reload catalog” to apply."
+    "notApplied": "Changed – use “Apply and reload catalog” to apply.",
+    "fetchNames": "Get names from the Workshop ({{n}})",
+    "fetchNamesHint": "Asks Steam for the names of mods without a name. Only the Workshop numbers are sent; the names are stored.",
+    "fetchedNames": "Got {{n}} of {{of}} names from the Steam Workshop.",
+    "fetchNamesFailed": "Steam Workshop not reachable: {{error}}"
   },
   "settings": {
     "language": "Language",
@@ -136,7 +140,18 @@
     "updateNoAsset": "There is no matching file for this system in the release – please download via “What's new?”.",
     "updateAuto": "Check for updates on start",
     "updatePrivacy": "Only queries the release list on GitHub (github.com/Marcel1853/se-designer), without personal data. Otherwise SE Designer works offline.",
-    "updateBadge": "Update {{v}}"
+    "updateBadge": "Update {{v}}",
+    "lod": "Simplified models (LOD) for large blueprints",
+    "lodFrom": "from {{n}} blocks",
+    "lodNever": "never (always full models)",
+    "lodHint": "Large blueprints load faster and run smoother with the simplified models the game ships for distant blocks. Applies the next time you open one.",
+    "sessionTitle": "On start",
+    "session": {
+      "full": "Open last blueprint with undo history and unsaved changes",
+      "open": "Only reopen the last blueprint",
+      "off": "Open nothing"
+    },
+    "sessionHint": "The session is kept in SE Designer's data folder and written after every change. If the file was changed elsewhere in the meantime (e.g. saved in the game), the file wins."
   },
   "blueprints": {
     "search": "Search blueprints …",
@@ -237,7 +252,13 @@
       "inventoryFull": "That no longer fits – the inventory is full ({{detail}}).",
       "itemNotAllowed": "This item does not fit in this inventory ({{item}}).",
       "fieldNotEditable": "This setting can't be changed here ({{field}}).",
-      "noSuchBlock": "The block no longer exists."
+      "noSuchBlock": "The block no longer exists.",
+      "notMechanical": "This only works with the base of a rotor, hinge or piston.",
+      "topExists": "The top part is already attached.",
+      "notAligned": "The grids are not on the same lattice (rotated or offset) – they cannot be joined.",
+      "wholeGrid": "That is already the whole grid.",
+      "noRoute": "No free path found between free conveyor ports of the same kind (small/large).",
+      "noTube": "There is no matching conveyor tube without DLC for this line type."
     },
     "openList": "Open blueprint …",
     "saveAsName": "Name of the new blueprint",
@@ -298,7 +319,8 @@
       "selectNone": "Select none"
     },
     "grabHint": "Move: move the mouse · X/Y/Z locks an axis · left click or Enter applies · right click or Esc cancels",
-    "grabCancelled": "Move cancelled."
+    "grabCancelled": "Move cancelled.",
+    "newBlueprintButton": "Create new blueprint"
   },
   "palette": {
     "search": "Search blocks …",
@@ -421,7 +443,7 @@
       "otherConsumers": "Only thrusters use power; other consumers (lights, refineries …) are not included",
       "noCockpit": "No cockpit found – front/up are the axes of grid 1",
       "staticGrid": "Grid 1 is static (station) – it does not fly in the game, calculated anyway",
-      "multiGrid": "{{value}} grids calculated together, subgrids rigid in their blueprint position (rotors, pistons and connectors not moved)",
+      "multiGrid": "{{value}} grids calculated together, rigidly connected: rotors, hinges and pistons in their blueprint position or as set under “Adjust joints”",
       "roverModel": "Rover: level ground, equally stiff springs, centre of mass without cargo, no slip or wheel inertia (upper limits).",
       "roverTips": "At least one wheel lifts off – the centre of mass is outside the wheels, the vehicle tips over.",
       "roverNoDrive": "No wheel has propulsion.",
@@ -429,7 +451,9 @@
       "gyroStop": "A turn counts as finished below 0.5 °/s (the game slows down asymptotically).",
       "gyroSubgrid": "Gyros on subgrids (e.g. rotors) are counted as if they sat on the main grid.",
       "noGyros": "No gyroscopes – the ship cannot turn by itself.",
-      "roverLine": "All wheels lie on one line – the vehicle tips sideways."
+      "roverLine": "All wheels lie on one line – the vehicle tips sideways.",
+      "jointsMoved": "{{value}} joint(s) adjusted – calculated with the new position",
+      "separateExcluded": "{{value}} docked or loose grids left out"
     },
     "formulasTitle": "Formulas",
     "formulaSource": "All formulas from the game files or game code; sources in docs/analyse/physik-quellen.md.",
@@ -616,7 +640,49 @@
     "allMax": "Everything at full load",
     "consumersList_one": "{{count}} block type drawing power",
     "consumersList_other": "{{count}} block types drawing power",
-    "consumersNote": "Values from the block definitions (field name on hover, e.g. RequiredPowerInput or OperationalPowerConsumption; idle demand in brackets). What a block really draws depends on operation (refinery running, door moving, jump drive charging …). Thrusters, gyros and suspensions are listed above or separately."
+    "consumersNote": "Values from the block definitions (field name on hover, e.g. RequiredPowerInput or OperationalPowerConsumption; idle demand in brackets). What a block really draws depends on operation (refinery running, door moving, jump drive charging …). Thrusters, gyros and suspensions are listed above or separately.",
+    "issuesTitle": "Issues",
+    "issuesNone": "No issues found.",
+    "issue": {
+      "noPower": "No power source – thrusters, gyros and consumers stay off.",
+      "noThrusters": "No thrusters.",
+      "noThrustUp": "No upward thrust.",
+      "cantLift": "Upward thrust is not enough to lift off on {{value}}.",
+      "weakLift": "Upward thrust on {{value}} is only just enough.",
+      "noGyros": "No gyroscopes – the ship can't turn.",
+      "fewGyros_one": "{{count}} gyroscope missing for 180° in {{s}} s.",
+      "fewGyros_other": "{{count}} gyroscopes missing for 180° in {{s}} s.",
+      "noCockpit": "No cockpit and no remote control – it can't be steered.",
+      "h2NoTank": "Hydrogen thrusters without a hydrogen tank.",
+      "atmoNoAir_one": "{{count}} atmospheric thruster barely pushes here (too little air).",
+      "atmoNoAir_other": "{{count}} atmospheric thrusters barely push here (too little air).",
+      "ionInAir_one": "{{count}} ion thruster barely pushes in this air.",
+      "ionInAir_other": "{{count}} ion thrusters barely push in this air.",
+      "noLandingGear": "No landing gear – the ship can't park.",
+      "noWheels": "No wheels (suspension) – the vehicle can't drive."
+    },
+    "pcu": "PCU",
+    "needMark": "Weight: {{force}}",
+    "needMarkHint": "The white mark shows how much upward thrust the weight needs.",
+    "liftTitle": "Lift-off",
+    "liftVacuum": "Without air (moons, airless worlds)",
+    "liftAir": "In air (at the surface of an Earth-like planet)",
+    "liftUpTo": "up to {{g}} g",
+    "liftNo": "not possible",
+    "liftHint": "Strongest gravity in which the upward thrust still carries the ship (1 g = 9.81 m/s²).",
+    "joints": {
+      "exclude_one": "Leave out docked grid ({{count}} grid without a joint connection to grid 1)",
+      "exclude_other": "Leave out docked ships ({{count}} grids without a joint connection to grid 1)",
+      "docked_one": "{{count}} of them via connector",
+      "docked_other": "{{count}} of them via connector",
+      "title_one": "Adjust joint ({{count}})",
+      "title_other": "Adjust joints ({{count}})",
+      "hint": "Rotors and hinges in degrees, pistons in metres. Everything attached to the joint moves with it; mass, centre of mass and inertia are recalculated.",
+      "limits": "limits {{min}} to {{max}} {{unit}}",
+      "blueprint": "Blueprint: {{value}} {{unit}}",
+      "show": "Show block",
+      "reset": "Reset all"
+    }
   },
   "guide": {
     "title": "Build guide",
@@ -656,7 +722,6 @@
     "exportTitle": "Export",
     "exportHtml": "Save guide as HTML",
     "exporting": "Exporting …",
-    "openBrowser": "Open in browser (to print / as PDF)",
     "exportHint": "One file with all images, in the selected language. PDF: in the browser use “Print → Save as PDF”.",
     "exported": "Guide saved: {{path}}",
     "exportFailed": "Export failed: {{error}}",
@@ -683,7 +748,8 @@
       "3": "right (+X)",
       "4": "up (+Y)",
       "5": "down (−Y)"
-    }
+    },
+    "openBrowser": "Open in browser (to print / as PDF)"
   },
   "blockset": {
     "title": "Settings",
@@ -724,7 +790,13 @@
     "area": {
       "sensor": "Detection range shown in the view: {{size}} (blue).",
       "safeZone": "Safe zone shown in the view: {{size}} (orange).",
-      "drill": "Mining range shown in the view: left click (collecting) {{size}} – solid red; right click (not collecting) radius {{discard}} m – pale red; ore detection radius {{sensor}} m – yellow grid."
+      "drill": "Mining range shown in the view: left click (collecting) {{size}} – solid red; right click (not collecting) radius {{discard}} m – pale red; ore detection radius {{sensor}} m – yellow grid.",
+      "antenna": "Antenna broadcast range shown in the view: {{size}} (violet). Large ranges: zoom out to see them.",
+      "beacon": "Beacon broadcast range shown in the view: {{size}} (violet). Large ranges: zoom out to see them.",
+      "oreDetector": "Ore detection shown in the view: {{size}} (gold).",
+      "gravity": "Gravity field shown in the view: {{size}} (teal), width × height × depth along the block.",
+      "gravitySphere": "Gravity field shown in the view: {{size}} (teal).",
+      "turret": "Turret targeting range shown in the view: {{size}} (pink), measured from the block centre."
     },
     "areaDefault": "Definition default – not stored in the blueprint.",
     "zone": {
@@ -945,6 +1017,133 @@
     "blueprints": "Looking for blueprints …",
     "catalog": "Loading game data and mods …",
     "blueprint": "Opening “{{name}}” …",
-    "models": "Loading 3D models"
+    "models": "Loading 3D models",
+    "session": "Restoring last session …"
+  },
+  "newBp": {
+    "title": "New blueprint",
+    "name": "Name",
+    "kindLabel": "What do you want to build?",
+    "kind": {
+      "ship": "Spaceship",
+      "rover": "Vehicle",
+      "station": "Station"
+    },
+    "kindHint": {
+      "ship": "Flies with thrusters – thrust, lift-off, gyros",
+      "rover": "Drives on wheels – drive, slopes, speed",
+      "station": "Fixed base – power, air, build guide"
+    },
+    "sizeLabel": "Grid size",
+    "size": {
+      "Large": "Large (2.5 m)",
+      "Small": "Small (0.5 m)"
+    },
+    "create": "Create",
+    "kindShort": "Type",
+    "desc": "Description",
+    "descPlaceholder": "Optional – what is the blueprint for?",
+    "thumb": "Preview image (thumb.png)",
+    "noThumb": "No preview image"
+  },
+  "modules": {
+    "title": "Modules",
+    "blocksTab": "Blocks",
+    "howTo": "Select blocks, right-click → “Save as module …”. Click a card to place the module.",
+    "dockActive": "Docking point {{n}} (orange) – Tab switches, R/F/V rotates, Esc cancels.",
+    "reload": "Reload",
+    "empty": "No modules yet. Save a selection via the context menu (right-click).",
+    "loading": "Loading …",
+    "wrongGrid": "Module for {{size}} grid – doesn't fit this blueprint",
+    "cardHint": "Click: place · Right-click: open, delete",
+    "blocks_one": "{{n}} block",
+    "blocks_other": "{{n}} blocks",
+    "use": "Place",
+    "open": "Open and edit",
+    "delete": "Delete",
+    "kind": {
+      "all": "All",
+      "cockpit": "Cockpit",
+      "drive": "Propulsion",
+      "hull": "Hull",
+      "cargo": "Cargo",
+      "power": "Power",
+      "other": "Other"
+    },
+    "saveSelection": "Save as module …",
+    "dockSet": "Set docking point here",
+    "dockRemove": "Remove docking point here",
+    "saveTitle": "Save as module",
+    "saveInfo_one": "{{count}} block becomes a module. Docking points are detected; you can change them later.",
+    "saveInfo_other": "{{count}} blocks become a module. Docking points are detected; you can change them later.",
+    "name": "Module name",
+    "kindLabel": "Kind",
+    "save": "Save",
+    "placing": "Place “{{name}}”: move the mouse onto a face – the orange docking point docks there. Tab picks another point.",
+    "placingNoDocks": "Place “{{name}}” (no docking points, like paste).",
+    "deleteConfirm": "Delete module “{{name}}”? This can't be undone.",
+    "deleted": "Module “{{name}}” deleted.",
+    "defaultName": "Module",
+    "saved": "Module “{{name}}” saved ({{docks}} docking points).",
+    "exists": "A module “{{name}}” already exists.",
+    "redetect": "Detect docking points again",
+    "thisIs": "Module",
+    "docks": "Docking points",
+    "dockEditHint": "Right-click a face to set or remove a docking point there (green). Change blocks and save like any blueprint.",
+    "saveButton": "Save selection",
+    "placingTitle": "Module “{{name}}”",
+    "placingHint": "Docking point {{n}}/{{total}} (orange) to the face under the mouse. Tab: another point, R/F/V rotates, click places, Esc ends.",
+    "mass": "Mass (empty)",
+    "components": "Components:",
+    "existsShort": "A module with this name already exists.",
+    "notAModule": "This blueprint isn't a module."
+  },
+  "thumb": {
+    "images": "Images",
+    "pick": "Choose image …",
+    "remove": "Remove",
+    "fromView": "From view",
+    "discard": "Discard",
+    "pendingHint": "New preview image – written as thumb.png on save (an old one goes into the backup).",
+    "failed": "Couldn't read the image: {{error}}"
+  },
+  "func": {
+    "tool": "Function",
+    "hint": "View by function: colour blocks by their job (groups from the game's build menu)",
+    "title": "View by function",
+    "other": "Other",
+    "legendHint": "Click highlights a group, click again shows all."
+  },
+  "conv": {
+    "tool": "Conveyors",
+    "toolHint": "Conveyor network: which blocks are connected through conveyor ports and where ports do not match",
+    "title": "Conveyor network",
+    "net": "Network {{n}}",
+    "netGrid": "Network {{n}} (grid {{grid}})",
+    "moreNets": "{{n}} more networks",
+    "alone": "Not connected",
+    "gaps": "Gaps (red dots)",
+    "noPorts": "No conveyor port",
+    "hint": "Click a network to highlight it, click “Gaps” to select the blocks. Gap = the block in front has conveyor ports, but none matches (wrong rotation or small/large). {{open}} ports are free. Within one grid only; sorters and on/off are not considered.",
+    "route": "Lay a conveyor route between the two blocks",
+    "routeDone": "Conveyor route laid (tubes and curves placed)."
+  },
+  "subgrid": {
+    "attach": "Add top part (rotor, hinge or piston head)",
+    "detach": "Detach from top part",
+    "attached": "Top part added as its own grid.",
+    "detached": "Detached – the top part stays as its own grid.",
+    "split_one": "Split block off as its own grid",
+    "split_other": "Split {{count}} blocks off as their own grid",
+    "splitDone": "Split off as grid {{grid}}.",
+    "merge": "Weld grid {{src}} onto grid {{dst}}",
+    "merged": "Grid {{src}} is now part of grid {{dst}}."
+  },
+  "session": {
+    "restored_one": "“{{name}}” restored – with {{count}} undo step and unsaved changes.",
+    "restored_other": "“{{name}}” restored – with {{count}} undo steps and unsaved changes.",
+    "open": "Reopened last blueprint “{{name}}”.",
+    "changed": "“{{name}}” was changed outside SE Designer – the old session was discarded and the file reopened.",
+    "broken": "The saved session no longer matched – “{{name}}” was reopened."
   }
 }

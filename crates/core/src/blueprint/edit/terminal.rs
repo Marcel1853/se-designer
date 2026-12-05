@@ -282,8 +282,8 @@ fn write_entry(doc: &LDoc, el: &mut LElement, e: &Entry, factor: f64, val: Optio
     let f = &e.field;
     match val {
         None => match &e.fields {
-            Some(fs) => fs.iter().for_each(|x| super::settings::remove_field(doc, el, x)),
-            None => super::settings::remove_field(doc, el, f),
+            Some(fs) => fs.iter().for_each(|x| super::settings_xml::remove_field(doc, el, x)),
+            None => super::settings_xml::remove_field(doc, el, f),
         },
         Some(v) if e.kind == "color" => {
             let c = parse_hex(&v).unwrap_or([255; 3]);
@@ -292,14 +292,14 @@ fn write_entry(doc: &LDoc, el: &mut LElement, e: &Entry, factor: f64, val: Optio
                 for (i, x) in fs.iter().enumerate() {
                     let p = prev_fields(el, x);
                     let p: Vec<&str> = p.iter().map(String::as_str).collect();
-                    super::settings::set_text_field(doc, el, x, &fmt_num((f64::from(c[i]) / 255.0 * 1e6).round() / 1e6), &p);
+                    super::settings_xml::set_text_field(doc, el, x, &fmt_num((f64::from(c[i]) / 255.0 * 1e6).round() / 1e6), &p);
                 }
             } else if let Some(x) = el.child_mut(f) {
                 for (k, ch) in ["R", "G", "B"].iter().zip(c) {
                     x.set_attr(k, &ch.to_string());
                 }
             } else {
-                super::settings::insert_snippet(doc, el, |_| format!("<{f} R=\"{}\" G=\"{}\" B=\"{}\" A=\"255\" />", c[0], c[1], c[2]), &prev);
+                super::settings_xml::insert_snippet(doc, el, |_| format!("<{f} R=\"{}\" G=\"{}\" B=\"{}\" A=\"255\" />", c[0], c[1], c[2]), &prev);
             }
         }
         Some(v) => {
@@ -310,10 +310,10 @@ fn write_entry(doc: &LDoc, el: &mut LElement, e: &Entry, factor: f64, val: Optio
                 (_, Some(c)) => {
                     if let Some(x) = el.child_mut(f) {
                         let before: Vec<&str> = ["X", "Y", "Z"].into_iter().take_while(|k| *k != c).collect();
-                        super::settings::set_text_field(doc, x, c, &v, &before);
+                        super::settings_xml::set_text_field(doc, x, c, &v, &before);
                     } else {
                         let comp = |k: &str| if k == c { v.clone() } else { d.clone() };
-                        super::settings::insert_snippet(doc, el, |ws| format!("<{f}>{ws}  <X>{}</X>{ws}  <Y>{}</Y>{ws}  <Z>{}</Z>{ws}</{f}>", comp("X"), comp("Y"), comp("Z")), &prev);
+                        super::settings_xml::insert_snippet(doc, el, |ws| format!("<{f}>{ws}  <X>{}</X>{ws}  <Y>{}</Y>{ws}  <Z>{}</Z>{ws}</{f}>", comp("X"), comp("Y"), comp("Z")), &prev);
                     }
                 }
                 (Some(c), None) => {
@@ -321,10 +321,10 @@ fn write_entry(doc: &LDoc, el: &mut LElement, e: &Entry, factor: f64, val: Optio
                         x.set_attr(c, &v);
                     } else {
                         let comps = ["x", "y", "z"].map(|k| if k == c { v.clone() } else { d.clone() });
-                        super::settings::insert_vector(doc, el, f, &comps, &prev);
+                        super::settings_xml::insert_vector(doc, el, f, &comps, &prev);
                     }
                 }
-                (None, _) => super::settings::set_text_field(doc, el, f, &v, &prev),
+                (None, _) => super::settings_xml::set_text_field(doc, el, f, &v, &prev),
             }
         }
     }

@@ -31,6 +31,9 @@ pub struct Settings {
     pub palette_layout: Option<serde_json::Value>,
     /// Beim Start nach Updates suchen (None = noch nicht festgelegt, gilt als ja)
     pub check_updates: Option<bool>,
+    /// Beim Start: `off`, `open` (letzte Blaupause öffnen), `full` (mit Verlauf und ungespeicherten Änderungen);
+    /// None = `full`
+    pub restore_session: Option<String>,
 }
 
 /// Erkannte und tatsächlich benutzte Pfade.

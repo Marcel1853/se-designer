@@ -1,5 +1,5 @@
 // Mods: aktivieren, Ladereihenfolge festlegen, Mod-Liste aus einem Spielstand übernehmen.
-import type { ModRow, WorldInfo } from "../api";
+import { api, type ModRow, type WorldInfo } from "../api";
 import { clear, h } from "../dom";
 import { fmtNumber, t } from "../i18n";
 
@@ -51,6 +51,21 @@ export class ModsPanel {
       },
     }, t("mods.takeWorld"));
 
+    // Phase 28: fehlende Namen bei Steam abfragen (nur auf Knopfdruck, gesendet werden nur die Nummern)
+    const unnamed = this.rows.filter((r) => !r.name).map((r) => r.workshopId);
+    const fetchNames = unnamed.length ? h("button", { title: t("mods.fetchNamesHint"), onclick: async () => {
+      if (fetchNames) fetchNames.disabled = true;
+      try {
+        const names = await api.fetchModNames(unnamed);
+        for (const r of this.rows) r.name = r.name ?? names[r.workshopId] ?? null;
+        const got = unnamed.filter((id) => names[id]).length;
+        this.message = t("mods.fetchedNames", { n: fmtNumber(got, 0), of: fmtNumber(unnamed.length, 0) });
+      } catch (e) {
+        this.message = t("mods.fetchNamesFailed", { error: String(e) });
+      }
+      this.render();
+    } }, t("mods.fetchNames", { n: fmtNumber(unnamed.length, 0) })) : null;
+
     const changed = this.order.join(",") !== this.applied.join(",");
     this.el.append(
       h("p", { class: "hint" }, t("mods.intro")),
@@ -59,6 +74,7 @@ export class ModsPanel {
         this.worlds.length ? h("span", { class: "hint" }, `${t("mods.fromWorld")}:`) : null,
         this.worlds.length ? worldSel : null,
         this.worlds.length ? take : null,
+        fetchNames,
         h("button", { class: "primary", onclick: () => this.onApply([...this.order]) }, t("mods.apply")),
       ),
       this.message ? h("p", { class: "ok" }, this.message) : "",
