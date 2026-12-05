@@ -69,7 +69,7 @@ const blueprints = new BlueprintsPanel(
 editor.onOpenList = () => showTab("blueprints");
 testHooks.pick = (key) => editor.pickKey(key);
 testHooks.select = (list) => editor.selectBlocks(list);
-testHooks.menu = () => editor.openMenu();
+testHooks.menu = (px, py) => editor.openMenu(px, py);
 testHooks.category = (name, key) => editor.testCategory(name, key);
 testHooks.resetSides = () => editor.resetSides();
 testHooks.resetSections = () => editor.resetSections();

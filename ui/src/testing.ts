@@ -25,7 +25,8 @@ export const testHooks: {
   pick?: (key: string) => boolean;
   select?: (list: Array<[number, number]>) => void;
   /** Kontextmenü des Editors öffnen (Mitte der Ansicht, ohne Block unter der Maus) */
-  menu?: () => void;
+  /** Kontextmenü öffnen, Position in % der Ansicht (Standard Mitte) */
+  menu?: (px?: number, py?: number) => void;
   /** eigene Kategorie anlegen/befüllen (ersetzt das Ziehen) */
   category?: (name: string, key: string) => boolean;
   /** Seitenleisten auf Standard (beide offen) */
@@ -180,7 +181,8 @@ async function run(cmd: string): Promise<void> {
     }
     case "menü": {
       if (!testHooks.menu) throw new Error("kein Editor");
-      testHooks.menu();
+      const [px, py] = arg ? arg.split(" ").map(Number) : [];
+      testHooks.menu(px, py);
       break;
     }
     case "maus": {

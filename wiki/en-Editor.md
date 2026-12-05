@@ -42,9 +42,36 @@ green), unconnected blocks are red, blocks without conveyor ports are pale. Red 
 ports sits in front, but none matches (wrong rotation, or a small line meets a large one). Click “Gaps” to select the
 blocks. The check runs per grid; connectors, rotors and sorter rules are not considered.
 
-**Lay a conveyor route:** select two blocks of one grid (Shift-click) and choose “Lay a conveyor route between the two
-blocks” in the context menu. SE Designer finds the shortest free path between free ports of the same kind
-(small/large) and places straight tubes and curves with the right rotation – one undo step.
+## Lay a conveyor route
+
+SE Designer lays conveyor tubes between two blocks for you, straight pieces and curves rotated to fit.
+
+1. Click the first block, then **Shift-click** the second. Both must be in the same grid.
+2. Right-click and choose **“Lay a conveyor route between the two blocks”** in the context menu.
+3. Done: the route is placed as **one undo step** (Ctrl+Z removes all of it at once).
+
+![Lay a conveyor route](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/en/f%C3%B6rderweg.gif)
+
+How SE Designer does it:
+
+- **Free ports only:** a conveyor port counts as free if the cell in front of it is empty. If everything on a block
+  is already connected, there is no starting point there.
+- **Same kind:** small ports are only joined with small ones, large with large. If both blocks have both kinds
+  free, SE Designer takes the shorter route.
+- **Shortest free path:** the search goes through empty cells, up to 3 cells outside the current blueprint.
+  Existing blocks are never built over or replaced.
+- **Parts:** on large grids "Conveyor Tube" and "Curved Conveyor Tube", on small grids "Small Conveyor Tube" and
+  its curved version. Reinforced conveyor tubes and the other tube types are not used yet. The route gets the color
+  of the first block.
+- **Walls stay in place:** if a wall is in the way, the route goes around it through free cells, if necessary along
+  the outside of the ship. If there is no free path, you get the message.
+- If no route is found, you get a message and nothing changes.
+
+The feature does not add **branches** (T junction, conveyor junction) on its own. To branch off an existing line,
+put a T junction (“Conveyor Tube T Junction”) or a Conveyor Junction there yourself. That block then has a free port,
+and you can lay a new route from it.
+
+**Conveyor network** (see above) shows whether everything is connected in the end.
 
 ## Subgrids
 

@@ -344,9 +344,10 @@ export abstract class EditorPanelBase {
   }
 
   /** Kontextmenü in der Mitte der Ansicht öffnen (Testmodus) */
-  openMenu(): void {
+  /** Kontextmenü ohne Maus (Tests); `px`/`py` = Position in % der Ansicht, Standard Mitte */
+  openMenu(px = 50, py = 50): void {
     const r = this.viewport.el.getBoundingClientRect();
-    openEditorMenu(this.editor, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 } as PointerEvent, null);
+    openEditorMenu(this.editor, { clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100 } as PointerEvent, null);
   }
 
   // ---------- in EditorPanel umgesetzt ----------
