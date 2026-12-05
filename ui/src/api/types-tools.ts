@@ -1,5 +1,5 @@
 // Datentypen der Tauri-Befehle: Planeten, Physik, Bauanleitung, Blockeinstellungen, Luft, Inventar, Terminal.
-import type { BlockEntry, BlueprintKind, DlcRow, LocalizedName, Vec3 } from "./types";
+import type { BlockEntry, BlueprintKind, DlcRow, EditResponse, LocalizedName, Vec3 } from "./types";
 
 export interface PlanetRow {
   subtypeId: string;
@@ -300,3 +300,11 @@ export interface GridNet {
   gaps: Array<{ block: number; cell: [number, number, number]; dir: [number, number, number]; other: number; reason: "size" | "blocked" }>;
   open: number;
 }
+
+/** Förderweg legen (Phase 42) */
+export interface TubeChoice { typeId: string; subtypeId: string; name: LocalizedName; small: boolean; reinforced: boolean }
+export interface TubeLists { straight: TubeChoice[]; curve: TubeChoice[] }
+export type OpenSide = "room" | "outside" | "up" | "down";
+export interface RouteOptions { straight: string | null; curve: string | null; openSide: OpenSide; throughWalls: boolean }
+export interface RouteOutcome { tubes: number; wallsReplaced: number; branches: number; airWorse: boolean }
+export interface RouteResponse extends EditResponse { route: RouteOutcome }

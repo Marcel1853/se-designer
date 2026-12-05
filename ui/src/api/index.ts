@@ -4,7 +4,7 @@ export * from "./types";
 export * from "./types-tools";
 import type { BugReport, CrashReport, LogChunk } from "./types";
 import type { BlueprintEntry, BlueprintKind, BpSummary, ClipInfo, DlcSuggestion, Dock, EditResponse, EffectivePaths, Mat3, ModRow, ModuleEntry, ModuleInfo, ModuleKind, NewBlock, McpStatus, OpenedBlueprint, RestoredSession, SaveReport, Settings, SymPlane, UpdateInfo, Vec3, WorldInfo } from "./types";
-import type { AirReport, BlockSettings, GridNet, BomInput, BomReport, CatalogView, FlightInput, FlightReport, GroupView, GuideLayer, GuideStep, InventoryInfo, ItemOption, PhysicsLinks, PlanetOption, RefineryOption, SettingsChange } from "./types-tools";
+import type { AirReport, BlockSettings, GridNet, BomInput, BomReport, CatalogView, FlightInput, FlightReport, GroupView, GuideLayer, GuideStep, InventoryInfo, ItemOption, PhysicsLinks, PlanetOption, RefineryOption, RouteOptions, RouteResponse, SettingsChange, TubeLists } from "./types-tools";
 
 export const api = {
   /** Safe Zone: Radius, Form („Sphere“/„Box“), Kantenlängen setzen */
@@ -95,7 +95,9 @@ export const api = {
   detachTop: (grid: number, block: number) => invoke<EditResponse>("detach_top", { grid, block }),
   splitBlocks: (grid: number, blocks: number[]) => invoke<EditResponse>("split_blocks", { grid, blocks }),
   mergeGrids: (src: number, dst: number) => invoke<EditResponse>("merge_grids", { src, dst }),
-  conveyorRoute: (grid: number, a: number, b: number) => invoke<EditResponse>("conveyor_route", { grid, a, b }),
+  /** Förderweg vom ersten Block zu allen weiteren */
+  conveyorRoute: (grid: number, blocks: number[], opts: RouteOptions | null = null) => invoke<RouteResponse>("conveyor_route", { grid, blocks, opts }),
+  conveyorTubes: (grid: number) => invoke<TubeLists>("conveyor_tubes", { grid }),
   guidePlan: (grid: number, axis: number, negative: boolean, order?: { fromBottom: boolean; mounts: boolean }) =>
     invoke<{ layers: GuideLayer[]; steps: GuideStep[] }>("guide_plan", { grid, axis, negative, order: order ?? null }),
   guideBom: (scope: { grid: number | null; blocks: number[] | null }, input: BomInput) => invoke<BomReport>("guide_bom", { scope, input }),

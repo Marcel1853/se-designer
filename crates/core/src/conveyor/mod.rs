@@ -8,6 +8,8 @@
 
 pub mod ports;
 pub mod route;
+pub mod search;
+pub mod tubes;
 
 use crate::blueprint::view::block_cells;
 use crate::blueprint::Blueprint;

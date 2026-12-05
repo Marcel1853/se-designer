@@ -272,7 +272,7 @@
       "notAligned": "Die Grids liegen nicht im gleichen Raster (gedreht oder versetzt) – so lassen sie sich nicht verbinden.",
       "wholeGrid": "Das ist schon das ganze Grid.",
       "noRoute": "Kein freier Weg zwischen freien Förderanschlüssen der gleichen Art (klein/groß) gefunden.",
-      "noTube": "Für diese Leitungsart gibt es kein passendes Förderrohr ohne DLC."
+      "noTube": "Für diese Leitungsart gibt es kein passendes Förderstück (Rohr, Kurve, T-Stück oder Weiche, DLC nur laut „Meine DLCs“)."
     },
     "openList": "Blaupause öffnen …",
     "saveAsName": "Name der neuen Blaupause",
@@ -1140,8 +1140,29 @@
     "gaps": "Lücken (rote Punkte)",
     "noPorts": "Ohne Förderanschluss",
     "hint": "Klick auf ein Netz hebt es hervor, Klick auf „Lücken“ wählt die Blöcke aus. Lücke = der Block davor hat Förderanschlüsse, aber keiner passt (falsch gedreht oder klein/groß). {{open}} Anschlüsse sind frei. Nur innerhalb eines Grids; Sortierer und Ein/Aus zählen nicht.",
-    "route": "Förderweg zwischen den beiden Blöcken legen",
-    "routeDone": "Förderweg gelegt (Rohre und Kurven gesetzt)."
+    "route": "Förderweg zwischen den beiden Blöcken legen …",
+    "routeDone": "Förderweg gelegt – Rohre: {{tubes}}, Abzweigungen: {{branches}}, ersetzte Wandblöcke: {{walls}}.",
+    "routeMulti": "Förderweg vom ersten Block zu den {{n}} anderen legen …",
+    "airWorse": "Achtung: Dadurch ist ein Raum undicht geworden (siehe Reiter „Luft“)."
+  },
+  "route": {
+    "title": "Förderweg legen",
+    "intro": "Vom ersten zum zweiten ausgewählten Block. Ist ein Block schon ein Rohr ohne freien Anschluss, wird es zum T-Stück oder zur Förderleitungsweiche.",
+    "introMulti": "Vom ersten ausgewählten Block zu den {{n}} anderen, nacheinander. Jeder wird an der nächsten Stelle der Leitung angeschlossen, dort setzt SE Designer ein T-Stück oder eine Förderleitungsweiche ein.",
+    "straight": "Gerades Stück",
+    "curve": "Kurve",
+    "standard": "Standard (Große bzw. Kleine Förderleitung)",
+    "kindHint": "Passt die Leitungsart nicht zu den Anschlüssen (klein/groß), nimmt SE Designer das Standardrohr.",
+    "openSide": "Offene Seite verstärkter Rohre",
+    "side": {
+      "room": "zum Raum",
+      "outside": "nach außen",
+      "up": "nach oben (Grid-Achse)",
+      "down": "nach unten (Grid-Achse)"
+    },
+    "walls": "Durch Wände führen",
+    "wallsHint": "Panzerblöcke (1×1×1) im Weg werden durch verstärkte Förderleitungen ersetzt, aber nur, wenn der Weg dadurch deutlich kürzer wird. Fenster, Schrägen und Funktionsblöcke bleiben immer stehen. Aus: Die Leitung geht nur durch freie Zellen.",
+    "lay": "Legen"
   },
   "subgrid": {
     "attach": "Oberteil anlegen (Rotor-, Scharnier- oder Kolbenkopf)",
