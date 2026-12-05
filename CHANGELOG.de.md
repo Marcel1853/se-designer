@@ -2,6 +2,24 @@
 
 [English](CHANGELOG.md) · Deutsch
 
+## 0.26.0 – Förderweg: Rohrart, durch Wände, Abzweigungen (05.12.2026)
+
+### Förderweg legen
+- **Förderweg legen** öffnet jetzt ein Fenster mit Einstellungen. Das Programm merkt sie sich.
+- **Rohrart:** gerades Stück und Kurve aus allen passenden Förderleitungen der Rastergröße wählen (normal, verstärkt,
+  Förderleitung), mit den Namen aus dem Spiel. DLC-Stücke nur, wenn du das DLC hast.
+- **Verstärkte Rohre:** wählbar, wohin die offene Seite zeigt (zum Raum, nach außen, oben oder unten).
+- **Durch Wände führen** (standardmäßig aus): Panzerblöcke im Weg werden durch verstärkte Förderleitungen ersetzt, aber
+  nur, wenn der Weg dadurch deutlich kürzer wird. Fenster, Schrägen und Funktionsblöcke werden nie ersetzt.
+- **Abzweigungen:** Trifft eine neue Leitung auf ein Rohr, wird es zum T-Stück oder bei Bedarf zur
+  Förderleitungsweiche.
+- **Mehrere Ziele:** Startblock und beliebig viele Ziele auswählen; jedes Ziel wird an die nächste Stelle der Leitung
+  angeschlossen. Alles ist ein Undo-Schritt.
+- Ist danach ein Raum undicht, weist ein Hinweis auf den Reiter „Luft“ hin.
+
+### Wiki
+- Englische Startseite, mehr zur Luft-Seite und zum Förderweg, mit Screenshot und GIF.
+
 ## 0.25.0 – Fahrtrichtung, Ansicht ausrichten, Hauptgrid (05.12.2026)
 
 ### Fahrtrichtung und Hauptcockpit
