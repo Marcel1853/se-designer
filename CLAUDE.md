@@ -12,8 +12,8 @@ Ideen: `docs/IDEEN.md`.
 - `docs/PLAN.md` und `docs/IDEEN.md` aktuell halten.
 - Git (seit 29.11.2026): öffentliches Repo `Marcel1853/se-designer` (Code), `docs/` ist ein eigenes privates Repo
   `Marcel1853/se-designer-docs` (im Hauptrepo ignoriert). Committen/pushen nur, wenn Marcel es sagt.
-- Release: Version in `Cargo.toml` und `crates/app/tauri.conf.json` hochzählen + Abschnitt in `CHANGELOG.md` (Deutsch)
-  und `CHANGELOG.en.md` (Englisch, wird der Release-Text), ohne Phasen und interne Notizen (liest jeder), dann
+- Release: Version in `Cargo.toml` und `crates/app/tauri.conf.json` hochzählen + Abschnitt in `CHANGELOG.md` (Englisch,
+  wird der Release-Text) und `CHANGELOG.de.md` (Deutsch), ohne Phasen und interne Notizen (liest jeder), dann
   baut `.github/workflows/release.yml` (ohne Cache) Linux- und Windows-Pakete und legt das Release an.
 
 ## Regel 2 – Spieldaten
