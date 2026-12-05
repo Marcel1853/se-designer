@@ -71,8 +71,9 @@ fn testkopie() {
 fn foerderweg_legen() {
     let Some(dir) = common::game_data() else { return };
     let cat = catalog::load(&dir, &[]);
-    let (straight, curve) = se_core::conveyor::route::tubes(&cat, GridSize::Large, false).expect("Rohre");
-    println!("gerade {:?}, Kurve {:?}", straight.0, curve.0);
+    let all = se_core::conveyor::tubes::pieces(&cat, &EditRules::default(), GridSize::Large);
+    let (straight, curve) = se_core::conveyor::tubes::pair(&all, false, (None, None), false).expect("Rohre");
+    println!("gerade {:?}, Kurve {:?}", straight.id, curve.id);
     let mut bp = Blueprint::new_empty("Weg", GridSize::Large, None, None);
     let rules = EditRules::default();
     bp.place(&cat, &rules, 0, &[nb("Conveyor", "LargeBlockConveyor", [0, 0, 0]), nb("Conveyor", "LargeBlockConveyor", [4, 2, 0])]).expect("platzieren");
@@ -85,7 +86,7 @@ fn foerderweg_legen() {
     assert_eq!(n.net[0], n.net[1], "verbunden");
     assert!(n.gaps.is_empty(), "{:?}", n.gaps);
     let kinds: std::collections::HashSet<String> = bp.grids[0].blocks.iter().map(|b| b.subtype.clone()).collect();
-    assert!(kinds.contains(&straight.0.subtype_id) && kinds.contains(&curve.0.subtype_id), "{kinds:?}");
+    assert!(kinds.contains(&straight.id.subtype_id) && kinds.contains(&curve.id.subtype_id), "{kinds:?}");
     // ein Undo-Schritt
     bp.undo();
     assert_eq!(bp.grids[0].blocks.len(), 2);

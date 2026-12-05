@@ -40,7 +40,7 @@ fn with_unattached(bp: &Blueprint, cat: &se_core::catalog::Catalog, rules: &Edit
     r
 }
 
-fn rules(state: &AppState) -> EditRules {
+pub(super) fn rules(state: &AppState) -> EditRules {
     let s = state.settings();
     EditRules { owned_dlcs: s.owned_dlcs, check_mounts: !s.free_placement }
 }

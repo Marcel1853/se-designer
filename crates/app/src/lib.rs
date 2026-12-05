@@ -87,6 +87,7 @@ pub fn run() {
             commands::subgrids::split_blocks,
             commands::subgrids::merge_grids,
             commands::conveyor::conveyor_route,
+            commands::conveyor::conveyor_tubes,
             commands::guide::guide_plan,
             commands::guide::guide_bom,
             commands::guide::guide_refineries,

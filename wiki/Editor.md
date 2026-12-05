@@ -50,32 +50,60 @@ auf „Lücken“ wählt die Blöcke aus. Geprüft wird je Grid; Verbinder, Roto
 
 ## Förderweg legen
 
-SE Designer verlegt Förderleitungen zwischen zwei Blöcken selbst, gerade Stücke und Kurven passend gedreht.
+SE Designer verlegt Förderleitungen selbst: gerade Stücke und Kurven passend gedreht, bei Bedarf mit T-Stück oder
+Förderleitungsweiche, auf Wunsch auch durch Wände.
 
-1. Den ersten Block anklicken, den zweiten mit **Umschalt-Klick** dazunehmen. Beide müssen im selben Grid liegen.
-2. Rechtsklick und im Kontextmenü **„Förderweg zwischen den beiden Blöcken legen“** wählen.
-3. Fertig: Die Leitung steht, und das Ganze ist **ein Undo-Schritt** (Strg+Z nimmt alles auf einmal zurück).
+1. Den **Startblock** anklicken, dann die Ziele mit **Umschalt-Klick** dazunehmen. Alle müssen im selben Grid liegen.
+   Die Reihenfolge zählt: Der zuerst angeklickte Block ist der Start.
+2. Rechtsklick und im Kontextmenü **„Förderweg … legen“** wählen.
+3. Im Fenster Rohrart, offene Seite und „Durch Wände führen“ einstellen (siehe unten) und **Legen** klicken.
+4. Fertig: Die Leitung steht, und das Ganze ist **ein Undo-Schritt** (Strg+Z nimmt alles auf einmal zurück). Unten
+   steht, wie viele Rohre, Abzweigungen und ersetzte Wandblöcke es waren.
 
 ![Förderweg legen](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/de/f%C3%B6rderweg.gif)
 
-So geht SE Designer dabei vor:
+### Mehrere Ziele und Abzweigungen
 
-- **Nur freie Anschlüsse:** Ein Förderanschluss zählt als frei, wenn die Zelle davor leer ist. Ist an einem Block
-  schon alles angeschlossen, gibt es dort keinen Startpunkt.
-- **Gleiche Art:** Kleine Anschlüsse werden nur mit kleinen verbunden, große nur mit großen. Haben beide Blöcke
-  beides frei, nimmt SE Designer den kürzeren Weg.
-- **Kürzester freier Weg:** Gesucht wird durch leere Zellen, auch bis zu 3 Zellen außerhalb der bisherigen Blaupause.
-  Bestehende Blöcke werden nie überbaut oder ersetzt.
-- **Bauteile:** im großen Grid „Große Förderleitung“ und „Große gebogene Förderleitung“, im kleinen Grid „Kleine
-  Förderleitung“ und „Kleine gebogene Förderleitung“. Verstärkte Förderleitungen und die anderen Rohrarten nimmt die
-  Funktion bisher nicht. Die Leitung bekommt die Farbe des ersten Blocks.
-- **Wände bleiben stehen:** Liegt eine Wand im Weg, führt die Leitung durch freie Zellen drumherum, notfalls außen am
-  Schiff entlang. Gibt es keinen freien Weg, kommt die Meldung.
-- Findet SE Designer keinen Weg, kommt eine Meldung, und es wird nichts verändert.
+- **Mehrere Ziele:** Mit mehr als zwei ausgewählten Blöcken verbindet SE Designer den Start nacheinander mit jedem
+  Ziel. Jedes Ziel wird an die **nächste Stelle der Leitung** angeschlossen, die schon liegt. Beispiel: Start im Norden,
+  Ziele im Westen, Osten und Süden ergeben mit einem Klick ein Leitungskreuz.
+- **Abzweigung:** Wo eine neue Leitung auf ein Rohr trifft, wird dieses Rohr getauscht: ein gerades Stück oder eine
+  Kurve gegen ein **T-Stück** („Förderleitung (T-Verbinder)“), wenn das passt, sonst gegen eine
+  **Förderleitungsweiche**. Ein T-Stück wird bei Bedarf zur Weiche. War das alte Rohr verstärkt, nimmt SE Designer
+  möglichst auch ein verstärktes Stück.
+- Das klappt auch nachträglich: Rohr einer bestehenden Leitung als Start anklicken, neues Ziel dazu, legen.
+  Abgezweigt wird nur an ausgewählten Rohren und an Rohren, die gerade gelegt werden, nie an anderen Leitungen.
 
-**Abzweigungen** (T-Stück, Weiche) setzt die Funktion nicht von selbst. Willst du von einer bestehenden Leitung
-abzweigen, setze an der Stelle selbst ein T-Stück („Förderleitung (T-Verbinder)“) oder eine Förderleitungsweiche ein.
-Danach hat dieser Block einen freien Anschluss, und du kannst von dort einen neuen Förderweg legen.
+### Die Einstellungen im Fenster
+
+- **Gerades Stück / Kurve:** alle passenden Förderleitungen der Rastergröße, also normale, verstärkte und die neue
+  „Förderleitung“, mit den Namen aus dem Spiel. DLC-Stücke nur, wenn du das DLC unter „Meine DLCs“ hast. Standard ist
+  „Große Förderleitung“ bzw. „Kleine Förderleitung“. Passt die gewählte Rohrart nicht zu den Anschlüssen (klein/groß),
+  nimmt SE Designer das Standardrohr.
+- **Offene Seite verstärkter Rohre:** Verstärkte Förderleitungen sind auf einer Seite offen (dort sieht man das Rohr),
+  die anderen Seiten sind zu. Du bestimmst, wohin die offene Seite zeigt: **zum Raum**, **nach außen**, **nach oben**
+  oder **nach unten** (oben und unten nach den Achsen des Grids). Geht es nicht, etwa weil das Rohr senkrecht steht,
+  nimmt SE Designer eine andere Richtung.
+- **Durch Wände führen** (Standard: aus):
+  - **Aus:** Die Leitung geht nur durch freie Zellen. Liegt eine Wand im Weg, führt sie drumherum, notfalls außen am
+    Schiff entlang. Bestehende Blöcke bleiben, wie sie sind.
+  - **An:** Panzerblöcke (1×1×1, alle Seiten dicht) im Weg dürfen durch **verstärkte Förderleitungen** ersetzt werden.
+    Die Leitung geht aber nur dann durch die Wand, wenn der Weg dadurch deutlich kürzer wird. Fenster, Schrägen und
+    Funktionsblöcke werden nie ersetzt. Das Rohr in der Wand bekommt die Farbe des Wandblocks.
+
+Die Einstellungen merkt sich das Programm für das nächste Mal.
+
+### Luft und Regeln
+
+- Nach dem Legen vergleicht SE Designer die Luft vorher und nachher. Ist dadurch ein Raum undicht geworden, steht das
+  als Hinweis da (Details im Reiter [[Luft]]). Das passiert zum Beispiel, wenn eine Leitung von innen nach draußen
+  führt, denn an den Anschlussseiten sind Rohre nicht dicht.
+- **Nur freie Anschlüsse:** Ein Förderanschluss zählt als frei, wenn die Zelle davor leer ist (bzw. eine ersetzbare
+  Wand, wenn „Durch Wände führen“ an ist).
+- **Gleiche Art:** Kleine Anschlüsse werden nur mit kleinen verbunden, große nur mit großen.
+- **Kürzester Weg:** Gesucht wird bis zu 3 Zellen außerhalb der bisherigen Blaupause. Findet SE Designer keinen Weg,
+  kommt eine Meldung, und es wird nichts verändert.
+- Die Leitung bekommt die Farbe des Startblocks.
 
 Ob am Ende alles zusammenhängt, zeigt **Förder-Netz** (siehe oben).
 

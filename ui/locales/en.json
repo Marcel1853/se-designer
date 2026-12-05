@@ -272,7 +272,7 @@
       "notAligned": "The grids are not on the same lattice (rotated or offset) – they cannot be joined.",
       "wholeGrid": "That is already the whole grid.",
       "noRoute": "No free path found between free conveyor ports of the same kind (small/large).",
-      "noTube": "There is no matching conveyor tube without DLC for this line type."
+      "noTube": "There is no matching conveyor piece (tube, curve, T junction or conveyor junction) for this line type; DLC pieces only as set in “My DLCs”."
     },
     "openList": "Open blueprint …",
     "saveAsName": "Name of the new blueprint",
@@ -1140,8 +1140,29 @@
     "gaps": "Gaps (red dots)",
     "noPorts": "No conveyor port",
     "hint": "Click a network to highlight it, click “Gaps” to select the blocks. Gap = the block in front has conveyor ports, but none matches (wrong rotation or small/large). {{open}} ports are free. Within one grid only; sorters and on/off are not considered.",
-    "route": "Lay a conveyor route between the two blocks",
-    "routeDone": "Conveyor route laid (tubes and curves placed)."
+    "route": "Lay a conveyor route between the two blocks …",
+    "routeDone": "Conveyor route laid – tubes: {{tubes}}, branches: {{branches}}, wall blocks replaced: {{walls}}.",
+    "routeMulti": "Lay a conveyor route from the first block to the {{n}} others …",
+    "airWorse": "Note: a room is no longer airtight because of this (see the “Air” tab)."
+  },
+  "route": {
+    "title": "Lay a conveyor route",
+    "intro": "From the first to the second selected block. If a block is a tube without a free port, it becomes a T junction or a conveyor junction.",
+    "introMulti": "From the first selected block to the {{n}} others, one after another. Each one is connected at the nearest point of the line, where SE Designer puts a T junction or a conveyor junction.",
+    "straight": "Straight piece",
+    "curve": "Curve",
+    "standard": "Default (large or small conveyor tube)",
+    "kindHint": "If the tube type does not match the ports (small/large), SE Designer uses the default tube.",
+    "openSide": "Open side of reinforced tubes",
+    "side": {
+      "room": "towards the room",
+      "outside": "outwards",
+      "up": "up (grid axis)",
+      "down": "down (grid axis)"
+    },
+    "walls": "Go through walls",
+    "wallsHint": "Armor blocks (1×1×1) in the way are replaced by reinforced conveyor tubes, but only if the route gets much shorter. Windows, slopes and functional blocks always stay. Off: the route only uses free cells.",
+    "lay": "Lay"
   },
   "subgrid": {
     "attach": "Add top part (rotor, hinge or piston head)",

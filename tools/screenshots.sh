@@ -5,17 +5,30 @@
 # Spielt tools/screenshots/de.txt und en.txt mit ui-test.py ab (1400 × 900), setzt die GIFs aus den Einzelbildern
 # zusammen und legt alles unter <aus>/<sprache>/fertig ab. Mit --uebernehmen werden die fertigen Bilder nach
 # assets/screenshots/<sprache>/ kopiert. Braucht die Testkopien „Statische Blockkonstruktion 8549“ und
-# private/test-blöcke/panzer und förder (tools/testblaupause.sh; förder-gif legt das Skript daraus an), ImageMagick (convert) und X11. Keine Pfade mit Benutzerordner
+# private/test-blöcke/panzer und förder (tools/testblaupause.sh; förder-kreuz legt das Skript daraus an), ImageMagick (convert) und X11. Keine Pfade mit Benutzerordner
 # ins Bild: Die Abläufe zeigen die Einstellungen erst ab „Meine DLCs“, die Katalog-Vorschau wird ausgeschnitten.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-${TMPDIR:-/tmp}/se-screenshots}"
 [ "${1:-}" = "--uebernehmen" ] && OUT="${TMPDIR:-/tmp}/se-screenshots"
 TAKE=0
-# Förderweg-GIF: Kopie der Förder-Testblaupause, zweiter Block versetzt (damit der Weg Kurven bekommt)
-if [ ! -f private/test-blöcke/förder-gif/bp.sbc ] && [ -f private/test-blöcke/förder/bp.sbc ]; then
-  mkdir -p private/test-blöcke/förder-gif
-  sed 's/<Min x="2" y="0" z="0" \/>/<Min x="-6" y="3" z="4" \/>/' private/test-blöcke/förder/bp.sbc > private/test-blöcke/förder-gif/bp.sbc
+# Förderweg-GIF: vier Förderblöcke im Kreuz (Norden, Westen, Osten, Süden), erzeugt aus der Förder-Testblaupause
+if [ ! -f private/test-blöcke/förder-kreuz/bp.sbc ] && [ -f private/test-blöcke/förder/bp.sbc ]; then
+  mkdir -p private/test-blöcke/förder-kreuz
+  python3 - <<'PY'
+import re
+src = open("private/test-blöcke/förder/bp.sbc", encoding="utf-8").read()
+blocks = "".join(
+    f'''            <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_Conveyor">
+              <SubtypeName>LargeBlockConveyor</SubtypeName>
+              <EntityId>{95582885957940958 + i}</EntityId>
+              <Min x="{x}" y="0" z="{z}" />
+              <ColorMaskHSV x="0" y="-0.8" z="0.55" />
+            </MyObjectBuilder_CubeBlock>
+''' for i, (x, z) in enumerate([(0, -5), (-5, 0), (5, 0), (0, 5)]))
+out = re.sub(r"(<CubeBlocks>\s*\n)(.*?)(\s*</CubeBlocks>)", lambda m: m.group(1) + blocks.rstrip("\n") + m.group(3), src, flags=re.S)
+open("private/test-blöcke/förder-kreuz/bp.sbc", "w", encoding="utf-8").write(out)
+PY
 fi
 for a in "$@"; do [ "$a" = "--uebernehmen" ] && TAKE=1; done
 
@@ -33,7 +46,7 @@ gif() {
 for lang in ${SPRACHEN:-de en}; do
   dir="$OUT/$lang"
   if [ "${NUR_GIFS:-0}" = 1 ]; then
-    gif "$dir" schnitt 90; gif "$dir" anleitung 80; gif "$dir" förderweg 110; gif "$dir" katalog-vorschau 25 300x310+1012+160
+    gif "$dir" schnitt 90; gif "$dir" anleitung 80; gif "$dir" förderweg 120; gif "$dir" katalog-vorschau 25 300x310+1012+160
     [ $TAKE = 1 ] && cp "$dir"/fertig/*.gif "assets/screenshots/$lang/"
     echo "$lang: GIFs neu"; continue
   fi
@@ -45,7 +58,7 @@ for lang in ${SPRACHEN:-de en}; do
   for f in editor physik luft bauanleitung katalog mods einstellungen schnitt; do cp "$dir/$f.png" "$dir/fertig/"; done
   gif "$dir" schnitt 90
   gif "$dir" anleitung 80
-  gif "$dir" förderweg 110
+  gif "$dir" förderweg 120
   gif "$dir" katalog-vorschau 25 300x310+1012+160
   echo "$lang: $(ls "$dir/fertig" | wc -l) Bilder in $dir/fertig"
   if [ $TAKE = 1 ]; then cp "$dir"/fertig/* "assets/screenshots/$lang/"; echo "$lang: nach assets/screenshots/$lang/ übernommen"; fi
