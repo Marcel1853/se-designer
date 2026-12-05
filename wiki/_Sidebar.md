@@ -1,20 +1,8 @@
 **SE Designer**
 
-- [[Home]]
-- [[Installation]]
-- [[Editor]]
-- [[Physik]]
-- [[Luft]]
-- [[Bauanleitung]]
-- [[Blockeinstellungen]]
-- [[Mods und DLCs]]
-- [[MCP-Server]]
-- [[Protokolle]]
-- [[Fragen]]
-
 **English**
 
-- [[Home|en-Home]]
+- [[Home]]
 - [[Installation|en-Installation]]
 - [[Editor|en-Editor]]
 - [[Physics|en-Physics]]
@@ -25,3 +13,17 @@
 - [[MCP server|en-MCP-Server]]
 - [[Logs|en-Logs]]
 - [[FAQ|en-FAQ]]
+
+**Deutsch**
+
+- [[Startseite|Start]]
+- [[Installation]]
+- [[Editor]]
+- [[Physik]]
+- [[Luft]]
+- [[Bauanleitung]]
+- [[Blockeinstellungen]]
+- [[Mods und DLCs]]
+- [[MCP-Server]]
+- [[Protokolle]]
+- [[Fragen]]
