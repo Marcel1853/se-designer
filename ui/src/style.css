@@ -209,3 +209,7 @@ td.source { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-s
 .slot.locked .icon { opacity: 0.35; filter: grayscale(1); }
 .slot-key { position: absolute; left: 3px; top: 1px; font-size: 10px; color: var(--muted); }
 .recent .slot { width: 40px; height: 40px; }
+
+/* MCP-Server (Einstellungen): Befehle zum Kopieren */
+.mcp-cmd { display: block; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12px; padding: 4px 6px; margin: 2px 0 8px; background: rgba(127, 127, 127, 0.12); border-radius: 4px; user-select: all; overflow-wrap: anywhere; }
+.mcp-port { width: 7em; }

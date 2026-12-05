@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Vec3 } from "../editor/orient";
 import type { Hit } from "./scene-core";
 import { ViewportState } from "./scene-state";
+import { FlyNav } from "./fly";
 
 export abstract class ViewportCamera extends ViewportState {
   /** Ziffernblock 2/4/6/8 wie Blender: um den Drehpunkt in Schritten drehen (Grad; rechts/oben positiv) */
@@ -39,6 +40,36 @@ export abstract class ViewportCamera extends ViewportState {
 
   get orthoEnabled(): boolean {
     return this.orthoOn;
+  }
+
+  /** Flugmodus starten (Phase 37). `changed` meldet das Ende (Ansicht neu zeichnen, Hinweise). */
+  startFly(changed: () => void): void {
+    if (this.flying) return;
+    const start = { pos: this.camera.position.clone(), quat: this.camera.quaternion.clone(), target: this.controls.target.clone(), ortho: this.orthoOn };
+    const dist = start.pos.distanceTo(start.target);
+    this.flying = true;
+    this.orthoOn = false;
+    this.controls.enabled = false;
+    const nav = new FlyNav(this.camera, this.canvas, this.el, THREE.MathUtils.clamp(dist * 0.5, 2, 500), (keep) => {
+      if (keep) {
+        // neuer Drehpunkt vor der Kamera, damit die mittlere Taste gleich dort weiterdreht
+        this.controls.target.copy(this.camera.position).addScaledVector(nav.forward(), THREE.MathUtils.clamp(dist, 2, 25));
+      } else {
+        this.camera.position.copy(start.pos);
+        this.camera.quaternion.copy(start.quat);
+        this.controls.target.copy(start.target);
+      }
+      this.orthoOn = start.ortho;
+      this.controls.enabled = true;
+      this.flying = false;
+      this.controls.update();
+      changed();
+    });
+    changed();
+  }
+
+  get flyActive(): boolean {
+    return this.flying;
   }
 
   /** Kamera merken / wiederherstellen (Export macht eigene Bilder) */

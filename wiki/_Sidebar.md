@@ -8,6 +8,8 @@
 - [[Bauanleitung]]
 - [[Blockeinstellungen]]
 - [[Mods und DLCs]]
+- [[MCP-Server]]
+- [[Protokolle]]
 - [[Fragen]]
 
 **English**
@@ -20,4 +22,6 @@
 - [[Build guide|en-Build-guide]]
 - [[Block settings|en-Block-settings]]
 - [[Mods and DLCs|en-Mods-and-DLCs]]
+- [[MCP server|en-MCP-Server]]
+- [[Logs|en-Logs]]
 - [[FAQ|en-FAQ]]

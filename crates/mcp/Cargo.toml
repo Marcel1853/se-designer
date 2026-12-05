@@ -1,0 +1,19 @@
+[package]
+name = "se-mcp"
+description = "MCP-Server für KI-Programme (Bibliothek): Space-Engineers-Blaupausen bauen und prüfen; die App stellt ihn live (HTTP) und mit --mcp (stdio) bereit"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "se_mcp"
+path = "src/lib.rs"
+
+[dependencies]
+se-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+dirs.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+se-core = { path = "../core" }

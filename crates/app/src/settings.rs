@@ -29,11 +29,17 @@ pub struct Settings {
     pub free_placement: bool,
     /// Eigene Ordnung der Blockauswahl (Phase 16): Reiter, ausgeblendete, Blockreihenfolge, eigene Kategorien
     pub palette_layout: Option<serde_json::Value>,
+    /// Tastenbelegung (Phase 36): eigene Belegungen und Maus, Format bestimmt die Oberfläche
+    pub keymap: Option<serde_json::Value>,
     /// Beim Start nach Updates suchen (None = noch nicht festgelegt, gilt als ja)
     pub check_updates: Option<bool>,
     /// Beim Start: `off`, `open` (letzte Blaupause öffnen), `full` (mit Verlauf und ungespeicherten Änderungen);
     /// None = `full`
     pub restore_session: Option<String>,
+    /// MCP-Server für KI-Programme live in der App (HTTP auf 127.0.0.1), Standard aus
+    pub mcp_enabled: bool,
+    /// Port dafür (None = 47863)
+    pub mcp_port: Option<u16>,
 }
 
 /// Erkannte und tatsächlich benutzte Pfade.

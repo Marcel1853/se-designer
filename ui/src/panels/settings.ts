@@ -1,5 +1,6 @@
 // Einstellungen: Sprache (sofort, ohne Neustart) und Pfade.
 import { lodSetting } from "../viewport/lod";
+import { mcpBox } from "./settings-mcp";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { api } from "../api";
 import type { DlcRow, DlcSuggestion, EffectivePaths, Settings, UpdateInfo } from "../api";
@@ -136,6 +137,7 @@ export class SettingsPanel {
     this.el.append(h("div", { class: "set-grid" },
       card(t("settings.language"), false, h("div", { class: "field" }, langSel),
         h("h3", {}, t("settings.sessionTitle")), this.sessionBox(s),
+        h("h3", {}, t("settings.mcp.title")), mcpBox(s, this.onSave),
         h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting()),
       card(t("settings.paths"), false,
         h("p", { class: "hint" }, t("settings.pathsIntro")),

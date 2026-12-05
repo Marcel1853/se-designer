@@ -1,114 +1,93 @@
 # Changelog
 
+Deutsch · [English](CHANGELOG.en.md)
+
+## 0.24.0 – KI-Anbindung, Tastenbelegung, Flugmodus, Logs (05.12.2026)
+
+### KI-Programme (MCP-Server)
+- SE Designer ist jetzt auch ein **MCP-Server** (Model Context Protocol). KI-Programme wie Claude Code können
+  Blaupausen öffnen oder neu anlegen, Blöcke suchen, setzen, Quader füllen (auch hohl), löschen, anmalen,
+  rückgängig machen, die Physik prüfen, Bausteine verwenden und speichern. Es gelten dieselben Regeln wie im Editor:
+  Montagepunkte, Meine DLCs, Sicherung vor dem Überschreiben, nur lokale Blaupausen werden überschrieben.
+- **Live:** Einstellungen → MCP-Server für KI-Programme (Standard aus, nur 127.0.0.1, Port 47863). Die KI baut an der
+  offenen Blaupause, die Ansicht folgt sofort, Strg+Z nimmt Änderungen zurück. Ungespeicherte Änderungen verwirft sie
+  nur auf ausdrücklichen Wunsch.
+- **Ohne Fenster:** `se-designer --mcp` bearbeitet die Dateien direkt. Fertige Befehle zum Eintragen zeigt die
+  Einstellungskarte, Einzelheiten das Wiki „MCP-Server“.
+
+### Tastenbelegung
+- Neuer Reiter **Tastenbelegung**: jede Aktion des Editors umbelegen (bis zu zwei Tasten), Doppelbelegungen werden rot
+  markiert, zurücksetzen je Aktion oder alles. Die Hinweise im Editor zeigen immer die eigene Belegung.
+- Maus: Verschieben und Zoomen zwischen Umschalt und Strg + mittlerer Taste tauschen, Alt + links abschaltbar.
+
+### Flugmodus
+- **Umschalt + Leertaste** wie in Blender: mit W/A/S/D durch große Stationen fliegen, Leertaste/C hoch und runter, die
+  Maus schaut sich um, das Mausrad stellt die Geschwindigkeit ein, Umschalt fliegt schneller.
+- Klick, Enter oder nochmal Umschalt + Leertaste bleibt dort, Esc oder Rechtsklick springt zurück. Alle Flugtasten sind
+  umstellbar.
+
+### Logs und Fehlerberichte
+- Knopf **Logs** oben: Programm-Log, eigenes Log für KI-Aufrufe und Absturzberichte, live mit Filter, Kopieren und
+  Ordner öffnen. Nach einem Absturz fragt SE Designer beim nächsten Start nach dem Bericht.
+- **Fehlerbericht erstellen** fasst alles in einer Datei zusammen (der Benutzerordner wird dabei zu `~`).
+  **Auf GitHub melden** und **Idee vorschlagen** öffnen die passende Seite im Browser.
+
+### Bausteine
+- R/F/V dreht einen Baustein beim Einsetzen jetzt wirklich; angedockt wird der Punkt, der danach zur Fläche zeigt.
+  Tab wählt einen anderen Punkt, D schaltet das Andocken aus (frei an die Fläche setzen).
+- Bausteine können einen deutschen und einen englischen Namen haben.
+
+### Behoben
+- Beim Start griff der Editor kurz auf noch nicht geladene Einstellungen zu.
+
 ## 0.23.0 – Werft-Funktionen (05.12.2026)
 
-Phase 23 (04.12.2026), angeregt durch den SE2-Prototyp „Virtual Shipyard“:
-- Physik: Probleme-Liste in Rot (scheitert im Spiel) und Gelb (knapp): keine Stromquelle, keine Triebwerke, kein Schub
-  nach oben, Schub reicht auf dem Planeten nicht bzw. nur knapp, keine Gyros bzw. zu wenige für die Wunsch-Drehzeit,
-  kein Cockpit, Wasserstoff-Triebwerke ohne Tank, Atmosphären-Triebwerke ohne Luft, Ionen-Triebwerke in dichter Luft,
-  keine Landefüße. Stationen werden nur auf Strom geprüft.
-- Abheben: stärkste Schwerkraft, in der das Schiff noch abhebt – ohne Luft und in Luft.
-- Bedarfsmarke im Schub-Balken nach oben (was das Gewicht braucht).
-- PCU der Blaupause (aus `<PCU>` der Blockdefinitionen, Standard 1).
+### Physik
+- Probleme-Liste in Rot (scheitert im Spiel) und Gelb (knapp): keine Stromquelle, keine Triebwerke, kein Schub nach
+  oben, Schub reicht auf dem Planeten nicht oder nur knapp, zu wenige Gyros, kein Cockpit, Wasserstoff-Triebwerke ohne
+  Tank, Atmosphären-Triebwerke ohne Luft, Ionen-Triebwerke in dichter Luft, keine Landefüße. Stationen werden nur auf
+  Strom geprüft.
+- Abheben: stärkste Schwerkraft, in der das Schiff noch abhebt – ohne Luft und in Luft. Bedarfsmarke im Schub-Balken
+  nach oben. PCU der Blaupause.
+- **Gelenke verstellen:** Rotoren und Scharniere (Grad) und Kolben (Meter) lassen sich im Reiter Physik verstellen; was
+  daran hängt, bewegt sich mit, Masse, Schwerpunkt und Trägheit werden neu gerechnet. Angedockte Schiffe lassen sich
+  aus der Rechnung nehmen.
+- Triebwerksflammen werden gegen die echte Form der Blöcke geprüft (auch Schrägen) statt gegen volle Würfel.
 
-Neue Blaupause (04.12.2026):
-- Im leeren Editor gibt es neben „Blaupause öffnen“ auch „Neue Blaupause anlegen“.
-- Das Neu-Fenster nimmt zusätzlich eine Beschreibung (`<Description>` der Blaupause) und ein Vorschaubild (Bilddatei,
-  auf 682 × 383 zugeschnitten, beim ersten Speichern als `thumb.png` geschrieben).
-- Unter Eigenschaften → Blaupause lassen sich Beschreibung (mit Undo) und Vorschaubild ändern: Bild wählen oder
-  „Aus Ansicht“ (aktuelle 3D-Ansicht ohne Gitter und Hilfslinien). Ein altes `thumb.png` kommt beim Speichern in die
-  Sicherung.
-- „Neu“ (Blaupausen-Liste, Editor-Leiste, Strg+N) öffnet ein Fenster: Name, Art (Raumschiff, Fahrzeug mit Rädern,
-  Station) und Gridgröße. Eine Station wird als statisches Grid angelegt (`<IsStatic>`).
-- Die Art lässt sich unter Eigenschaften ändern; ohne Angabe gilt: statisches Grid = Station, Radaufhängungen =
-  Fahrzeug, sonst Raumschiff.
-- Physik zeigt nur, was zur Art passt: Station ohne Ampel, Schub, Abheben, Schweben, Gyros und Räder; Fahrzeug mit
-  Räder-Abschnitt, Flugwerte erst, wenn Triebwerke dran sind, Gyros erst mit Gyroskopen. Bei Stationen fehlen auch
-  die Knöpfe Flammen und Schwerpunkt. Problem „keine Räder“ für Fahrzeuge.
+### Neue Blaupausen
+- **Neu** (Blaupausen-Liste, Editor, Strg+N): Name, Art (Raumschiff, Fahrzeug, Station), Gridgröße, Beschreibung und
+  Vorschaubild. Eine Station wird als statisches Grid angelegt. Beschreibung und Vorschaubild lassen sich später unter
+  Eigenschaften ändern, auch „Aus Ansicht“.
+- Die Physik zeigt nur, was zur Art passt (Station ohne Schub und Abheben, Fahrzeug mit Rädern).
 
-Phase 24 – Bausteine (04.12.2026):
-- Eine Auswahl lässt sich als **Baustein** speichern (Kontextmenü „Als Baustein speichern …“ oder Knopf in der
-  Baustein-Leiste): Name und Art (Cockpit, Antrieb, Rumpf, Fracht, Energie, Sonstiges). Gespeichert wird eine normale
-  SE-Blaupause plus `baustein.json` (Art, Andockpunkte) im Datenordner von SE Designer unter `bausteine/`.
-- Andockpunkte werden erkannt: je Seite ein Punkt, bevorzugt auf Förder-, Verbinder- und Mergeblöcken, sonst nächst der
-  Flächenmitte. Wer einen Baustein öffnet (Rechtsklick auf die Karte), setzt oder entfernt Punkte per Rechtsklick auf
-  eine Fläche, ändert die Art und kann die Punkte neu erkennen lassen.
-- Leiste unten mit Umschalter **Blöcke / Bausteine**: Reiter nach Art mit Anzahl, nummerierte Karten (Tasten 1–9),
-  Karten für die andere Gridgröße gesperrt.
-- Einsetzen: Karte anklicken, der orange Andockpunkt dockt an der Fläche unter der Maus an und der Baustein dreht sich
-  passend; Tab wählt einen anderen Punkt, R/F/V dreht weiter. Grüne Punkte zeigen die Andockpunkte am Schiff (je Seite)
-  und am Baustein. Einsetzen ist ein Undo-Schritt.
-- Karten zeigen Masse und PCU, der Tooltip zusätzlich die Komponenten zum Bauen.
-- Intern: Werkzeugleiste, Fehlertexte, Infos rechts, Tasten und Kontextmenü des Editors in eigene Dateien aufgeteilt.
+### Bausteine
+- Eine Auswahl lässt sich als **Baustein** speichern (Rechtsklick → „Als Baustein speichern …“): Name und Art
+  (Cockpit, Antrieb, Rumpf, Fracht, Energie, Sonstiges). Ein Baustein ist eine normale Blaupause im Datenordner.
+- Andockpunkte werden erkannt (bevorzugt auf Förder-, Verbinder- und Mergeblöcken) und lassen sich im geöffneten
+  Baustein per Rechtsklick setzen oder entfernen.
+- Leiste unten mit Umschalter **Blöcke / Bausteine**; einsetzen per Klick, der orange Andockpunkt dockt an der Fläche
+  unter der Maus an. Karten zeigen Masse, PCU und Komponenten.
 
-Phase 25 – Ansicht nach Funktion (05.12.2026):
-- Knopf **Funktion** in der Werkzeugleiste: Blöcke in der Farbe ihrer Aufgabe – Waffen, Energie, Antrieb, Logistik,
-  Produktion, Steuerung, Panzerung, Sonstiges. Die Gruppen und ihre Namen stammen aus den Kategorien des Baumenüs im
-  Spiel (`BlockCategories.sbc`, auch von Mods). Legende links unten mit Anzahl je Gruppe; Klick hebt eine Gruppe
-  hervor. Solange die Ansicht an ist, zeigt der Editor Quader statt Modelle.
+### Ansichten
+- **Funktion:** Blöcke in der Farbe ihrer Aufgabe (Waffen, Energie, Antrieb, Logistik, Produktion, Steuerung,
+  Panzerung) nach den Kategorien des Baumenüs im Spiel, mit Legende.
+- **Förder-Netz:** Blöcke je Netz eingefärbt, nicht angeschlossene rot, Lücken (falsch gedreht, klein gegen groß) als
+  rote Punkte.
+- Weitere Wirkbereiche bei Auswahl: Sendereichweite von Antenne und Bake, Erzdetektor, Schwerkraftfeld,
+  Zielreichweite von Geschütztürmen.
+- Große Blaupausen laden einfachere Modellstufen (LOD); die Grenze steht in den Einstellungen.
 
-Phase 26 – Weitere Wirkbereiche (05.12.2026):
-- Bei Auswahl eines Blocks zeigt die Ansicht jetzt auch: Sendereichweite von Antenne und Bake, Erz-Erkennung des
-  Erzdetektors, Schwerkraftfeld (Quader bzw. Kugel) und Zielreichweite von Geschütztürmen. Werte aus der Blaupause,
-  sonst die Standardregeln des Spiels (Antenne/Bake: Höchstwert / 10, Erzdetektor: volle Reichweite, Turm: 600 m,
-  höchstens `MaxRangeMeters`), immer begrenzt wie im Spiel.
+### Bauen
+- **Subgrids:** Rotor-, Scharnier- und Kolbenkopf anlegen, Verbindung lösen, Auswahl als eigenes Grid abtrennen, zwei
+  Grids zusammenschweißen.
+- **Förderweg legen:** zwei Blöcke auswählen, SE Designer legt den kürzesten freien Weg mit richtig gedrehten Rohren
+  und Kurven.
 
-Phase 27 – Förder-Netz (05.12.2026):
-- Knopf **Förder-Netz**: Blöcke je Netz eingefärbt (größtes Netz grün), nicht angeschlossene rot, Blöcke ohne
-  Förderanschluss blass. Rote Punkte markieren Lücken: Der Block davor hat Förderanschlüsse, aber keiner passt (falsch
-  gedreht oder kleine gegen große Leitung). Klick auf „Lücken“ wählt die betroffenen Blöcke aus.
-- Die Anschlüsse liest SE Designer wie das Spiel aus den Dummies der Blockmodelle (`detector_conveyor…`). Nur innerhalb
-  eines Grids; Sortierer-Regeln und abgeschaltete Blöcke werden nicht berücksichtigt.
-
-Phase 28 – Mod-Namen aus dem Workshop (05.12.2026):
-- Mods ohne Namen (kommen in keiner Welt vor) zeigen bisher nur ihre Nummer. Unter **Mods** holt der Knopf „Namen aus
-  dem Workshop holen“ die Namen von Steam (öffentliche Schnittstelle, ohne Konto). Das passiert nur auf Knopfdruck; die
-  Namen bleiben danach offline gespeichert (`workshop-namen.json`). Namen aus den Welten haben Vorrang.
-
-Phase 29 – LOD-Stufen (05.12.2026):
-- Große Blaupausen laden die einfacheren Modellstufen (LOD) aus den .mwm-Dateien. Ab wie vielen Blöcken, stellt man
-  unter Einstellungen ein (Standard 5.000).
-
-Bauanleitung als PDF: verworfen (die Anleitung sieht man im Editor; der HTML-Export zum Drucken bleibt).
-
-Phase 31 – Gelenke in der Physik (05.12.2026):
-- Im Reiter **Physik** lassen sich Rotoren und Scharniere (Grad) und Kolben (Meter) verstellen. Alles, was am Gelenk
-  hängt, dreht bzw. verschiebt sich mit, und Masse, Schwerpunkt und Trägheit werden neu gerechnet. Drehachse,
-  Drehpunkt und Drehsinn kommen aus dem Spielcode. Grenzen gelten wie im Spiel: Kolben laut Definition, Rotoren nur
-  bei aktivierten Grenzen.
-- **Angedockte Schiffe nicht mitrechnen:** Grids ohne Gelenk-Verbindung zum ersten Grid (über Verbinder angedockt
-  oder lose) lassen sich ausklammern.
-
-Phase 32 – Subgrids (05.12.2026):
-- Kontextmenü auf dem Fuß eines Rotors, Scharniers oder Kolbens: **Oberteil anlegen** (Rotor-, Scharnier- bzw.
-  Kolbenkopf als eigenes Grid, an der Stelle, an die das Spiel ihn setzt) und **Verbindung lösen**.
-- **Als eigenes Grid abtrennen:** Die Auswahl wird ein neues Grid in gleicher Lage.
-- **Grid an Grid anschweißen** (Idee aus „C.A.B.L.E“): Zwei Blöcke aus zwei Grids auswählen. Das zweite Grid wird
-  Teil des ersten, mit allen Einstellungen und Inventaren. Das geht nur bei gleichem Raster; sonst kommt eine klare
-  Meldung.
-
-Phase 33 – Flammen-Treffer genauer (05.12.2026):
-- Triebwerksflammen werden gegen die Form der Blöcke geprüft (Dreiecke des Modells, Panzer mit echten Schrägen) statt
-  gegen volle Würfel. Eine Flamme, die an einer Schräge vorbeigeht, zählt nicht mehr als Treffer.
-
-Phase 34 – Förderweg legen (05.12.2026):
-- Zwei Blöcke eines Grids auswählen, Kontextmenü **Förderweg zwischen den beiden Blöcken legen**: SE Designer sucht
-  den kürzesten freien Weg zwischen freien Anschlüssen gleicher Art (klein/groß) und setzt gerade Rohre und Kurven
-  richtig gedreht. Das ist ein Undo-Schritt.
-
-Arbeitsstand über Neustarts (05.12.2026):
-- Beim Start öffnet SE Designer die zuletzt offene Blaupause wieder – mit Undo-/Redo-Verlauf und ungespeicherten
-  Änderungen. Der Stand liegt im Datenordner (`sitzung/`) und wird nach jeder Änderung geschrieben, übersteht also auch
-  einen Absturz.
-- Wurde die Datei inzwischen außerhalb geändert (z. B. im Spiel gespeichert), gilt die Datei: Der alte Arbeitsstand
-  wird verworfen und das in der Statuszeile gesagt.
-- Einstellungen → **Beim Start**: mit Verlauf (Standard), nur die Blaupause öffnen oder nichts öffnen.
-
-Tests: neue Testbefehle `menü` (Kontextmenü öffnen) und `auswahl` mit mehreren Blöcken; neue Abläufe `gelenke`,
-`subgrids`, `förderweg`, `lod`, `export`; `tools/sitzung.sh` prüft den Arbeitsstand über einen echten Neustart
-(auch in `test-all.sh --ui`).
-
-Intern: große Dateien weiter aufgeteilt (Räder, Flugauswertung, 3D-Ansicht), keine Datei über 420 Zeilen.
+### Sonstiges
+- **Arbeitsstand über Neustarts:** Beim Start öffnet SE Designer die zuletzt offene Blaupause wieder, mit Verlauf und
+  ungespeicherten Änderungen (einstellbar unter Einstellungen → Beim Start). Wurde die Datei inzwischen woanders
+  geändert, gilt die Datei.
+- **Mod-Namen aus dem Workshop:** Mods ohne Namen holen ihren Namen auf Knopfdruck von Steam; danach offline gespeichert.
 
 ## 0.22.0 – Werft-Stil, Blockauswahl unten, Blender-Steuerung
 
@@ -161,7 +140,7 @@ Metern (Knopf „Maße“); Abschnittsüberschriften wie Anzeigetafeln, Zahlen r
 - Schmaler Ladebalken oben, solange etwas lädt: Spieldaten neu laden, Blaupause öffnen, 3D-Modelle (mit Fortschritt
   „geladen / gesamt“).
 
-## 0.19.0 – Phase 19: Offene Ideenliste
+## 0.19.0 – Offene Ideenliste
 
 - Orthografische Ansicht: Ziffernblock 5 oder Knopf „Ortho“ (ohne Fluchtpunkt, gut für Grundrisse mit dem Schnitt).
 - Blockkatalog mit Blockbildern in der Liste und groß in den Details.
@@ -191,7 +170,7 @@ Metern (Knopf „Maße“); Abschnittsüberschriften wie Anzeigetafeln, Zahlen r
 - GitHub-Workflow (ohne Cache): Prüfungen bei jedem Push, Pakete für Linux (.deb, .rpm, AppImage) und Windows
   (.exe, .msi) und Release je neuer Version. Version jetzt 0.19.0 (Cargo.toml und tauri.conf.json).
 
-## 0.18.0 – Phase 18: Ins Innere schauen
+## 0.18.0 – Ins Innere schauen
 
 - Knopf „Schnitt“ bzw. Taste H: blendet Blöcke eines Grids jenseits einer Ebene aus – „Darüber ausblenden“ (Dach
   weg), „Darunter ausblenden“ oder „Nur diese Ebene“, entlang X, Y oder Z. Bild↑/Bild↓ blättert Ebene für Ebene
@@ -202,7 +181,7 @@ Metern (Knopf „Maße“); Abschnittsüberschriften wie Anzeigetafeln, Zahlen r
   ausgeblendet sind, und „Alles zeigen“.
 - Intern: 3D-Ansicht aufgeteilt (Achsenanzeige, Platzier-Vorschau, Spiegelebenen, Schnitt, Export-Rand je eigene Datei).
 
-## 0.17.0 – Phase 17: Alle Blockeinstellungen
+## 0.17.0 – Alle Blockeinstellungen
 
 Stufe 3 (29.11.2026): alle restlichen Fälle, Prüfliste leer – 183 Einstellungen in 59 Blocktypen.
 - Lampen und Suchscheinwerfer über die Tabelle: Farbe, Radius, Intensität, Abfall, Versatz, Blinken mit Grenzen aus
@@ -226,7 +205,7 @@ Stufe 1 (29.11.2026):
   Änderungen, Inventar-Auswahl bleibt stehen, Mausrad blättert keine Varianten mehr, kompaktere Blockauswahl,
   Eigenschaften neu sortiert und auf-/zuklappbar mit Gedächtnis.
 
-## 0.16.0 – Phase 16: Blockauswahl und Seitenleisten (29.11.2026)
+## 0.16.0 – Blockauswahl und Seitenleisten (29.11.2026)
 
 - Blockauswahl wie das G-Menü bzw. das Creative-Menü: senkrechte Reiter mit Symbolen (Suche, Zuletzt, eigene
   Kategorien, Spielkategorien), daneben nur die Blöcke des gewählten Reiters; Kachelgröße per Schieber;
@@ -237,7 +216,7 @@ Stufe 1 (29.11.2026):
 - Seitenleisten links/rechts ein- und ausklappbar (Knopf am Rand, Strg+B / Strg+Umschalt+B), Breite ziehbar.
 - Testläufe speichern ihre Einstellungen im Testordner und verändern die eigenen Einstellungen nicht mehr.
 
-## 0.15.0 – Phase 15: Inventar (29.11.2026)
+## 0.15.0 – Inventar (29.11.2026)
 
 - Neuer Abschnitt „Inventar“ in den Blockeinstellungen: Inhalt mit Namen aus dem Spiel, Menge, Volumen und
   Füllstand; Produktionsblöcke mit Eingang und Ausgang.
@@ -246,7 +225,7 @@ Stufe 1 (29.11.2026):
 - Vorhandene Gegenstände (Werkzeuge, Datapads …) bleiben unverändert; beim Einfügen im Spiel bleibt der Inhalt.
 - Physik: Fracht „Inhalt der Blaupause“ rechnet mit dem echten Inhalt.
 
-## 0.14.0 – Phase 14: Montagepunkte (29.11.2026)
+## 0.14.0 – Montagepunkte (29.11.2026)
 
 - Blöcke halten nur, wo ein Montagepunkt einen passenden Montagepunkt eines Nachbarn berührt – wie im Spiel
   (Masken, Kopplungs-Tags, Blöcke ohne Montagepunkt-Liste). Die Vorschau wird sonst rot, Platzieren wird abgelehnt.
@@ -255,7 +234,7 @@ Stufe 1 (29.11.2026):
 - Schalter „Montagepunkte prüfen“ in der Werkzeugkarte (für freies Entwerfen abschaltbar).
 - Spiegelmodus: Beim Setzen einer Ebene per Klick zeigt eine Vorschau, wo sie landet.
 
-## 0.13.0 – Phase 13: Spiegelmodus (29.11.2026)
+## 0.13.0 – Spiegelmodus (29.11.2026)
 
 - Spiegelmodus wie im Spiel (Taste M, Schalter „Symmetrie“): Ebenen X/Y/Z je Grid, frei versetzbar, auf einer
   Zelle oder zwischen zwei Zellen, per Zahl oder Klick auf einen Block setzbar; farbige Flächen in der Ansicht.
@@ -266,7 +245,7 @@ Stufe 1 (29.11.2026):
 - Overlay „Schwerpunkt“ (Nachtrag): Mitte des Umrisses, Beschriftungen und Legende wie bei Raketenspielen;
   der Physik-Reiter zeigt, wie weit der Schwerpunkt von der Mitte entfernt liegt.
 
-## 0.12.0 – Phase 12: Gyroskope und Schwerpunkt (28.11.2026)
+## 0.12.0 – Gyroskope und Schwerpunkt (28.11.2026)
 
 - Reiter „Physik“, Abschnitt „Drehen“: Drehmoment und Strom der Gyros, Zeiten für 90°/180°, bis zur höchsten
   Drehgeschwindigkeit und zum Abbremsen je Achse; „Wunsch: 180° in … s“ zeigt, wie viele Gyros je Typ nötig sind.
@@ -274,7 +253,7 @@ Stufe 1 (29.11.2026):
 - Fahrzeuge: Schwerpunkthöhe, Kippwinkel seitlich/längs, reichen die Gyros zum Aufrichten.
 - Schalter „Schwerpunkt“: Schwerpunkt (Drehpunkt), Schubmittelpunkte als Pfeile und Radaufstandspunkte in der 3D-Ansicht.
 
-## 0.11.0 – Phase 11: Fahrzeuge (28.11.2026)
+## 0.11.0 – Fahrzeuge (28.11.2026)
 
 Teil A – Räder bauen (28.11.2026):
 - Eine Radaufhängung bekommt automatisch ihr Rad (eigenes Grid, verknüpft wie im Spiel); auch in der Vorschau.
@@ -287,26 +266,26 @@ Teil B – Rover-Physik (28.11.2026):
   steilste Steigung, gebremst halten, Höchstgeschwindigkeit mit Grund, Strombedarf; Formeln aus dem Spielcode.
 - Warnung, wenn ein Rad abhebt (Schwerpunkt außerhalb der Räder).
 
-## 0.10.0 – Phase 10: Editor-Komfort (28.11.2026)
+## 0.10.0 – Editor-Komfort (28.11.2026)
 
 - Auswahl mit Pfeiltasten verschieben (Richtung nach der Kamera), Bild auf/ab = hoch/runter.
 - Mehrere Blöcke auf einmal benennen („Triebwerk {n}“), ein-/ausschalten und gemeinsam einstellen.
 - Terminal-Einstellungen: Schub-Override, Lampenfarbe/Radius/Intensität/Blinken, LCD-Text und Schriftgröße.
 
-## 0.9.0 – Phase 9: Vorschau, Flammen, Malen (28.11.2026)
+## 0.9.0 – Vorschau, Flammen, Malen (28.11.2026)
 
 - Beim Platzieren zeigt die Vorschau das echte Modell in der gewählten Drehung (grün/rot), bei Triebwerken mit Flammenbereich.
 - Schalter „Flammen“: Schadensbereich aller Triebwerke; der Reiter „Physik“ warnt, wenn Flammen eigene Blöcke treffen.
 - Neues Werkzeug „Malen“ (P): Spielfarben-Palette (14 Plätze, änderbar), Pipette per Rechtsklick, Skins mit
   echten Texturen (DLC-Skins nur mit DLC), Auswahl anmalen, gleiche Farbe auswählen.
 
-## 0.8.0 – Phase 8: Luftdichtheit und Belüfter (28.11.2026)
+## 0.8.0 – Luftdichtheit und Belüfter (28.11.2026)
 
 - Neuer Reiter „Luft“: dichte Räume mit Volumen, Belüftern, Füll- und Abpumpzeit, Schleusen mit Zykluszeit.
 - Undichte Belüfter mit Leckstelle; Klick markiert Raum bzw. Leckweg in der 3D-Ansicht (durch den Rumpf sichtbar).
 - Regeln wie im Spiel (IsAirTight, Montagepunkte, Türarten); Schalter „Türen offen“.
 
-## 0.7.0 – Phase 7: echte Blockmodelle (28.11.2026)
+## 0.7.0 – echte Blockmodelle (28.11.2026)
 
 - Die 3D-Ansicht zeigt die echten Modelle des Spiels (bzw. der Mods) mit Texturen und Lackfarbe –
   Triebwerke, Cockpits, Türen mit Flügeln usw. Umschalter „Modelle“ in der Werkzeugleiste.
@@ -315,7 +294,7 @@ Teil B – Rover-Physik (28.11.2026):
 - Behoben gegenüber dem ersten Stand: Man konnte in Triebwerke „hineinsehen“ (Drehrichtung der Dreiecke).
 - Werkzeug `tools/testblaupause.sh`: viele Blöcke nebeneinander zum Ansehen.
 
-## 0.6.0 – Phase 6: Blockeinstellungen und Skripte (28.11.2026)
+## 0.6.0 – Blockeinstellungen und Skripte (28.11.2026)
 
 - Name und Custom Data eines Blocks bearbeiten (Reiter „Eigenschaften“ → „Einstellungen“).
 - Programmierblöcke: Skript anzeigen, bearbeiten, aus Datei einfügen, in Datei speichern, leeren;
@@ -325,7 +304,7 @@ Teil B – Rover-Physik (28.11.2026):
 - Alles mit Rückgängig/Wiederholen und verlustfrei gespeichert.
 - Testwerkzeug `tools/ui-test.py`: Oberflächentests als Textabläufe, ohne Klick-Koordinaten.
 
-## 0.5.0 – Phase 5: Bauanleitung (28.11.2026)
+## 0.5.0 – Bauanleitung (28.11.2026)
 
 - Neuer Reiter „Bauanleitung“ im Editor: Ebenen-Modus (Achse und Richtung wählbar) und Schritt-Modus
   (Baureihenfolge vom Kern nach außen, jeder Block hängt an einem gebauten), Blättern mit ← → und Schieberegler.
@@ -334,7 +313,7 @@ Teil B – Rover-Physik (28.11.2026):
 - Export als eigenständige, druckbare HTML-Datei mit Bildern je Ebene; PDF über den Browser-Druck.
 - Physik: Die Inventargröße heißt jetzt richtig „Block-Inventargröße der Welt“ (Standard 1).
 
-## 0.4.0 – Phase 4: Physik (28.11.2026)
+## 0.4.0 – Physik (28.11.2026)
 
 - Neuer Reiter „Physik“ im Editor: Planet (auch Mod-Planeten) mit Durchmesser, Höhe, Fracht (Masse oder
   Füllstand mit Gegenstand und Inventargröße der Welt) und Richtung weg vom Planeten.
@@ -364,7 +343,7 @@ Teil B – Rover-Physik (28.11.2026):
 - Bodenraster bleibt nach dem ersten Block sichtbar und wächst mit der Blaupause.
 - Rasterlinien liegen auf den Zellgrenzen – Blöcke sitzen in den Feldern statt auf den Schnittpunkten.
 
-## 0.3.0 – Phase 3: Editor (27.11.2026)
+## 0.3.0 – Editor (27.11.2026)
 
 - Blöcke platzieren (Palette mit Suche, Vorschau grün/rot, R/F/V drehen), löschen, drehen, spiegeln (Regeln wie
   im Spiel, an Ort oder als Kopie), kopieren und einfügen – auch zwischen Blaupausen.
@@ -374,7 +353,7 @@ Teil B – Rover-Physik (28.11.2026):
 - Blockgruppen werden beim Bearbeiten mitgeführt, die DLC-Liste der Blaupause beim Speichern angepasst.
 - Kamera wie in Blender (mittlere Maustaste, Ziffernblock-Ansichten, Auswahl zentrieren).
 
-## 0.2.0 – Phase 2: Blaupausen laden, anzeigen, speichern (27.11.2026)
+## 0.2.0 – Blaupausen laden, anzeigen, speichern (27.11.2026)
 
 - Blaupausen-Liste (lokal und Workshop) mit Vorschaubildern und Suche.
 - 3D-Ansicht mit Platzhalterquadern in richtiger Größe, Lage, Ausrichtung und Farbe; alle Grids samt Subgrids;
@@ -384,7 +363,7 @@ Teil B – Rover-Physik (28.11.2026):
 - DLCs: „Meine DLCs“ mit Vorschlag, DLC-Kennzeichnung im Katalog und in Blaupausen.
 - Größenangaben in beiden XML-Formen (z. B. Leitern) werden gelesen.
 
-## 0.1.0 – Phase 1: Spieldaten einlesen (27.11.2026)
+## 0.1.0 – Spieldaten einlesen (27.11.2026)
 
 - Blöcke, Komponenten, Rezepte und Planeten aus Spiel und Mods lesen, wie das Spiel: alle `.sbc` in allen
   Unterordnern, erst das Spiel, dann die Mods in Ladereihenfolge, spätere überschreiben frühere.

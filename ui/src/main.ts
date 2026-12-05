@@ -3,6 +3,7 @@ import "./style.css";
 import "./styles/editor.css";
 import "./styles/werkzeuge.css";
 import "./styles/werft.css";
+import "./styles/keymap.css";
 import { hideSplash, showSplash, withLoading } from "./loading";
 import { api, type BlueprintEntry, type CatalogView, type Settings } from "./api";
 import { h } from "./dom";
@@ -12,28 +13,34 @@ import { EditorPanel } from "./panels/editor";
 import { CatalogPanel } from "./panels/catalog";
 import { ModsPanel } from "./panels/mods";
 import { SettingsPanel } from "./panels/settings";
+import { KeymapPanel } from "./panels/keymap";
+import { LogsWindow } from "./panels/logs";
+import { ask } from "@tauri-apps/plugin-dialog";
+import { keymapSettings, loadKeymap, onKeymapChange } from "./keymap";
 import { startScrollIndicator } from "./scroll-indicator";
 import { startTestMode, testHooks } from "./testing";
+import { listen } from "@tauri-apps/api/event";
 
-type Tab = "blueprints" | "editor" | "catalog" | "mods" | "settings";
-const TABS: Tab[] = ["blueprints", "editor", "catalog", "mods", "settings"];
+type Tab = "blueprints" | "editor" | "catalog" | "mods" | "keymap" | "settings";
+const TABS: Tab[] = ["blueprints", "editor", "catalog", "mods", "keymap", "settings"];
 
 let settings: Settings;
 let tab: Tab = "blueprints";
 let catalogView: CatalogView | null = null;
 
 const catalog = new CatalogPanel(() => void reloadCatalog());
+// Der Editor fragt das schon beim Aufbau ab – dann sind die Einstellungen noch nicht geladen (Standardwerte)
 const editor = new EditorPanel(() => ({
-  owned: settings.ownedDlcs,
+  owned: settings?.ownedDlcs ?? null,
   name: (id) => catalogView?.dlcs.find((d) => d.id === id)?.name[lang()] ?? id,
-  lists: { hotbar: settings.hotbar ?? [], recent: settings.recentBlocks ?? [] },
+  lists: { hotbar: settings?.hotbar ?? [], recent: settings?.recentBlocks ?? [] },
   saveLists: (hotbar, recent) => {
     settings.hotbar = hotbar;
     settings.recentBlocks = recent;
     void api.saveSettings(settings);
   },
-  freePlacement: settings.freePlacement ?? false,
-  paletteLayout: settings.paletteLayout ?? null,
+  freePlacement: settings?.freePlacement ?? false,
+  paletteLayout: settings?.paletteLayout ?? null,
   savePaletteLayout: (l) => {
     settings.paletteLayout = l;
     void api.saveSettings(settings);
@@ -88,8 +95,9 @@ const settingsPanel = new SettingsPanel(
     void setLanguage(language);
   },
   async (s) => {
-    // Schnellleiste/Zuletzt kommen aus dem Editor, nicht aus dem (älteren) Stand der Einstellungsseite
-    settings = { ...s, hotbar: settings.hotbar, recentBlocks: settings.recentBlocks };
+    // Schnellleiste/Zuletzt/Tastenbelegung kommen aus Editor bzw. eigenem Reiter, nicht aus dem (älteren) Stand der
+    // Einstellungsseite
+    settings = { ...s, hotbar: settings.hotbar, recentBlocks: settings.recentBlocks, keymap: keymapSettings() };
     await api.saveSettings(settings);
     await refreshPathsAndMods();
     await blueprints.refreshList();
@@ -105,6 +113,11 @@ const settingsPanel = new SettingsPanel(
   },
 );
 
+const keymapPanel = new KeymapPanel();
+/** Fenster „Logs“ (Phase 38); Zahl der ungesehenen Absturzberichte für den Punkt am Knopf */
+let unseenCrashes = 0;
+const logs = new LogsWindow(() => { unseenCrashes = 0; renderShell(); });
+
 const tabsBar = h("nav", { class: "tabs" });
 const main = h("main", {});
 
@@ -114,6 +127,8 @@ function renderShell(): void {
     h("span", { class: "brand" }, t("app.title")),
     ...TABS.map((id) => h("button", { class: id === tab ? "tab active" : "tab", onclick: () => showTab(id) }, t(`tabs.${id}`))),
     newVersion ? h("button", { class: "update-badge", title: t("settings.updateTitle"), onclick: () => showTab("settings") }, t("settings.updateBadge", { v: newVersion })) : "",
+    h("button", { class: `logs-btn${newVersion ? "" : " push"}`, title: t("logs.buttonHint"), onclick: () => void logs.open(unseenCrashes ? "crashes" : undefined) },
+      t("logs.button"), unseenCrashes ? h("span", { class: "logs-dot" }, String(unseenCrashes)) : ""),
   );
 }
 
@@ -123,7 +138,8 @@ let newVersion: string | null = null;
 function showTab(id: Tab): void {
   tab = id;
   renderShell();
-  main.replaceChildren({ blueprints: blueprints.el, editor: editor.el, catalog: catalog.el, mods: mods.el, settings: settingsPanel.el }[id]);
+  main.replaceChildren({ blueprints: blueprints.el, editor: editor.el, catalog: catalog.el, mods: mods.el, keymap: keymapPanel.el, settings: settingsPanel.el }[id]);
+  if (id === "keymap") keymapPanel.render();
 }
 
 async function reloadCatalog(): Promise<void> {
@@ -147,9 +163,23 @@ async function refreshPathsAndMods(): Promise<void> {
   mods.setMods(modRows, settings.modOrder, worlds);
 }
 
+// Fehler der Oberfläche ins Programm-Log (Phase 38)
+window.addEventListener("error", (e) => void api.logUi("error", `${e.message} (${e.filename}:${e.lineno})`).catch(() => {}));
+window.addEventListener("unhandledrejection", (e) => {
+  const r = e.reason as { stack?: string } | string;
+  void api.logUi("error", typeof r === "string" ? r : r?.stack ?? String(r)).catch(() => {});
+});
+
 async function start(): Promise<void> {
   settings = await api.getSettings();
   await initI18n(settings.language);
+  loadKeymap(settings.keymap as never);
+  // Tastenbelegung geändert: speichern, Hinweise im Editor neu zeichnen
+  onKeymapChange(() => {
+    settings.keymap = keymapSettings();
+    void api.saveSettings(settings);
+    editor.render();
+  });
   document.documentElement.lang = lang();
   // Startbild deckt den Aufbau ab, bis Mods, Blaupausen und Spieldaten geladen sind
   showSplash("SE Designer");
@@ -161,6 +191,8 @@ async function start(): Promise<void> {
     editor.render();
     mods.render();
     settingsPanel.render();
+    keymapPanel.render();
+    logs.render();
   });
   showTab("blueprints");
   try {
@@ -175,8 +207,24 @@ async function start(): Promise<void> {
   } finally {
     hideSplash(); // auch bei Fehlern, sonst bliebe das Startbild stehen
   }
+  // Änderungen einer KI über den MCP-Server sofort zeigen
+  void listen<string>("mcp-change", async (e) => {
+    const bp = await editor.mcpChanged(e.payload);
+    if (bp && e.payload === "opened") {
+      blueprints.openedPath = bp.path;
+      showTab("editor");
+    }
+  });
   startScrollIndicator();
-  void startTestMode();
+  await startTestMode();
+  // Absturz beim letzten Mal? Punkt am Knopf „Logs“ und (außer im Testmodus) Hinweis mit Bericht
+  void logs.unseenCrashes().then(async (n) => {
+    unseenCrashes = n;
+    renderShell();
+    if (n && !testHooks.active && (await ask(t("logs.crashNotice"), { title: t("app.title"), kind: "warning", okLabel: t("logs.crashShow") }))) {
+      void logs.open("crashes");
+    }
+  });
   // Update-Prüfung beim Start (abschaltbar, nicht im Testmodus): Hinweis oben, Einzelheiten unter Einstellungen
   if (settings.checkUpdates !== false && !testHooks.active) {
     void api.checkUpdate().then((u) => {

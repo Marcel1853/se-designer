@@ -1,71 +1,88 @@
-// Tasten des Editors (nicht in Eingabefeldern): Blender-Steuerung (G, A, Ziffernblock), Auswahl verschieben,
-// Undo/Redo, Kopieren/Einfügen, Löschen, Spiegeln, Drehen, Tab für Andockpunkte der Bausteine.
+// Tasten des Editors (nicht in Eingabefeldern). Die Belegung kommt aus dem Reiter „Tastenbelegung“ (keymap, Phase 36);
+// fest bleiben nur die Tasten während G (X/Y/Z, Enter, Esc).
 import type { Editor } from "./editor";
 import type { Vec3 } from "./orient";
+import { actionFor, comboOf } from "../keymap";
+
+const ROTATE: Record<string, [number, number]> = {
+  rotateY: [1, 1], rotateYBack: [1, -1], rotateX: [0, 1], rotateXBack: [0, -1], rotateZ: [2, 1], rotateZBack: [2, -1],
+};
+const ORBIT: Record<string, [number, number]> = { orbitLeft: [-15, 0], orbitRight: [15, 0], orbitUp: [0, 15], orbitDown: [0, -15] };
+const VIEW: Record<string, Vec3> = {
+  viewFront: [0, 0, -1], viewBack: [0, 0, 1], viewRight: [1, 0, 0], viewLeft: [-1, 0, 0], viewTop: [0, 1, 0], viewBottom: [0, -1, 0],
+};
+const MOVES = ["moveLeft", "moveRight", "moveForward", "moveBack", "moveUp", "moveDown"];
+const EDITOR = [
+  "grab", "ortho", "flipView", "zoomIn", "zoomOut", "focusSelection", "fitAll", "cancel", "undo", "redo", "copy", "paste",
+  "selectAll", "selectNone", "addBlock", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
+];
+
+/** Aktion „Auswahl verschieben“ für diesen Tastendruck (für den Vorrang vor „Ebene“ beim Schnitt) */
+export function moveAction(ed: Editor, e: KeyboardEvent): string | null {
+  return ed.mode === "select" && ed.singleGrid() !== null && ed.selectedCount() > 0 ? actionFor(e, MOVES) : null;
+}
 
 export function editorKey(ed: Editor, e: KeyboardEvent): boolean {
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
-  const numpad = e.code.startsWith("Numpad");
-  // während G: Achse sperren, übernehmen, abbrechen (vor allen anderen Tasten, X ist sonst Löschen)
+  // während G: Achse sperren, übernehmen, abbrechen (vor allen anderen Tasten); Kamera-Tasten gehen weiter
   if (ed.grab.active) {
     const g = ed.bp?.grids[ed.singleGrid() ?? -1];
     if (["x", "y", "z"].includes(k) && g && !ctrl) { ed.grab.setAxis(({ x: 0, y: 1, z: 2 } as const)[k as "x" | "y" | "z"], g); return true; }
     if (e.key === "Enter") { void ed.endGrab(true); return true; }
     if (e.key === "Escape") { void ed.endGrab(false); return true; }
-    if (!numpad) return true;
+    const cam = actionFor(e, ["ortho", "flipView", "zoomIn", "zoomOut", ...Object.keys(ORBIT), ...Object.keys(VIEW)]);
+    if (!cam) return comboOf(e) !== null;
   }
-  if (!ctrl && k === "g" && !e.shiftKey && !e.altKey) return ed.startGrab();
-  if (e.code === "Numpad5") { ed.viewport.toggleOrtho(); ed.ev.onChange?.(); return true; }
-  // Ziffernblock wie Blender: 2/8 kippen, 4/6 drehen (15°), 9 Gegenseite, +/− zoomen
-  const step: Record<string, [number, number]> = { Numpad4: [-15, 0], Numpad6: [15, 0], Numpad8: [0, 15], Numpad2: [0, -15] };
-  if (step[e.code]) { ed.viewport.orbitStep(...step[e.code]); return true; }
-  if (e.code === "Numpad9") { ed.viewport.flipView(); return true; }
-  if (e.code === "NumpadAdd") { ed.viewport.zoomStep(0.8); return true; }
-  if (e.code === "NumpadSubtract") { ed.viewport.zoomStep(1.25); return true; }
-  if (numpad && ["Numpad1", "Numpad3", "Numpad7"].includes(e.code)) {
-    const s = ctrl ? -1 : 1;
-    const dir: Vec3 = e.code === "Numpad1" ? [0, 0, -s] : e.code === "Numpad3" ? [s, 0, 0] : [0, s, 0];
-    ed.viewport.view(dir);
-    return true;
+  // Bausteine einsetzen: Andockpunkt wechseln, Andocken an/aus
+  if (ed.mode === "paste" && ed.clipDocks.length) {
+    const p = actionFor(e, ["nextDock", "prevDock", "toggleDocking"]);
+    if (p === "toggleDocking") { ed.toggleDocking(); return true; }
+    if (p) { ed.nextDock(p === "prevDock" ? -1 : 1); return true; }
   }
-  if (e.code === "NumpadDecimal" || (k === "." && !ctrl)) {
-    const sel = ed.selectedList();
-    if (sel.length) ed.viewport.focus(sel);
-    return true;
-  }
-  if (e.key === "Home") { ed.viewport.fitAll(); return true; }
-  // Pfeiltasten / Bild auf/ab: Auswahl verschieben (Richtung nach der Kamera)
-  if (ed.mode === "select" && ed.singleGrid() !== null && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) {
+  const mv = ed.mode === "select" && ed.singleGrid() !== null ? actionFor(e, MOVES) : null;
+  if (mv) {
     const { right, forward } = ed.viewport.cameraAxes(ed.singleGrid()!);
     const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
-    const off: Record<string, Vec3> = { ArrowRight: right, ArrowLeft: neg(right), ArrowUp: forward, ArrowDown: neg(forward), PageUp: [0, 1, 0], PageDown: [0, -1, 0] };
-    void ed.move(off[e.key]);
+    const off: Record<string, Vec3> = { moveRight: right, moveLeft: neg(right), moveForward: forward, moveBack: neg(forward), moveUp: [0, 1, 0], moveDown: [0, -1, 0] };
+    void ed.move(off[mv]);
     return true;
   }
-  if (e.key === "Escape" && ed.planePick !== null) {
-    ed.planePick = null;
-    ed.viewport.setSymmetryPreview(null);
-    ed.ev.onSymmetryChanged?.();
-    return true;
-  }
-  if (e.key === "Escape") { ed.cancel(); return true; }
-  if (e.key === "Tab" && ed.mode === "paste" && ed.clipDocks.length) { ed.nextDock(e.shiftKey ? -1 : 1); return true; }
-  if (ctrl && k === "z") { void (e.shiftKey ? ed.redo() : ed.undo()); return true; }
-  if (ctrl && k === "y") { void ed.redo(); return true; }
-  if (ctrl && k === "c") { void ed.copy(); return true; }
-  if (ctrl && k === "v") { void ed.startPaste(); return true; }
-  if (ctrl && k === "a") { ed.selectAll(); return true; }
-  // Blender: A alles, Alt+A nichts auswählen, Umschalt+A hinzufügen (Blocksuche), Umschalt+D duplizieren
-  if (!ctrl && k === "a" && e.altKey) { ed.selectNone(); return true; }
-  if (!ctrl && k === "a" && e.shiftKey) { ed.ev.onAddRequest?.(); return true; }
-  if (!ctrl && k === "a") { ed.selectAll(); return true; }
-  if (!ctrl && k === "d" && e.shiftKey) { void ed.duplicate(); return true; }
-  if (!ctrl && (e.key === "Delete" || k === "x")) { void ed.deleteSelection(); return true; }
-  if (!ctrl && k === "m") { ed.toggleSymmetry(); return true; }
-  if (!ctrl && ["r", "f", "v"].includes(k)) {
-    void ed.rotate(k === "r" ? 1 : k === "f" ? 0 : 2, e.shiftKey ? -1 : 1);
-    return true;
+  const act = actionFor(e, EDITOR);
+  if (!act) return false;
+  if (ROTATE[act]) { void ed.rotate(...ROTATE[act]); return true; }
+  if (ORBIT[act]) { ed.viewport.orbitStep(...ORBIT[act]); return true; }
+  if (VIEW[act]) { ed.viewport.view(VIEW[act]); return true; }
+  switch (act) {
+    case "grab": return ed.startGrab();
+    case "ortho": ed.viewport.toggleOrtho(); ed.ev.onChange?.(); return true;
+    case "flipView": ed.viewport.flipView(); return true;
+    case "zoomIn": ed.viewport.zoomStep(0.8); return true;
+    case "zoomOut": ed.viewport.zoomStep(1.25); return true;
+    case "focusSelection": {
+      const sel = ed.selectedList();
+      if (sel.length) ed.viewport.focus(sel);
+      return true;
+    }
+    case "fitAll": ed.viewport.fitAll(); return true;
+    case "cancel":
+      if (ed.planePick !== null) {
+        ed.planePick = null;
+        ed.viewport.setSymmetryPreview(null);
+        ed.ev.onSymmetryChanged?.();
+      } else ed.cancel();
+      return true;
+    case "undo": void ed.undo(); return true;
+    case "redo": void ed.redo(); return true;
+    case "copy": void ed.copy(); return true;
+    case "paste": void ed.startPaste(); return true;
+    case "selectAll": ed.selectAll(); return true;
+    case "selectNone": ed.selectNone(); return true;
+    case "addBlock": ed.ev.onAddRequest?.(); return true;
+    case "duplicate": void ed.duplicate(); return true;
+    case "delete": void ed.deleteSelection(); return true;
+    case "symmetry": ed.toggleSymmetry(); return true;
+    case "flyToggle": ed.viewport.startFly(() => ed.ev.onChange?.()); return true;
   }
   return false;
 }

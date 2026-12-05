@@ -7,7 +7,8 @@
 # Windows ist ungetestet (kein Windows-Rechner) und im Programm so gekennzeichnet.
 #
 # Neue Version: Version in Cargo.toml (Workspace) und crates/app/tauri.conf.json hochzählen, Abschnitt
-# „## X.Y.Z – …“ in CHANGELOG.md anlegen, auf main pushen.
+# „## X.Y.Z – …“ in CHANGELOG.md (Deutsch) und CHANGELOG.en.md (Englisch) anlegen, auf main pushen.
+# Der Release-Text auf GitHub ist englisch (aus CHANGELOG.en.md).
 name: Release
 
 on:
@@ -193,22 +194,22 @@ jobs:
           {
             echo "## SE Designer $VERSION"
             echo
-            # Abschnitt „## $VERSION – …“ aus CHANGELOG.md bis zum nächsten „## “
-            awk -v v="## $VERSION" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md
+            # Abschnitt „## $VERSION – …“ aus CHANGELOG.en.md bis zum nächsten „## “
+            awk -v v="## $VERSION" 'index($0, v) == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.en.md
             echo
-            echo "| Datei | Für |"
+            echo "| File | For |"
             echo "|---|---|"
             echo "| \`.deb\` | Ubuntu, Debian, Linux Mint, Pop!_OS |"
             echo "| \`.rpm\` | Fedora, openSUSE |"
-            echo "| \`.AppImage\` | alle Linux-Distributionen |"
+            echo "| \`.AppImage\` | any Linux distribution |"
             if ls ausgabe/*.exe >/dev/null 2>&1; then
-              echo "| \`.exe\` / \`.msi\` | Windows 10/11 (ungetestet) |"
+              echo "| \`.exe\` / \`.msi\` | Windows 10/11 (untested) |"
             else
               echo
-              echo "> Die Windows-Version wird für diese Version nachgereicht."
+              echo "> The Windows version for this release will follow."
             fi
             echo
-            echo "Braucht eine installierte Kopie von Space Engineers (Spieldaten werden nur gelesen, nichts wird mitgeliefert)."
+            echo "Requires an installed copy of Space Engineers (game data is only read, nothing is shipped). German changelog: [CHANGELOG.md](https://github.com/Marcel1853/se-designer/blob/main/CHANGELOG.md)."
           } > release-notes.md
           cat release-notes.md
 

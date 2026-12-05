@@ -27,13 +27,27 @@ export abstract class EditorPreview extends EditorCore {
     this.clipDocks = docks;
     this.clipName = name;
     this.dockIndex = 0;
+    this.docking = true;
     void this.startPaste();
   }
 
-  /** nächster Andockpunkt (Tab) */
+  /** nächster Andockpunkt (Tab): dreht den Baustein so, dass dieser Punkt gegen die Fläche unter der Maus zeigt */
   nextDock(step = 1): void {
     if (!this.clipDocks.length) return;
     this.dockIndex = (this.dockIndex + step + this.clipDocks.length) % this.clipDocks.length;
+    this.docking = true;
+    const hit = this.lastHit;
+    if (hit) {
+      const n: Vec3 = [-hit.normal[0], -hit.normal[1], -hit.normal[2]];
+      this.pasteRot = mul(alignRotation(apply(this.pasteRot, this.clipDocks[this.dockIndex].dir), n), this.pasteRot);
+    }
+    this.updateGhost();
+    this.ev.onChange();
+  }
+
+  /** Andocken an/aus: aus = Baustein frei an die Fläche setzen */
+  toggleDocking(): void {
+    this.docking = !this.docking;
     this.updateGhost();
     this.ev.onChange();
   }
@@ -77,12 +91,17 @@ export abstract class EditorPreview extends EditorCore {
     return pasteBoxes(this.clip!, rot);
   }
 
-  /** Drehung beim Einfügen: mit Andockpunkt zeigt dieser gegen die Fläche unter der Maus */
-  protected dockedRot(hit: Hit): Mat3 {
-    const d = this.clipDocks[this.dockIndex];
-    if (!d) return this.pasteRot;
+  /** Andockpunkt für die Fläche: Die Drehung (R/F/V) bleibt, angedockt wird ein Punkt, der damit gegen die Fläche
+   *  zeigt – der aktive, sonst der erste passende (wird dann aktiv). Keiner passt oder Andocken aus: null (frei). */
+  protected dockFor(hit: Hit): number | null {
+    if (!this.docking || !this.clipDocks.length) return null;
     const n: Vec3 = [-hit.normal[0], -hit.normal[1], -hit.normal[2]];
-    return mul(alignRotation(apply(this.pasteRot, d.dir), n), this.pasteRot);
+    const faces = (d: Dock) => apply(this.pasteRot, d.dir).every((v, k) => v === n[k]);
+    if (this.clipDocks[this.dockIndex] && faces(this.clipDocks[this.dockIndex])) return this.dockIndex;
+    const i = this.clipDocks.findIndex(faces);
+    if (i < 0) return null;
+    this.dockIndex = i;
+    return i;
   }
 
   /** Was würde ein Klick jetzt tun? Gibt Grid, Boxen, Gültigkeit und ggf. Grund zurück. */
@@ -101,12 +120,15 @@ export abstract class EditorPreview extends EditorCore {
       if (this.placeBlock.gridSize !== g.gridSize) reason = "grid-size";
       else if (this.placeBlock.locked) reason = "locked";
     } else if (this.mode === "paste" && this.clip) {
-      rot = this.dockedRot(hit);
       const pb = this.pasteBoxes(rot);
       boxes = pb.boxes;
       groupSize = pb.size;
       if (this.clip.gridSize !== g.gridSize) reason = "grid-size";
-      const d = this.clipDocks[this.dockIndex];
+      const di = this.dockFor(hit);
+      const changed = this.dockActive !== (di !== null);
+      this.dockActive = di !== null;
+      if (changed) queueMicrotask(() => this.ev.onChange());
+      const d = di === null ? null : this.clipDocks[di];
       if (d) {
         // Andockpunkt in die Zelle vor der getroffenen Fläche
         const c = rotatedCell(d.cell, this.clip.size, rot, pb.lo);
@@ -139,7 +161,7 @@ export abstract class EditorPreview extends EditorCore {
         const lo = this.pasteBoxes(p.rot).lo;
         this.clipDocks.forEach((d, i) => {
           const r = rotatedDock(d, this.clip!.size, p.rot, lo);
-          marks.push({ cell: [0, 1, 2].map((k) => r.cell[k] + p.min[k]) as Vec3, dir: r.dir, active: i === this.dockIndex });
+          marks.push({ cell: [0, 1, 2].map((k) => r.cell[k] + p.min[k]) as Vec3, dir: r.dir, active: this.dockActive && i === this.dockIndex });
         });
       }
       this.viewport.setDocks(grid, marks);

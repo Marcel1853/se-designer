@@ -39,9 +39,39 @@ pub fn mask_to_rgb(mask: [f32; 3]) -> [f32; 3] {
     hsv_to_rgb(hsv_offset_to_hsv(mask))
 }
 
+/// RGB (0–1) → HSV (0–1), normale Umrechnung
+pub fn rgb_to_hsv([r, g, b]: [f32; 3]) -> [f32; 3] {
+    let max = r.max(g).max(b);
+    let d = max - r.min(g).min(b);
+    let h = if d <= 0.0 {
+        0.0
+    } else if max == r {
+        ((g - b) / d).rem_euclid(6.0) / 6.0
+    } else if max == g {
+        ((b - r) / d + 2.0) / 6.0
+    } else {
+        ((r - g) / d + 4.0) / 6.0
+    };
+    [h, if max > 0.0 { d / max } else { 0.0 }, max]
+}
+
+/// RGB (0–1) → `<ColorMaskHSV>`: Umkehrung von [`hsv_offset_to_hsv`] (MCP-Server: Farben als `#rrggbb`)
+pub fn rgb_to_mask(rgb: [f32; 3]) -> [f32; 3] {
+    let [h, s, v] = rgb_to_hsv(rgb);
+    [h, s - SATURATION_DELTA, v - VALUE_DELTA + VALUE_COLORIZE_DELTA]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rgb_hin_und_zurueck() {
+        for rgb in [[1.0, 0.0, 0.0], [0.2, 0.4, 0.8], [0.5, 0.5, 0.5], [0.9, 0.8, 0.1]] {
+            let back = mask_to_rgb(rgb_to_mask(rgb));
+            assert!((0..3).all(|k| (back[k] - rgb[k]).abs() < 1e-5), "{rgb:?} → {back:?}");
+        }
+    }
 
     #[test]
     fn standardfarbe_ist_grau() {

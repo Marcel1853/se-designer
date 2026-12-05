@@ -1,0 +1,17 @@
+# Fenster „Logs“: Mit ungesehenem Absturz (Testabsturz aus protokolle.sh) öffnet der Knopf die Abstürze; dann
+# Programm-Log mit Startzeile, MCP-Log mit den Aufrufen (Filter „Warnungen und Fehler“), Fehlerbericht.
+klick Logs
+bis Testabsturz
+dump abstürze.txt
+klick Programm
+bis gestartet (App)
+dump programm.txt
+klick MCP-Server
+bis Verbindung: protokoll-test
+wahl Warnungen und Fehler
+bis gibt_es_nicht
+dump mcp-fehler.txt
+klick Fehlerbericht erstellen
+bis Fehlerbericht gespeichert
+dump bericht.txt
+bis Idee vorschlagen

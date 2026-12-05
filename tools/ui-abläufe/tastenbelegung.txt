@@ -1,0 +1,26 @@
+# Tastenbelegung (Phase 36): Drehen auf Q umbelegen, im Editor wirkt Q und der Hinweis zeigt Q, Maus umstellen,
+# alles zurücksetzen.
+klick Tastenbelegung
+bis Alles auf Standard
+klick R
+bis Taste drücken
+taste q
+bis Drehen um Y
+klick Strg
+warte 300
+dump umbelegt.txt
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 1500
+wähle CubeBlock/LargeBlockArmorBlock
+bis Q/F/V dreht
+dump platzieren-vorher.txt
+taste q
+warte 300
+dump platzieren-q.txt
+taste Escape
+klick Tastenbelegung
+bis Alles auf Standard
+klick Standard wiederherstellen
+klick Umschalt
+dump zurück.txt

@@ -15,10 +15,15 @@ export interface Settings {
   freePlacement?: boolean;
   /** Eigene Ordnung der Blockauswahl (Phase 16) */
   paletteLayout?: unknown;
+  /** Tastenbelegung (Phase 36): nur Abweichungen vom Standard */
+  keymap?: unknown;
   /** Beim Start nach Updates suchen (null = ja) */
   checkUpdates?: boolean | null;
   /** Beim Start: off, open (letzte Blaupause öffnen), full (mit Verlauf); null = full */
   restoreSession?: "off" | "open" | "full" | null;
+  /** MCP-Server live in der App (HTTP auf 127.0.0.1) */
+  mcpEnabled?: boolean;
+  mcpPort?: number | null;
 }
 /** Art einer Blaupause: Raumschiff, Fahrzeug mit Rädern, Station (feste Basis) */
 export type BlueprintKind = "ship" | "rover" | "station";
@@ -155,6 +160,32 @@ export interface DefView {
   function: string;
 }
 
+/** Protokolle (Phase 38) */
+export interface LogChunk {
+  text: string;
+  offset: number;
+}
+
+export interface CrashReport {
+  name: string;
+  text: string;
+  seen: boolean;
+}
+
+export interface BugReport {
+  path: string;
+  text: string;
+}
+
+/** Zustand des MCP-Servers in der App */
+export interface McpStatus {
+  running: boolean;
+  port: number;
+  url: string;
+  error: string | null;
+  exe: string | null;
+}
+
 /** Arbeitsstand beim Start (Einstellung „Beim Start“) */
 export interface RestoredSession {
   blueprint: OpenedBlueprint;
@@ -225,6 +256,8 @@ export interface Dock {
 export interface ModuleEntry {
   id: string;
   name: string;
+  /** Anzeigename je Sprache (mitgelieferte Beispiele) */
+  names?: { de: string; en: string } | null;
   path: string;
   kind: ModuleKind;
   gridSize: "Large" | "Small";

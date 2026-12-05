@@ -14,6 +14,11 @@ Blueprint editor for **Space Engineers** – plan, view and edit ships, rovers a
 - **All terminal settings** of blocks, fill inventories, edit scripts.
 - **Areas** made visible: sensors, safe zones, drill mining range.
 - **Mods** are supported; DLC blocks only if you own the DLC.
+- **MCP server** for AI programs (e.g. Claude Code): an AI builds on the open blueprint while you watch – live, with
+  the same rules and undo, or without a window via `--mcp`
+  ([wiki](https://github.com/Marcel1853/se-designer/wiki/en-MCP-Server)).
+- **Your own key bindings** (keys and mouse) and a **fly mode** (W/A/S/D) to move through large stations.
+- **Logs and bug reports** built in: app log, AI call log, crash reports, one-click bug report.
 - English and German.
 
 ## Screenshots
@@ -60,7 +65,9 @@ Use *Settings → Remove SE Designer completely* to delete all program data, the
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome – please open an
-[issue](https://github.com/Marcel1853/se-designer/issues) or a pull request.
+[issue](https://github.com/Marcel1853/se-designer/issues) or a pull request. Inside the app, the **Logs** window has
+**Create bug report**, **Report on GitHub** and **Suggest an idea**. What changed: [changelog](CHANGELOG.en.md)
+([Deutsch](CHANGELOG.md)).
 
 ## Building
 
