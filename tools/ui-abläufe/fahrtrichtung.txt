@@ -1,0 +1,23 @@
+# Fahrtrichtung und Hauptcockpit (Phase 39): Testkopie mit zwei Cockpits in verschiedene Richtungen, keins
+# Hauptcockpit (Testkopie „Small Grid 2874“) → Hinweis. Pfeil aus/an, Hauptcockpit festlegen (Hinweis weg), Undo (Hinweis wieder da), „nicht mehr
+# zeigen“, Schalter in den Einstellungen wieder an.
+öffne private/blueprints/Small Grid 2874/bp.sbc
+bis geöffnet
+bis Wo ist vorne?
+dump hinweis.txt
+klick Fahrtrichtung
+klick Fahrtrichtung
+klick Als Hauptcockpit festlegen
+bis ist jetzt das Hauptcockpit
+ohne Wo ist vorne?
+taste ctrl+z
+bis Wo ist vorne?
+klick Diesen Hinweis nicht mehr zeigen
+ohne Wo ist vorne?
+klick Einstellungen
+bis Hinweis zeigen, wenn unklar ist
+dump einstellung.txt
+zeige Hinweis zeigen, wenn unklar ist
+klick Hinweis zeigen, wenn unklar ist
+klick Editor
+bis Wo ist vorne?

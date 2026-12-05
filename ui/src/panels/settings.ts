@@ -1,5 +1,6 @@
 // Einstellungen: Sprache (sofort, ohne Neustart) und Pfade.
 import { lodSetting } from "../viewport/lod";
+import { cockpitHintSetting } from "../editor/cockpit-hint";
 import { mcpBox } from "./settings-mcp";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { api } from "../api";
@@ -138,7 +139,7 @@ export class SettingsPanel {
       card(t("settings.language"), false, h("div", { class: "field" }, langSel),
         h("h3", {}, t("settings.sessionTitle")), this.sessionBox(s),
         h("h3", {}, t("settings.mcp.title")), mcpBox(s, this.onSave),
-        h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting()),
+        h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting(), cockpitHintSetting()),
       card(t("settings.paths"), false,
         h("p", { class: "hint" }, t("settings.pathsIntro")),
         field(t("settings.gameData"), gameInput, chooser(gameInput, false), detectedText(p.detected.gameData)),

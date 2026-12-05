@@ -1289,5 +1289,44 @@
     "ideaHint": "Suggest a new feature or improvement: opens the new-issue page on GitHub with a template. You submit it yourself.",
     "ideaTitle": "Idea: ",
     "ideaBody": "**SE Designer:** {{version}}\n\n**What should SE Designer be able to do?**\n\n\n**What do you need it for / how would you use it?**\n\n\n**How does it work in the game (if it exists there)?**\n"
+  },
+  "cockpitHint": {
+    "title": "Which way is forward?",
+    "text": "{{n}} cockpits face different directions and none is marked as main cockpit. The physics uses “{{name}}” ({{dir}}) as forward – only because it comes first in the file. The game may see it differently. Best set a main cockpit.",
+    "pick": "Choose cockpit",
+    "show": "Show",
+    "showHint": "Select the cockpit and move the camera to it",
+    "setMain": "Set as main cockpit",
+    "done": "“{{name}}” is now the main cockpit (“Main cockpit” checked, removed from the others).",
+    "never": "Don't show this hint again",
+    "close": "Close (until the next blueprint)",
+    "setting": "Show a hint when it is unclear which way is forward",
+    "settingHint": "Appears in the editor when several cockpits face different directions and none is the main cockpit.",
+    "arrow": "Heading",
+    "arrowHint": "Arrow on the build pad on/off: shows what the physics treats as forward (main cockpit, otherwise first cockpit)",
+    "front": "FORWARD",
+    "gridAxis": "no cockpit – grid axis",
+    "dir": {
+      "front": "forward",
+      "back": "backward",
+      "left": "left",
+      "right": "right",
+      "up": "up",
+      "down": "down"
+    }
+  },
+  "align": {
+    "hint": "What the view's up and forward follow. Automatic: main cockpit if set, otherwise the largest grid. Only the view turns, the file stays unchanged.",
+    "auto": "Align: automatic",
+    "largest": "Align: largest grid",
+    "cockpit": "Align: cockpit",
+    "first": "Align: first grid"
+  },
+  "mainGrid": {
+    "set": "Make main",
+    "setHint": "Set “{{name}}” as main grid: move it to the first place of the blueprint. Station/ship and the size in the list follow it. Everything attached stays.",
+    "isMain": "Main grid",
+    "isMainHint": "The first grid is the blueprint's main grid",
+    "done": "“{{name}}” is now the main grid. Use “Save as” to store it as a new blueprint – “Save” would overwrite the original."
   }
 }

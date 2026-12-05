@@ -109,7 +109,7 @@ export abstract class ViewportCamera extends ViewportState {
       return { grid: gi, block: hit.instanceId, normal, cell };
     }
     // Boden nur in einer leeren Blaupause: sonst entstünden lose, nicht verbundene Blöcke
-    if (this.ground && this.grids[0] && this.grids[0].blockCount === 0) {
+    if (this.ground && this.grids[0] && this.grids[0].blockCount === 0 && this.align?.isGrid0) {
       const cm = this.grids[0].cellM;
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(this.groundY + 0.5) * cm);
       const p = ray.ray.intersectPlane(plane, new THREE.Vector3());

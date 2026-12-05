@@ -2,6 +2,31 @@
 
 [English](CHANGELOG.md) · Deutsch
 
+## 0.25.0 – Fahrtrichtung, Ansicht ausrichten, Hauptgrid (05.12.2026)
+
+### Fahrtrichtung und Hauptcockpit
+- Knopf **Fahrtrichtung**: Hologramm-Pfeil auf dem Bauplatz zeigt, wo für die Physik vorne ist (Hauptcockpit, sonst
+  erstes Cockpit).
+- Schauen mehrere Cockpits in verschiedene Richtungen und keins ist Hauptcockpit, weist ein Hinweis darauf hin. Von dort
+  lässt sich das Hauptcockpit direkt festlegen. Der Hinweis ist abschaltbar (auch in den Einstellungen).
+- Passagiersitze und andere Sitze ohne Steuerung bestimmen nicht mehr, wo vorne ist.
+
+### Ansicht ausrichten
+- Blaupausen mit mehreren Grids stehen nicht mehr hochkant: Die Ansicht richtet sich jetzt automatisch nach dem
+  Hauptcockpit bzw. dem größten Grid statt nach dem ersten Grid der Datei. Umstellbar in der Werkzeugleiste
+  (automatisch, größtes Grid, Cockpit, erstes Grid). Nur die Ansicht dreht sich, die Datei bleibt unverändert.
+
+### Hauptgrid festlegen
+- Unter **Grids** lässt sich jedes Grid **als Hauptgrid** (erstes Grid) festlegen, z. B. die Station statt eines kleinen
+  Schiffs. Alles Angeschlossene bleibt erhalten. Danach öffnet sich „Speichern unter“ mit seinem Namen, das Original
+  bleibt unverändert.
+- Die Blaupausen-Liste richtet die Größe (Large/Small) jetzt nach dem Hauptgrid, wie schon „Station“. Weitere Größen
+  stehen in Klammern, z. B. „Large (+ Small)“.
+
+### Behoben
+- Beim Öffnen einer anderen Blaupause blieben die Maße der vorherigen stehen.
+- Nach einem Sprachwechsel standen die Blocknamen in der Schnellleiste noch in der alten Sprache.
+
 ## 0.24.0 – KI-Anbindung, Tastenbelegung, Flugmodus, Logs (05.12.2026)
 
 ### KI-Programme (MCP-Server)

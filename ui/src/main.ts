@@ -188,7 +188,7 @@ async function start(): Promise<void> {
     renderShell();
     catalog.render();
     blueprints.render();
-    editor.render();
+    editor.languageChanged();
     mods.render();
     settingsPanel.render();
     keymapPanel.render();

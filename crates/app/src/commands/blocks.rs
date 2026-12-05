@@ -170,3 +170,9 @@ pub fn set_terminal_value(state: tauri::State<AppState>, selection: Vec<(usize, 
     let first: Vec<usize> = selection.first().map(|(_, b)| b.clone()).unwrap_or_default();
     with_bp(&state, |bp, cat, _| bp.set_terminal_value(cat, &selection, &field, component.as_deref(), &value).map(|_| EditResult { blocks: first.clone(), ..Default::default() }))
 }
+
+/// Hauptcockpit festlegen, bei den anderen den Haken entfernen (Phase 39)
+#[tauri::command]
+pub fn set_main_cockpit(state: tauri::State<AppState>, grid: usize, block: usize) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| bp.set_main_cockpit(grid, block).map(|_| EditResult { blocks: vec![block], ..Default::default() }))
+}

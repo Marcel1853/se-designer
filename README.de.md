@@ -14,7 +14,26 @@ bearbeiten. [English](README.md)
 - **Alle Terminal-Einstellungen** der Blöcke, Inventare befüllen, Skripte bearbeiten.
 - **Wirkbereiche** sichtbar: Sensor, Safe Zone, Abbaubereich der Bohrer.
 - **Mods** werden unterstützt; DLC-Blöcke nur, wenn du das DLC besitzt.
+- **MCP-Server** für KI-Programme (z. B. Claude Code): Eine KI baut an der offenen Blaupause, während du zusiehst –
+  live, mit denselben Regeln und Rückgängig, oder ohne Fenster über `--mcp`
+  ([Wiki](https://github.com/Marcel1853/se-designer/wiki/MCP-Server)).
+- **Eigene Tastenbelegung** (Tasten und Maus) und ein **Flugmodus** (W/A/S/D), um durch große Stationen zu fliegen.
+- **Logs und Fehlerberichte** eingebaut: Programm-Log, Log der KI-Aufrufe, Absturzberichte, Fehlerbericht mit einem Klick.
+- **Wo ist vorne?** Ein Fahrtrichtungspfeil zeigt, was die Physik als vorne nimmt; ein Hinweis hilft, das Hauptcockpit
+  festzulegen.
+- **Die Ansicht richtet sich aus** – nach dem Hauptcockpit oder dem größten Grid, damit Stationen mit angedockten
+  Schiffen waagerecht liegen. Jedes Grid lässt sich als **Hauptgrid** festlegen und als neue Blaupause speichern.
 - Deutsch und Englisch.
+
+## Über dieses Projekt
+
+SE Designer ist **KI-generiert** – „Vibe-Coding“: Ich beschreibe, was das Programm können soll, und den Code schreibt
+eine KI (Claude Code). Jede Funktion teste ich selbst, im Programm und im Spiel, und melde zurück, was noch nicht geht.
+
+Das Ziel ist einfach ein Programm, das schön funktioniert. **Keine Statistiken, kein Tracking:** SE Designer schickt
+nichts über dich oder deine Blaupausen irgendwohin. Online geht es nur für die Update-Prüfung beim Start (GitHub,
+abschaltbar) und wenn du selbst einen Knopf dafür drückst: Mod-Namen aus dem Steam-Workshop holen (gesendet werden nur
+die Workshop-IDs), ein Update herunterladen oder eine Fehlermeldung bzw. Idee auf GitHub öffnen.
 
 ## Bilder
 

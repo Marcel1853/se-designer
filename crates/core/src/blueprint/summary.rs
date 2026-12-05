@@ -13,6 +13,8 @@ pub struct BpSummary {
     pub grids: usize,
     pub large: bool,
     pub small: bool,
+    /// Größe des Hauptgrids (des ersten), danach richtet sich der Größenfilter (Phase 41)
+    pub main_size: Option<GridSize>,
     /// Hauptgrid (das erste) ist statisch (Station)
     pub is_static: bool,
     pub blocks: usize,
@@ -39,6 +41,7 @@ pub fn summarize(bp: &Blueprint, cat: &Catalog) -> BpSummary {
         grids: bp.grids.len(),
         large: bp.grids.iter().any(|g| g.grid_size == GridSize::Large),
         small: bp.grids.iter().any(|g| g.grid_size == GridSize::Small),
+        main_size: bp.grids.first().map(|g| g.grid_size),
         is_static: bp.grids.first().is_some_and(|g| g.is_static),
         blocks,
         dlcs: dlcs.into_iter().collect(),

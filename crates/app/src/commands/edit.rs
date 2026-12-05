@@ -128,6 +128,12 @@ pub fn set_grid_static(state: tauri::State<AppState>, grid: usize, on: bool) -> 
     with_bp(&state, |bp, _, _| bp.set_static(grid, on).map(|_| EditResult::default()))
 }
 
+/// Grid an die erste Stelle setzen: Hauptgrid der Blaupause (Phase 41), ein Undo-Schritt
+#[tauri::command]
+pub fn set_main_grid(state: tauri::State<AppState>, grid: usize) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| bp.set_main_grid(grid).map(|_| EditResult::default()))
+}
+
 #[tauri::command]
 pub fn edit_place(state: tauri::State<AppState>, grid: usize, blocks: Vec<NewBlock>, symmetric: Option<bool>) -> CmdResult<EditResponse> {
     with_bp(&state, |bp, cat, rules| {

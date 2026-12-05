@@ -65,6 +65,27 @@ Wählst du einen einzelnen Block aus, zeigt die Ansicht seinen Wirkbereich: Sens
 (Sendereichweite), Erzdetektor, Schwerkraftgenerator (Quader oder Kugel) und Geschützturm (Zielreichweite). Große
 Bereiche (Antenne bis 50 km) siehst du erst, wenn du herauszoomst.
 
+## Ansicht ausrichten
+
+Die Auswahl **Ausrichten** in der Werkzeugleiste legt fest, wonach sich oben und vorn der Ansicht richten:
+
+- **automatisch** (Standard): nach dem Hauptcockpit, wenn eins gesetzt ist, sonst nach dem größten Grid. So liegen
+  Stationen mit angedockten Schiffen waagerecht, auch wenn das erste Grid in der Datei schräg hängt.
+- **größtes Grid**, **Cockpit** (das Cockpit, das für die Physik vorne bestimmt: sein Blick ist vorn, sein Oben ist
+  oben) oder **erstes Grid** (wie früher).
+
+Nur die Ansicht dreht sich, die Datei bleibt unverändert. Die Wahl bleibt über Neustarts erhalten.
+
+## Hauptgrid festlegen
+
+Das erste Grid ist das **Hauptgrid** der Blaupause. Danach richten sich „Station“ oder „Schiff“ und die Größe in der
+Blaupausen-Liste. Hängt zum Beispiel ein kleines Schiff vorne und die Station dahinter, kann man die Station nach vorn
+holen: Rechts unter **Grids** beim gewünschten Grid **Als Hauptgrid** klicken. Alles Angeschlossene (Rotoren,
+Verbinder, angedockte Schiffe) bleibt erhalten, Strg+Z nimmt es zurück.
+
+Danach öffnet sich **Speichern unter** mit dem Namen des neuen Hauptgrids: So entsteht eine neue Blaupause, das Original
+bleibt unverändert. (Einfaches **Speichern** würde das Original überschreiben – mit Sicherung.)
+
 ## Tasten und Maus (Blender-Steuerung)
 
 Das ist die Standardbelegung. Im Reiter **Tastenbelegung** lässt sich jede Aktion umbelegen (bis zu zwei Tasten,

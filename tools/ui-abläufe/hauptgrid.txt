@@ -1,0 +1,15 @@
+# Hauptgrid festlegen (Phase 41): In „Small Grid 2874“ ist ein kleiner Miner das erste Grid. „Crazy Station“ als
+# Hauptgrid → steht an erster Stelle, Blaupause gilt als Station, „Speichern unter“ öffnet sich mit ihrem Namen.
+# Strg+Z stellt die alte Reihenfolge her. Gespeichert wird nichts.
+öffne private/blueprints/Small Grid 2874/bp.sbc
+bis geöffnet
+klick Grids (12)
+bis 1. Small Grid 2874
+klick „Crazy Station“ als Hauptgrid
+bis ist jetzt das Hauptgrid
+bis 1. Crazy Station
+bis 2. Small Grid 2874
+dump hauptgrid.txt
+klick Abbrechen
+taste ctrl+z
+bis 1. Small Grid 2874

@@ -2,6 +2,30 @@
 
 English · [Deutsch](CHANGELOG.de.md)
 
+## 0.25.0 – Heading, view alignment, main grid (2026-12-05)
+
+### Heading and main cockpit
+- **Heading** button: a hologram arrow on the build pad shows which way is forward for the physics (main cockpit,
+  otherwise the first cockpit).
+- If several cockpits face different directions and none is the main cockpit, a hint points this out. The main cockpit
+  can be set right from there. The hint can be turned off (also in the settings).
+- Passenger seats and other seats without ship control no longer decide which way is forward.
+
+### Align the view
+- Blueprints with several grids no longer stand on end: the view now follows the main cockpit or the largest grid
+  instead of the first grid in the file. Selectable in the toolbar (automatic, largest grid, cockpit, first grid). Only
+  the view turns, the file stays unchanged.
+
+### Set the main grid
+- Under **Grids**, any grid can be made the **main grid** (first grid), e.g. the station instead of a small ship.
+  Everything attached stays. Afterwards “Save as” opens with its name, leaving the original unchanged.
+- The blueprint list now takes the size (Large/Small) from the main grid, as it already did for “station”. Other sizes
+  are shown in brackets, e.g. “Large (+ Small)”.
+
+### Fixed
+- After opening another blueprint, the dimensions of the previous one stayed on screen.
+- After switching the language, the block names in the hotbar stayed in the old language.
+
 ## 0.24.0 – AI integration, key bindings, fly mode, logs (2026-12-05)
 
 ### AI programs (MCP server)

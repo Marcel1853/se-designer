@@ -59,6 +59,27 @@ When you select a single block, the view shows its range: sensor, safe zone, dri
 range), ore detector, gravity generator (box or sphere) and turret (targeting range). Large ranges (antennas up to
 50 km) only show up when you zoom out.
 
+## Align the view
+
+The **Align** choice in the toolbar decides what the view's up and forward follow:
+
+- **automatic** (default): the main cockpit if one is set, otherwise the largest grid. Stations with docked ships lie
+  flat even if the first grid in the file is tilted.
+- **largest grid**, **cockpit** (the cockpit that decides forward for the physics: it looks forward, its top is up) or
+  **first grid** (as before).
+
+Only the view turns, the file stays unchanged. The choice is kept across restarts.
+
+## Set the main grid
+
+The first grid is the blueprint's **main grid**. Station or ship and the size in the blueprint list follow it. If, for
+example, a small ship comes first and the station after it, you can bring the station to the front: on the right under
+**Grids**, click **Make main** on the grid you want. Everything attached (rotors, connectors, docked ships) stays;
+Ctrl+Z undoes it.
+
+Afterwards **Save as** opens with the new main grid's name, creating a new blueprint and leaving the original
+unchanged. (Plain **Save** would overwrite the original – with a backup.)
+
 ## Keys and mouse (Blender controls)
 
 These are the defaults. The **Key bindings** tab lets you rebind every action (up to two keys, duplicates are marked

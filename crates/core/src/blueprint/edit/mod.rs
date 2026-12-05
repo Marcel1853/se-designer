@@ -18,6 +18,7 @@ mod terminal;
 mod wheels;
 mod tops;
 mod merge;
+mod main_grid;
 mod xmlgen;
 
 pub use history::History;

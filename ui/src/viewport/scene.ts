@@ -95,7 +95,7 @@ export class Viewport extends ViewportCamera {
   viewCanvas(): HTMLCanvasElement {
     // Hilfen (Gitter, Rahmen, Vorschau, Markierungen) nicht ins Bild
     const helpers: THREE.Object3D[] = [this.ghost, this.overlay, this.dockGroup, this.physGroup, this.symGroup, this.symPreview,
-      this.cutGroup, this.stepArrows, this.areaGroup, this.frameGroup, ...(this.ground ? [this.ground] : [])];
+      this.cutGroup, this.stepArrows, this.areaGroup, this.frameGroup, this.heading.group, ...(this.ground ? [this.ground] : [])];
     const was = helpers.map((o) => o.visible);
     helpers.forEach((o) => { o.visible = false; });
     this.renderer.render(this.scene, this.activeCamera());

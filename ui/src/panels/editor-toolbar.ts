@@ -1,16 +1,23 @@
 // Werkzeugleiste des Editors: Datei, Undo, Werkzeuge, Bearbeiten, Spiegeln, Ansicht und Anzeige-Schalter.
 import { clear, h } from "../dom";
 import type { CutPanel } from "../editor/cut-panel";
+import type { CockpitHint } from "../editor/cockpit-hint";
 import type { Editor } from "../editor/editor";
 import { icon } from "../editor/ui-icons";
 import { t } from "../i18n";
 import type { Viewport } from "../viewport/scene";
+import { ALIGN_MODES, type AlignMode } from "../viewport/align";
+import { getPref, setPref } from "../editor/view-prefs";
 import { short } from "../keymap";
+
+const ALIGN_KEY = "se-align";
 
 export interface ToolbarHost {
   editor: Editor;
   viewport: Viewport;
   cutPanel: CutPanel;
+  /** Fahrtrichtung und Hauptcockpit-Hinweis (Phase 39) */
+  cockpitHint: CockpitHint;
   /** Station: Flammen und Schwerpunkt ausblenden */
   station: () => boolean;
   physOverlay: () => boolean;
@@ -31,13 +38,31 @@ export interface ToolbarHost {
 export class EditorToolbar {
   readonly el = h("div", { class: "ed-toolbar" });
   private saveAsOpen = false;
+  /** vorgeschlagener Name (z. B. neues Hauptgrid) */
+  private saveAsName: string | null = null;
   private mirrorAxis = 0;
 
-  constructor(private c: ToolbarHost) {}
+  constructor(private c: ToolbarHost) {
+    const a = getPref(ALIGN_KEY) as AlignMode | null;
+    if (a && ALIGN_MODES.includes(a)) c.viewport.setAlignMode(a);
+  }
+
+  /** Ausrichtung der Ansicht (Phase 40): wonach sich oben/vorn richtet */
+  private alignSelect(disabled: boolean): HTMLElement {
+    const vp = this.c.viewport;
+    const sel = h("select", { class: "tb-select", title: t("align.hint"), disabled },
+      ...ALIGN_MODES.map((m) => h("option", { value: m, selected: m === vp.alignModeValue }, t(`align.${m}`))));
+    sel.addEventListener("change", () => {
+      vp.setAlignMode(sel.value as AlignMode);
+      setPref(ALIGN_KEY, sel.value);
+    });
+    return sel;
+  }
 
   /** „Speichern unter“ aufklappen (Strg+S bei schreibgeschützter Blaupause) */
-  openSaveAs(): void {
+  openSaveAs(name: string | null = null): void {
     this.saveAsOpen = true;
+    this.saveAsName = name;
     this.render();
   }
 
@@ -57,9 +82,9 @@ export class EditorToolbar {
     const hasSel = ed.selectedCount() > 0;
 
     const saveAs = h("div", { class: "tb-pop-wrap" },
-      btn("saveAs", t("blueprints.saveAs"), () => { this.saveAsOpen = !this.saveAsOpen; this.render(); }, { disabled: none }));
+      btn("saveAs", t("blueprints.saveAs"), () => { this.saveAsOpen = !this.saveAsOpen; this.saveAsName = null; this.render(); }, { disabled: none }));
     if (this.saveAsOpen && bp) {
-      const name = h("input", { type: "text", value: bp.path ? `${bp.name} (SE Designer)` : bp.name });
+      const name = h("input", { type: "text", value: this.saveAsName ?? (bp.path ? `${bp.name} (SE Designer)` : bp.name) });
       const ok = () => { this.saveAsOpen = false; c.saveAs(name.value); };
       name.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); if (e.key === "Escape") { this.saveAsOpen = false; this.render(); } });
       saveAs.append(h("div", { class: "tb-pop" },
@@ -112,6 +137,9 @@ export class EditorToolbar {
           onclick: () => { vp.toggleOrtho(); this.render(); } }, t("editor.orthoShort")),
         h("button", { class: `tb-btn text${vp.frameEnabled ? " active" : ""}`, title: t("editor.frameHint"), disabled: none,
           onclick: () => { vp.setFrame(!vp.frameEnabled); this.render(); } }, t("editor.frame")),
+        h("button", { class: `tb-btn text${c.cockpitHint.arrowEnabled ? " active" : ""}`, title: t("cockpitHint.arrowHint"), disabled: none,
+          onclick: () => { c.cockpitHint.toggleArrow(); this.render(); } }, t("cockpitHint.arrow")),
+        this.alignSelect(none),
         btn("fit", `${t("blueprints.fit")} (Pos1)`, () => vp.fitAll(), { disabled: none }),
         btn("place", t("editor.modelsHint"), () => {
           const on = !vp.modelsEnabled;

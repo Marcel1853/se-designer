@@ -57,6 +57,8 @@ export const api = {
   readImage: (path: string) => invoke<string>("read_image", { path }),
   /** Grid fest (Station) bzw. beweglich machen */
   setGridStatic: (grid: number, on: boolean) => invoke<EditResponse>("set_grid_static", { grid, on }),
+  /** Grid an die erste Stelle setzen (Hauptgrid) */
+  setMainGrid: (grid: number) => invoke<EditResponse>("set_main_grid", { grid }),
   editPlace: (grid: number, blocks: NewBlock[], symmetric = false) => invoke<EditResponse>("edit_place", { grid, blocks, symmetric }),
   editRemove: (selection: Array<[number, number[]]>, symmetric = false) => invoke<EditResponse>("edit_remove", { selection, symmetric }),
   editSymmetry: (grid: number, axis: number, plane: SymPlane | null) => invoke<EditResponse>("edit_symmetry", { grid, axis, plane }),
@@ -87,6 +89,8 @@ export const api = {
   physicsOptions: () => invoke<{ planets: PlanetOption[]; items: ItemOption[] }>("physics_options"),
   analyzeFlight: (input: FlightInput) => invoke<FlightReport>("analyze_flight", { input }),
   physicsLinks: () => invoke<PhysicsLinks>("physics_links"),
+  /** Hauptcockpit festlegen, bei den anderen den Haken entfernen */
+  setMainCockpit: (grid: number, block: number) => invoke<EditResponse>("set_main_cockpit", { grid, block }),
   attachTop: (grid: number, block: number) => invoke<EditResponse>("attach_top", { grid, block }),
   detachTop: (grid: number, block: number) => invoke<EditResponse>("detach_top", { grid, block }),
   splitBlocks: (grid: number, blocks: number[]) => invoke<EditResponse>("split_blocks", { grid, blocks }),
