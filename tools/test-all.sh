@@ -24,6 +24,7 @@ run() {
 
 run tests "Rust-Tests (se-core, mit echten Spieldaten)" cargo test -q -p se-core
 grep -h "test result" "$OUT/tests.log" | awk '{p+=$4; f+=$6} END {print "       " p " bestanden, " f " fehlgeschlagen"}'
+run mcp "MCP-Server (KI baut ein Schiff über JSON-RPC)" cargo test -q -p se-mcp
 run clippy "Clippy (Warnungen = Fehler)" cargo clippy -q --workspace --all-targets -- -D warnings
 run i18n "Sprachdateien de/en" tools/i18n-check.sh
 run tsc "TypeScript-Typprüfung" npm run -s typecheck
@@ -68,6 +69,10 @@ case " $* " in *" --ui "*)
     done
     run sitzung "Oberfläche: Arbeitsstand über Neustart" tools/sitzung.sh "$OUT/sitzung"
     tail -2 "$OUT/sitzung.log" | sed 's/^/       /'
+    run mcplive "Oberfläche: MCP-Server live (KI ändert, Ansicht folgt, Strg+Z)" tools/mcp-live.sh "$OUT/mcplive"
+    tail -1 "$OUT/mcplive.log" | sed 's/^/       /'
+    run protokolle "Oberfläche: Protokolle (Log-Dateien, MCP-Log, Absturzbericht, Fenster Logs, Fehlerbericht)" tools/protokolle.sh "$OUT/protokolle" --ui
+    tail -1 "$OUT/protokolle.log" | sed 's/^/       /'
   fi
 esac
 exit $failed

@@ -25,9 +25,14 @@ gespeichert, gilt die Datei, und die Statuszeile sagt das. Unter **Einstellungen
 
 Eigene Teile wiederverwenden: Blöcke auswählen, Rechtsklick → **Als Baustein speichern …**, Name und Art wählen. Unten
 schaltet **Bausteine** die Leiste um: Karte anklicken, dann dockt der orange Andockpunkt an der Fläche unter der Maus an
-(Tab: anderer Punkt, R/F/V: drehen, Klick: einsetzen). Rechtsklick auf eine Karte öffnet den Baustein zum Bearbeiten –
+(R/F/V: drehen – angedockt wird dann der Punkt, der zur Fläche zeigt; Tab: anderer Punkt, D: Andocken aus und frei an
+die Fläche setzen; Klick: einsetzen). Rechtsklick auf eine Karte öffnet den Baustein zum Bearbeiten –
 dort setzt ein Rechtsklick auf eine Fläche einen Andockpunkt oder entfernt ihn. Bausteine sind normale Blaupausen und
 liegen im Datenordner von SE Designer (`bausteine/`).
+
+„Als Baustein speichern …“ ist ausgegraut, solange nichts ausgewählt ist oder die Auswahl auf mehreren Grids liegt.
+Also zuerst auswählen (Klick, Umschalt+Klick, Rahmen ziehen oder Strg+A), dann mit Rechtsklick auf einen ausgewählten
+Block das Menü öffnen.
 
 ## Ansicht nach Funktion
 
@@ -62,6 +67,10 @@ Bereiche (Antenne bis 50 km) siehst du erst, wenn du herauszoomst.
 
 ## Tasten und Maus (Blender-Steuerung)
 
+Das ist die Standardbelegung. Im Reiter **Tastenbelegung** lässt sich jede Aktion umbelegen (bis zu zwei Tasten,
+Doppelbelegungen werden rot markiert), dazu die Maus: Verschieben und Zoomen mit Umschalt oder Strg + mittlerer Taste
+tauschen, Alt + links ein- oder ausschalten. Die Hinweise im Editor zeigen immer die aktuelle Belegung.
+
 | Taste | Wirkung |
 |---|---|
 | Mittlere Maustaste / Alt + links | Ansicht drehen |
@@ -80,7 +89,9 @@ Bereiche (Antenne bis 50 km) siehst du erst, wenn du herauszoomst.
 | Ziffernblock 1 / 3 / 7 / 5 | vorne / rechts / oben / orthografisch |
 | Ziffernblock 2 / 4 / 6 / 8, 9, + / − | in 15°-Schritten drehen, Gegenseite, zoomen |
 | Pos1 | alles zeigen |
+| Umschalt + Leertaste | **Flugmodus**: W/A/S/D fliegen, Leertaste/C hoch/runter, Maus schaut, Umschalt schneller, Mausrad = Geschwindigkeit; Klick, Enter oder nochmal Umschalt + Leertaste bleibt dort, Esc/Rechtsklick springt zurück |
 | Strg + S | speichern (vorher wird eine Sicherung angelegt) |
+| Tab / Umschalt + Tab, D | Baustein einsetzen: nächster / vorheriger Andockpunkt, Andocken an/aus |
 
 ## Ins Innere schauen
 

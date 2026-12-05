@@ -5,6 +5,7 @@ import type { Editor } from "../editor/editor";
 import { icon } from "../editor/ui-icons";
 import { t } from "../i18n";
 import type { Viewport } from "../viewport/scene";
+import { short } from "../keymap";
 
 export interface ToolbarHost {
   editor: Editor;
@@ -80,8 +81,8 @@ export class EditorToolbar {
         saveAs),
       sep(),
       h("div", { class: "tb-group" },
-        btn("undo", t("editor.undo"), () => void ed.undo(), { disabled: !bp?.canUndo }),
-        btn("redo", t("editor.redo"), () => void ed.redo(), { disabled: !bp?.canRedo })),
+        btn("undo", t("editor.undo", { key: short("undo") }), () => void ed.undo(), { disabled: !bp?.canUndo }),
+        btn("redo", t("editor.redo", { key: short("redo") }), () => void ed.redo(), { disabled: !bp?.canRedo })),
       sep(),
       h("div", { class: "tb-group" },
         btn("select", `${t("editor.toolSelect")} (Esc)`, () => ed.cancel(), { active: ed.mode === "select", disabled: none }),

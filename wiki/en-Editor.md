@@ -21,9 +21,12 @@ file was changed elsewhere in the meantime, e.g. saved in the game, the file win
 ## Modules
 
 Reuse your own parts: select blocks, right-click → **Save as module …**, pick a name and kind. At the bottom,
-**Modules** switches the bar: click a card and the orange docking point docks to the face under the mouse (Tab: another
-point, R/F/V: rotate, click: place). Right-click a card to open the module for editing – there, right-clicking a face
+**Modules** switches the bar: click a card and the orange docking point docks to the face under the mouse (R/F/V: rotate –
+the point then facing the face docks; Tab: another point, D: docking off, place freely; click: place). Right-click a card to open the module for editing – there, right-clicking a face
 sets or removes a docking point. Modules are normal blueprints stored in SE Designer's data folder (`bausteine/`).
+
+“Save as module …” is greyed out while nothing is selected or the selection spans several grids. So select first
+(click, Shift+click, drag a box or Ctrl+A), then right-click one of the selected blocks.
 
 ## View by function
 
@@ -58,6 +61,10 @@ range), ore detector, gravity generator (box or sphere) and turret (targeting ra
 
 ## Keys and mouse (Blender controls)
 
+These are the defaults. The **Key bindings** tab lets you rebind every action (up to two keys, duplicates are marked
+red) and the mouse: swap pan and zoom between Shift and Ctrl + middle button, turn Alt + left on or off. Hints in the
+editor always show the current bindings.
+
 | Key | Action |
 |---|---|
 | Middle mouse / Alt + left | rotate view |
@@ -76,7 +83,9 @@ range), ore detector, gravity generator (box or sphere) and turret (targeting ra
 | Numpad 1 / 3 / 7 / 5 | front / right / top / orthographic |
 | Numpad 2 / 4 / 6 / 8, 9, + / − | rotate in 15° steps, opposite side, zoom |
 | Home | show all |
+| Shift + Space | **Fly mode**: W/A/S/D fly, Space/C up/down, mouse looks, Shift faster, wheel = speed; click, Enter or Shift + Space again stays there, Esc/right-click jumps back |
 | Ctrl + S | save (a backup is made first) |
+| Tab / Shift + Tab, D | placing a module: next / previous docking point, docking on/off |
 
 ## Look inside
 

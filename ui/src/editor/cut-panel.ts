@@ -6,6 +6,7 @@ import { fmtNumber, t } from "../i18n";
 import { testHooks } from "../testing";
 import { cutRange, type Cut, type CutMode } from "../viewport/cut";
 import type { Viewport } from "../viewport/scene";
+import { short } from "../keymap";
 
 const AXES = ["X", "Y", "Z"];
 const MODES: CutMode[] = ["above", "below", "only"];
@@ -115,17 +116,17 @@ export class CutPanel {
     });
     this.el.append(
       h("div", { class: "cut-head" }, h("span", {}, t("cut.title")),
-        h("button", { class: "cut-off", title: "H", onclick: () => this.off() }, t("cut.showAll"))),
+        h("button", { class: "cut-off", title: short("cutToggle"), onclick: () => this.off() }, t("cut.showAll"))),
       grids.length > 1 ? gridSel : "",
       h("div", { class: "cut-row" }, axes, mode),
       h("div", { class: "cut-row" },
-        h("button", { title: t("cut.down"), onclick: () => this.step(-1) }, "−"), num,
-        h("button", { title: t("cut.up"), onclick: () => this.step(1) }, "+"),
+        h("button", { title: t("cut.down", { key: short("cutDown") }), onclick: () => this.step(-1) }, "−"), num,
+        h("button", { title: t("cut.up", { key: short("cutUp") }), onclick: () => this.step(1) }, "+"),
         h("span", { class: "hint small" }, `${fmtNumber(lo, 0)} … ${fmtNumber(hi, 0)}`)),
       slider,
       h("label", { class: "check" }, ghost, t("cut.ghost")),
       hiddenEl,
-      h("div", { class: "hint small" }, t("cut.keys")),
+      h("div", { class: "hint small" }, t("cut.keys", { toggle: short("cutToggle"), up: short("cutUp"), down: short("cutDown") })),
     );
   }
 }

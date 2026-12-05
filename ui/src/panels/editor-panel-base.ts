@@ -22,6 +22,8 @@ import { PhysicsPanel } from "../editor/physics";
 import { buildLegend, buildPhysOverlay } from "../viewport/phys-overlay";
 import { lang, t } from "../i18n";
 import { Viewport, type Hit } from "../viewport/scene";
+import { actionFor } from "../keymap";
+import { moveAction } from "../editor/editor-keys";
 
 export interface DlcContext {
   /** null = DLCs noch nicht festgelegt */
@@ -227,33 +229,19 @@ export abstract class EditorPanelBase {
         if ((this.modules.showing ? this.modules.bar : this.palette).pickCard(Number(e.key) - 1)) e.preventDefault();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        this.toggleSide(e.shiftKey ? "right" : "left");
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
-        e.preventDefault();
-        void this.newDialog();
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        void this.save();
-        return;
-      }
-      // Ins Innere schauen: H an/aus, Bild↑/↓ verschiebt die Ebene (mit Umschalt auch bei Auswahl)
-      if (e.key.toLowerCase() === "h" && !e.ctrlKey && !e.altKey && !e.metaKey && this.editor.bp) {
-        this.cutPanel.toggle(this.editor.singleGrid() ?? 0);
+      // Belegung aus dem Reiter „Tastenbelegung“
+      const act = actionFor(e, ["toggleLeft", "toggleRight", "newBlueprint", "save", "cutToggle", "cutUp", "cutDown", "paint"]);
+      if (act === "toggleLeft" || act === "toggleRight") { e.preventDefault(); this.toggleSide(act === "toggleRight" ? "right" : "left"); return; }
+      if (act === "newBlueprint") { e.preventDefault(); void this.newDialog(); return; }
+      if (act === "save") { e.preventDefault(); void this.save(); return; }
+      // Ins Innere schauen: an/aus, Ebene höher/tiefer (Auswahl verschieben hat Vorrang, wenn dieselbe Taste)
+      if (act === "cutToggle" && this.editor.bp) { this.cutPanel.toggle(this.editor.singleGrid() ?? 0); e.preventDefault(); return; }
+      if ((act === "cutUp" || act === "cutDown") && this.cutPanel.active && !moveAction(this.editor, e)) {
+        this.cutPanel.step(act === "cutUp" ? 1 : -1);
         e.preventDefault();
         return;
       }
-      if ((e.key === "PageUp" || e.key === "PageDown") && this.cutPanel.active && (e.shiftKey || this.editor.selectedCount() === 0)) {
-        this.cutPanel.step(e.key === "PageUp" ? 1 : -1);
-        e.preventDefault();
-        return;
-      }
-      if ((e.key === "p" || e.key === "P") && !e.ctrlKey && this.editor.bp) { this.editor.startPaint(); e.preventDefault(); return; }
+      if (act === "paint" && this.editor.bp) { this.editor.startPaint(); e.preventDefault(); return; }
       if (this.editor.handleKey(e)) e.preventDefault();
     });
   }

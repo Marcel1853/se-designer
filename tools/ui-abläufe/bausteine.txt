@@ -19,3 +19,9 @@ warte 800
 taste Tab
 bis Andockpunkt 2/
 dump einsetzen.txt
+# Andocken aus (D): frei an die Fläche, wieder an
+taste d
+bis Frei an die Fläche
+taste d
+bis Andockpunkt
+dump andocken.txt

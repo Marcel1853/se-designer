@@ -4,6 +4,10 @@ import { api, MODULE_KINDS, type ModuleEntry, type ModuleKind } from "../api";
 import { h } from "../dom";
 import { fmtNumber, fmtUnit, lang, t } from "../i18n";
 import { showMenu } from "./context-menu";
+import { hintKeys } from "../keymap";
+
+/** Anzeigename: bei mitgelieferten Beispielen je Sprache */
+const label = (m: ModuleEntry): string => m.names?.[lang()] ?? m.name;
 
 export const MODULE_GLYPH: Record<ModuleKind, string> = { cockpit: "◉", drive: "🔥", hull: "▣", cargo: "📦", power: "⚡", other: "✦" };
 
@@ -86,7 +90,7 @@ export class ModuleBar {
   private tooltip(m: ModuleEntry): string {
     const l = lang();
     const comps = m.components.map((c) => `  ${fmtNumber(c.amount, 0)} × ${c.name[l]}`);
-    return [m.name, `${t("modules.mass")}: ${fmtUnit(m.massKg / 1000, "t", 2)} · PCU ${fmtNumber(m.pcu, 0)} · ${t("modules.docks")}: ${m.docks}`,
+    return [label(m), `${t("modules.mass")}: ${fmtUnit(m.massKg / 1000, "t", 2)} · PCU ${fmtNumber(m.pcu, 0)} · ${t("modules.docks")}: ${m.docks}`,
       t("modules.components"), ...comps, "", t("modules.cardHint")].join("\n");
   }
 
@@ -98,7 +102,7 @@ export class ModuleBar {
       h("div", { class: "pal-head" }, h("strong", {}, t("modules.title")),
         h("button", { class: "dock-page module-reload", type: "button", title: t("modules.reload"), onclick: () => void this.refresh() }, "↻")),
       h("button", { class: "primary small", type: "button", disabled: !this.ctx.canSave(), title: t("modules.howTo"), onclick: () => this.ctx.save() }, t("modules.saveButton")),
-      dock ? h("p", { class: "hint small" }, t("modules.dockActive", { n: dock })) : h("p", { class: "hint small" }, t("modules.howTo")));
+      dock ? h("p", { class: "hint small" }, t("modules.dockActive", { n: dock, ...hintKeys() })) : h("p", { class: "hint small" }, t("modules.howTo")));
     // Reiter: alle + Arten mit Bausteinen
     const tabs: Array<"all" | ModuleKind> = ["all", ...MODULE_KINDS.filter((k) => count(k) > 0)];
     if (!tabs.includes(this.tab)) this.tab = "all";
@@ -128,12 +132,12 @@ export class ModuleBar {
         onclick: () => { if (!locked) this.ctx.pick(m); },
       }, h("span", { class: "card-no" }, i < 9 ? String(i + 1) : ""),
         h("span", { class: "card-img module-glyph" }, MODULE_GLYPH[m.kind] ?? MODULE_GLYPH.other),
-        h("span", { class: "card-name" }, m.name),
+        h("span", { class: "card-name" }, label(m)),
         h("span", { class: "card-info" }, `${t("modules.blocks", { count: m.blocks, n: fmtNumber(m.blocks, 0) })} · ${m.size.join("×")} · ${m.gridSize === "Large" ? "L" : "S"}`),
         h("span", { class: "card-info" }, `${fmtUnit(m.massKg / 1000, "t", 1)} · ${fmtNumber(m.pcu, 0)} PCU`));
       card.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        showMenu(document.body, e.clientX, e.clientY, m.name, [
+        showMenu(document.body, e.clientX, e.clientY, label(m), [
           { label: t("modules.use"), disabled: locked, run: () => this.ctx.pick(m) },
           { label: t("modules.open"), run: () => this.ctx.open(m) },
           "sep",

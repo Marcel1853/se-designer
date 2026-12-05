@@ -8,6 +8,8 @@ pub mod blueprint;
 pub mod catalog;
 pub mod edit;
 pub mod guide;
+pub mod logs;
+pub mod mcp_live;
 pub mod models;
 pub mod modules;
 pub mod physics;
@@ -45,11 +47,13 @@ pub struct AppState {
     pub summaries: Mutex<std::collections::HashMap<(String, u64), se_core::blueprint::summary::BpSummary>>,
     /// Arbeitsstand über Neustarts (session.rs)
     pub session: Mutex<session::Track>,
+    /// MCP-Server live (mcp_live.rs)
+    pub mcp: mcp_live::Shared,
 }
 
 impl AppState {
     pub fn new(settings: Settings) -> Self {
-        Self { settings: Mutex::new(settings), catalog: Mutex::new(None), blueprint: Mutex::new(None), clipboard: Mutex::new(None), pending_thumb: Mutex::new(None), icons: Mutex::new(Default::default()), models: Mutex::new(Default::default()), textures: Mutex::new(Default::default()), summaries: Mutex::new(Default::default()), session: Mutex::new(Default::default()) }
+        Self { settings: Mutex::new(settings), catalog: Mutex::new(None), blueprint: Mutex::new(None), clipboard: Mutex::new(None), pending_thumb: Mutex::new(None), icons: Mutex::new(Default::default()), models: Mutex::new(Default::default()), textures: Mutex::new(Default::default()), summaries: Mutex::new(Default::default()), session: Mutex::new(Default::default()), mcp: Mutex::new(Default::default()) }
     }
 
     pub fn settings(&self) -> Settings {

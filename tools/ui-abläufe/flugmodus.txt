@@ -1,0 +1,20 @@
+# Flugmodus (Phase 37): Umschalt+Leertaste startet, Hinweis mit Tasten, W fliegt, Esc springt zurück; Enter behält.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 1500
+taste shift+Space
+bis Flugmodus · W/A/S/D fliegen
+dump flug.txt
+taste w
+warte 400
+taste Escape
+warte 300
+dump zurück.txt
+taste shift+Space
+bis Flugmodus
+taste shift+Space
+warte 300
+dump behalten.txt
+klick Tastenbelegung
+bis Flugmodus starten
+dump belegung.txt

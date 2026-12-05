@@ -12,9 +12,10 @@ pub fn get_settings(state: tauri::State<AppState>) -> Settings {
 }
 
 #[tauri::command]
-pub fn save_settings(state: tauri::State<AppState>, settings: Settings) -> CmdResult<()> {
+pub fn save_settings(app: tauri::AppHandle, state: tauri::State<AppState>, settings: Settings) -> CmdResult<()> {
     settings.save().map_err(err)?;
     *state.settings.lock().unwrap() = settings;
+    super::mcp_live::apply(&app);
     Ok(())
 }
 

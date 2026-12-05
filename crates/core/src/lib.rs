@@ -1,6 +1,7 @@
 //! SE Designer – Kern: Spieldaten lesen, Katalog, später Blaupausen und Berechnungen.
 //! Ohne Tauri, damit alles mit `cargo test` prüfbar ist.
 
+pub mod diag;
 pub mod air;
 pub mod blueprint;
 pub mod catalog;

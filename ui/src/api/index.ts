@@ -2,7 +2,8 @@
 import { invoke } from "@tauri-apps/api/core";
 export * from "./types";
 export * from "./types-tools";
-import type { BlueprintEntry, BlueprintKind, BpSummary, ClipInfo, DlcSuggestion, Dock, EditResponse, EffectivePaths, Mat3, ModRow, ModuleEntry, ModuleInfo, ModuleKind, NewBlock, OpenedBlueprint, RestoredSession, SaveReport, Settings, SymPlane, UpdateInfo, Vec3, WorldInfo } from "./types";
+import type { BugReport, CrashReport, LogChunk } from "./types";
+import type { BlueprintEntry, BlueprintKind, BpSummary, ClipInfo, DlcSuggestion, Dock, EditResponse, EffectivePaths, Mat3, ModRow, ModuleEntry, ModuleInfo, ModuleKind, NewBlock, McpStatus, OpenedBlueprint, RestoredSession, SaveReport, Settings, SymPlane, UpdateInfo, Vec3, WorldInfo } from "./types";
 import type { AirReport, BlockSettings, GridNet, BomInput, BomReport, CatalogView, FlightInput, FlightReport, GroupView, GuideLayer, GuideStep, InventoryInfo, ItemOption, PhysicsLinks, PlanetOption, RefineryOption, SettingsChange } from "./types-tools";
 
 export const api = {
@@ -10,6 +11,15 @@ export const api = {
   setSafeZone: (selection: Array<[number, number[]]>, change: { radius?: number; shape?: string; size?: [number, number, number] }) =>
     invoke<EditResponse>("set_safe_zone", { selection, change }),
   appVersion: () => invoke<string>("app_version"),
+  /** Protokolle (Phase 38): neuer Teil ab `offset`, Abstürze, Meldung der Oberfläche, Ordner, Fehlerbericht */
+  logRead: (kind: "app" | "mcp", offset: number) => invoke<LogChunk>("log_read", { kind, offset }),
+  logCrashes: () => invoke<CrashReport[]>("log_crashes"),
+  logCrashesSeen: () => invoke<void>("log_crashes_seen"),
+  logUi: (level: "error" | "warn" | "info", message: string) => invoke<void>("log_ui", { level, message }),
+  logDir: () => invoke<string>("log_dir"),
+  logReport: () => invoke<BugReport>("log_report"),
+  /** Seite des GitHub-Projekts öffnen (Meldung, Idee) */
+  openUrl: (url: string) => invoke<void>("open_url", { url }),
   checkUpdate: () => invoke<UpdateInfo>("check_update"),
   /** Update installieren; Ergebnis „restart“ (beendet sich) oder Pfad der geladenen Datei */
   installUpdate: (url: string, name: string) => invoke<string>("install_update", { url, name }),
@@ -36,6 +46,7 @@ export const api = {
   openBlueprint: (path: string) => invoke<OpenedBlueprint>("open_blueprint", { path }),
   currentBlueprint: () => invoke<OpenedBlueprint | null>("current_blueprint"),
   restoreSession: () => invoke<RestoredSession | null>("restore_session"),
+  mcpStatus: () => invoke<McpStatus>("mcp_status"),
   saveBlueprint: () => invoke<SaveReport>("save_blueprint"),
   saveBlueprintAs: (name: string) => invoke<SaveReport>("save_blueprint_as", { name }),
   newBlueprint: (name: string, gridSize: "Large" | "Small", kind: BlueprintKind, description = "") =>

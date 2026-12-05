@@ -1,5 +1,6 @@
 // Fehlercodes des Kerns (`{"code": …, "detail": …}` oder einfacher Text) in lesbare Meldungen übersetzen.
 import { t } from "../i18n";
+import { hintKeys } from "../keymap";
 
 export function describeEditError(raw: string, dlcName: (id: string) => string): string {
   let code = raw;
@@ -22,7 +23,7 @@ export function describeEditError(raw: string, dlcName: (id: string) => string):
     "clipboard-empty": t("editor.err.clipboard"),
     "not-attached": t("editor.err.notAttached"),
     approximated: t("editor.approximated", { blocks: list(detail) }),
-    copied: t("editor.copied", { count: Number(detail ?? 0) }),
+    copied: t("editor.copied", { count: Number(detail ?? 0), ...hintKeys() }),
     "workshop-read-only": t("blueprints.workshopReadOnly"),
     "inventory-full": t("editor.err.inventoryFull", { detail: String(detail ?? "") }),
     "item-not-allowed": t("editor.err.itemNotAllowed", { item: String(detail ?? "") }),

@@ -2,17 +2,39 @@
 
 mod appdirs;
 mod commands;
+mod logging;
 mod settings;
 
 use commands::AppState;
 
+/// `se-designer --mcp`: MCP-Server ohne Fenster (stdio)
+pub fn run_mcp() {
+    logging::init("MCP (stdio)");
+    // Testabsturz für tools/protokolle.sh (nur im Testmodus)
+    if std::env::var_os("SE_TEST_DIR").is_some() && std::env::var_os("SE_TEST_PANIC").is_some() {
+        panic!("Testabsturz");
+    }
+    se_mcp::run_stdio();
+}
+
 pub fn run() {
-    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+    logging::init("App");
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::new(settings::Settings::load()))
+        .setup(|app| {
+            commands::mcp_live::apply(app.handle());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::settings::get_settings,
+            commands::logs::log_read,
+            commands::logs::log_crashes,
+            commands::logs::log_crashes_seen,
+            commands::logs::log_ui,
+            commands::logs::log_dir,
+            commands::logs::log_report,
+            commands::logs::open_url,
             commands::settings::save_settings,
             commands::settings::get_paths,
             commands::settings::get_mods,
@@ -31,6 +53,7 @@ pub fn run() {
             commands::blueprint::open_blueprint,
             commands::blueprint::current_blueprint,
             commands::session::restore_session,
+            commands::mcp_live::mcp_status,
             commands::blueprint::save_blueprint,
             commands::blueprint::save_blueprint_as,
             commands::edit::new_blueprint,

@@ -26,6 +26,15 @@ pub struct ModuleMeta {
     /// Andockpunkte in Grid-Koordinaten der Baustein-Blaupause (Grid 1)
     #[serde(default)]
     pub docks: Vec<Dock>,
+    /// Anzeigename je Sprache (mitgelieferte Beispiele); ohne = Name der Blaupause
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub names: Option<ModuleNames>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ModuleNames {
+    pub de: String,
+    pub en: String,
 }
 
 /// Eintrag der Baustein-Leiste
@@ -37,6 +46,8 @@ pub struct ModuleEntry {
     pub name: String,
     pub path: PathBuf,
     pub kind: String,
+    /// Anzeigename je Sprache, falls im Baustein hinterlegt
+    pub names: Option<ModuleNames>,
     pub grid_size: GridSize,
     pub blocks: usize,
     /// Größe in Zellen
@@ -102,7 +113,7 @@ pub fn save_module(src: &Blueprint, cat: &Catalog, grid: usize, idx: &[usize], d
     let target = folder.join("bp.sbc");
     save(&mut bp, &target, backup_root).map_err(|e| ModuleError::Blueprint(e.to_string()))?;
     // eingefügt bei Ecke 0 → Zellen der Zwischenablage sind Grid-Koordinaten
-    let meta = ModuleMeta { kind: kind.to_string(), docks: docks::detect(&clip) };
+    let meta = ModuleMeta { kind: kind.to_string(), docks: docks::detect(&clip), names: None };
     write_meta(&folder, &meta)?;
     Ok(entry(name, &target, &meta, &clip, &bp, cat))
 }
@@ -121,7 +132,7 @@ fn entry(id: &str, path: &Path, meta: &ModuleMeta, clip: &Clipboard, bp: &Bluepr
     }
     let components = crate::guide::bill(blocks, cat, &crate::guide::BomInput::default()).components;
     ModuleEntry {
-        id: id.to_string(), name: id.to_string(), path: path.to_path_buf(), kind: meta.kind.clone(), grid_size: clip.grid_size,
+        id: id.to_string(), name: id.to_string(), path: path.to_path_buf(), kind: meta.kind.clone(), names: meta.names.clone(), grid_size: clip.grid_size,
         blocks: clip.items.len(), size: clip.size, docks: meta.docks.len(), mass_kg, pcu, components,
     }
 }
@@ -176,6 +187,13 @@ pub fn redetect(folder: &Path, cat: &Catalog) -> Result<Vec<Dock>, ModuleError> 
     meta.docks = docks::detect(&clip).into_iter().map(|d| Dock { cell: std::array::from_fn(|k| d.cell[k] + lo[k]), dir: d.dir }).collect();
     write_meta(folder, &meta)?;
     Ok(meta.docks)
+}
+
+/// Anzeigenamen je Sprache setzen (None = entfernen)
+pub fn set_names(folder: &Path, names: Option<ModuleNames>) -> Result<(), ModuleError> {
+    let mut meta = read_meta(folder).ok_or_else(|| ModuleError::Blueprint(META_FILE.into()))?;
+    meta.names = names;
+    write_meta(folder, &meta)
 }
 
 /// Art ändern

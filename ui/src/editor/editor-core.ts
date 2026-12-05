@@ -56,6 +56,9 @@ export abstract class EditorCore {
   /** Baustein im Einfügemodus (Phase 24): Andockpunkte relativ zur Zwischenablage, aktiver Punkt (Tab) */
   clipDocks: Dock[] = [];
   dockIndex = 0;
+  /** Bausteine: Andocken an (aus = frei an die Fläche) und ob gerade ein Andockpunkt an der Fläche sitzt */
+  docking = true;
+  dockActive = false;
   /** Name des Bausteins in der Zwischenablage (Anzeige) */
   clipName: string | null = null;
   /** Malwerkzeug: Farbe (null = Farbe nicht ändern) und Skin (null = nicht ändern, "" = entfernen) */

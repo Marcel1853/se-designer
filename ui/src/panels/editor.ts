@@ -13,6 +13,8 @@ import { symmetryBox } from "../editor/symmetry";
 import { icon } from "../editor/ui-icons";
 import { fmtNumber, fmtUnit, t } from "../i18n";
 import { EditorPanelBase } from "./editor-panel-base";
+import { hintKeys, short } from "../keymap";
+import { keysHelp } from "./keymap";
 
 export type { DlcContext } from "./editor-panel-base";
 
@@ -32,7 +34,7 @@ export class EditorPanel extends EditorPanelBase {
       const left = b.classList.contains("left");
       // links = Leiste unten (Phase 22): Pfeil nach unten zum Einklappen
       b.textContent = left ? (s.left ? "▾" : "▴") : (s.right ? "›" : "‹");
-      b.title = t(left ? (s.left ? "editor.hideLeft" : "editor.showLeft") : (s.right ? "editor.hideRight" : "editor.showRight"));
+      b.title = t(left ? (s.left ? "editor.hideLeft" : "editor.showLeft") : (s.right ? "editor.hideRight" : "editor.showRight"), { key: short(left ? "toggleLeft" : "toggleRight") });
     }
   }
 
@@ -55,7 +57,7 @@ export class EditorPanel extends EditorPanelBase {
 
   protected sideControls(): HTMLElement[] {
     const toggle = (side: "left" | "right") => {
-      const b = h("button", { class: `side-toggle ${side}`, title: t(side === "left" ? "editor.hideLeft" : "editor.hideRight") }, side === "left" ? "‹" : "›");
+      const b = h("button", { class: `side-toggle ${side}`, title: t(side === "left" ? "editor.hideLeft" : "editor.hideRight", { key: short(side === "left" ? "toggleLeft" : "toggleRight") }) }, side === "left" ? "‹" : "›");
       b.addEventListener("click", () => this.toggleSide(side));
       return b;
     };
@@ -171,6 +173,28 @@ export class EditorPanel extends EditorPanelBase {
     }
     this.render();
     return true;
+  }
+
+  /** Eine KI hat über den MCP-Server geändert (`edit`) oder eine andere Blaupause geöffnet (`opened`) */
+  async mcpChanged(kind: string): Promise<OpenedBlueprint | null> {
+    if (kind === "modules") {
+      await this.modules.bar.refresh();
+      return null;
+    }
+    const bp = await api.currentBlueprint();
+    if (!bp) return null;
+    if (kind === "opened") {
+      this.palette.resetSize();
+      this.editor.cancel();
+      this.editor.setBlueprint(bp, false);
+      this.setKind(null);
+      void this.modules.useBlueprint(bp);
+    } else {
+      this.editor.setBlueprint(bp, true);
+    }
+    this.setStatus(t(kind === "opened" ? "settings.mcp.opened" : "settings.mcp.changed", { name: bp.name }), "hint");
+    this.render();
+    return bp;
   }
 
   /** Beim Start: letzten Arbeitsstand wiederherstellen (Einstellung „Beim Start“). Gibt die geöffnete Blaupause zurück. */
@@ -306,7 +330,7 @@ export class EditorPanel extends EditorPanelBase {
       this.section(t("blueprints.gridList", { count: bp.grids.length }), [gridList(bp, this.hiddenGrids, (i, show) => { this.viewport.setGridVisible(i, show); this.renderRight(); })], false, "grids"),
       this.section(t("blockset.groups", { grid: groupGrid + 1 }), [this.settings.renderGroups(groupGrid)], false, "groups"),
       this.section(t("blockset.pbs"), [this.settings.renderScripts()], false, "pbs"),
-      this.section(t("editor.keysTitle"), [h("pre", { class: "keys-list" }, t("editor.keys"))], false, "keys"),
+      this.section(t("editor.keysTitle"), [h("pre", { class: "keys-list" }, keysHelp())], false, "keys"),
     );
   }
 
@@ -324,7 +348,7 @@ export class EditorPanel extends EditorPanelBase {
           h("strong", {}, b.name),
           h("div", { class: "hint small" }, `${b.size.join(" × ")} · ${b.gridSize}`),
           h("div", { class: "hint small" }, t("editor.orientation", { forward: ed.orientation.forward, up: ed.orientation.up })),
-          h("div", { class: "hint small" }, t("editor.placeHintShort")),
+          h("div", { class: "hint small" }, t("editor.placeHintShort", hintKeys())),
           (() => {
             const cb = h("input", { type: "checkbox", checked: !this.dlc().freePlacement });
             cb.addEventListener("change", () => { this.dlc().setFreePlacement(!cb.checked); ed.mountsChanged(); this.renderRight(); });
@@ -336,7 +360,7 @@ export class EditorPanel extends EditorPanelBase {
         h("div", { class: "tool-icon big" }, icon("paste", 30)),
         h("div", { class: "tool-text" },
           h("strong", {}, ed.clipName ? t("modules.placingTitle", { name: ed.clipName }) : t("editor.pasting", { count: ed.clip.count })),
-          h("div", { class: "hint small" }, ed.clipDocks.length ? t("modules.placingHint", { n: ed.dockIndex + 1, total: ed.clipDocks.length }) : t("editor.pasteHint"))));
+          h("div", { class: "hint small" }, !ed.clipDocks.length ? t("editor.pasteHint", hintKeys()) : ed.dockActive ? t("modules.placingHint", { n: ed.dockIndex + 1, total: ed.clipDocks.length, ...hintKeys() }) : t("modules.placingFree", hintKeys()))));
     }
     return null;
   }

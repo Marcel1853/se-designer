@@ -84,39 +84,11 @@ pub async fn physics_options(state: tauri::State<'_, AppState>) -> CmdResult<Phy
 }
 
 #[tauri::command]
-pub fn analyze_flight(state: tauri::State<AppState>, mut input: FlightInput) -> CmdResult<FlightReport> {
+pub fn analyze_flight(state: tauri::State<AppState>, input: FlightInput) -> CmdResult<FlightReport> {
     let cat = state.catalog().ok_or("Katalog nicht geladen")?;
     let guard = state.blueprint.lock().map_err(err)?;
     let orig = guard.as_ref().ok_or("keine Blaupause offen")?;
-    let mut notes = Vec::new();
-    // Gelenke verstellt, angedockte Schiffe auf Wunsch ohne Blöcke (Phase 31)
-    let prepared = physics::joints::prepare(orig, &cat, input.exclude_separate, &input.joints, &mut notes);
-    let bp: &se_core::blueprint::Blueprint = &prepared;
-    // „Inhalt der Blaupause“: Masse aller Inventare (Phase 15)
-    if matches!(input.cargo, physics::Cargo::Blueprint) {
-        input.cargo = physics::Cargo::Mass { kg: bp.inventory_mass_kg(&cat) };
-    }
-    let ship = physics::collect(bp, &cat, &mut notes);
-    let mut r = physics::analyze(&ship, &cat, &input, notes);
-    r.flame_hits = physics::flames::flame_hits(bp, &cat);
-    let props = physics::inertia::mass_props(bp, &cat, r.cargo_kg);
-    r.center_of_mass = props.com;
-    r.center = props.center;
-    let d = [props.com[0] - props.center[0], props.com[1] - props.center[1], props.com[2] - props.center[2]];
-    let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    r.com_offset = [dot(d, physics::vec_cross(ship.forward, ship.up)), dot(d, ship.up), dot(d, ship.forward)];
-    r.gyro = physics::gyro::analyze(bp, &cat, &props, ship.forward, ship.up, input.target_180_s);
-    // Gyro-Drehmoment je Achse (Gieren, Nicken, Rollen)
-    let gyro_axes = r.gyro.as_ref().map(|g| [0, 1, 2].map(|k| g.axes.get(k).map_or(0.0, |a| a.torque_nm)));
-    let right = physics::vec_cross(ship.forward, ship.up);
-    let axes = [ship.up, right, ship.forward];
-    let has_atm = r.planet.as_ref().is_some_and(|p| p.has_atmosphere);
-    r.balance = physics::balance::analyze(&ship, props.com, &physics::dir_vectors(&ship), r.air_density, has_atm, axes, gyro_axes);
-    r.rover = physics::rover::analyze(bp, &cat, r.mass_kg, props.com, r.gravity_g, input.ground_friction, ship.forward, ship.up, gyro_axes.map(|g| (g[2], g[1])));
-    let kind = physics::issues::kind_of(input.kind.as_deref(), bp.grids.first().is_some_and(|g| g.is_static), r.rover.is_some());
-    r.kind = kind.to_string();
-    r.issues = physics::issues::find(&ship, &r, kind);
-    Ok(r)
+    Ok(physics::report::full(orig, &cat, input))
 }
 
 /// Gelenke und angedockte Grids der offenen Blaupause (Phase 31)

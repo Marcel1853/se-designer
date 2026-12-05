@@ -10,6 +10,7 @@ import { buildFrame } from "./frame";
 import { fmtNumber } from "../i18n";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { GridView, OpenedBlueprint, Pose } from "../api";
+import { mouse } from "../keymap";
 import type { Vec3 } from "../editor/orient";
 
 export interface Hit {
@@ -48,6 +49,8 @@ export abstract class ViewportCore {
   /** Orthografische Ansicht (Ziffernblock 5): folgt der Perspektiv-Kamera, Bildgröße aus dem Abstand zum Ziel */
   protected ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 100000);
   protected orthoOn = false;
+  /** Flugmodus läuft (Phase 37): Orbit-Steuerung ruht, sonst richtet sie die Kamera aufs Ziel */
+  protected flying = false;
   protected controls: OrbitControls;
   protected meshes: THREE.InstancedMesh[] = [];
   protected grids: GridView[] = [];
@@ -128,15 +131,17 @@ export abstract class ViewportCore {
     this.controls.enableDamping = true;
     this.controls.screenSpacePanning = true;
     this.controls.zoomToCursor = true;
-    // Blender-Steuerung: mittlere Taste dreht, Umschalt + mittlere verschiebt, Strg + mittlere zoomt; ohne mittlere
-    // Taste dasselbe mit Alt + links („3-Tasten-Maus emulieren“). Linke Taste wählt aus, rechte öffnet das Kontextmenü
-    // (Editor).
+    // Blender-Steuerung: mittlere Taste dreht, Umschalt + mittlere verschiebt, Strg + mittlere zoomt (Verschieben/
+    // Zoomen tauschbar im Reiter „Tastenbelegung“); ohne mittlere Taste dasselbe mit Alt + links („3-Tasten-Maus
+    // emulieren“, abschaltbar). Linke Taste wählt aus, rechte öffnet das Kontextmenü (Editor).
     this.controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: null };
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", (e) => {
-      const drag = e.shiftKey ? THREE.MOUSE.PAN : e.ctrlKey ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
+      const m = mouse();
+      const [pan, zoom] = m.pan === "Ctrl" ? [e.ctrlKey, e.shiftKey] : [e.shiftKey, e.ctrlKey];
+      const drag = pan ? THREE.MOUSE.PAN : zoom ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
       this.controls.mouseButtons.MIDDLE = drag;
-      this.controls.mouseButtons.LEFT = e.altKey ? drag : null;
+      this.controls.mouseButtons.LEFT = e.altKey && m.altEmulate ? drag : null;
     }, { capture: true });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
@@ -145,7 +150,7 @@ export abstract class ViewportCore {
     this.el.append(this.gizmo.el, this.labels.domElement);
     const loop = () => {
       this.frame = requestAnimationFrame(loop);
-      this.controls.update();
+      if (!this.flying) this.controls.update();
       this.renderer.render(this.scene, this.activeCamera());
       this.labels.render(this.scene, this.activeCamera());
       this.gizmo.update(this.camera.quaternion);

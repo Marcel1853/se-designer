@@ -20,6 +20,8 @@ log.workspace = true
 dirs.workspace = true
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-env_logger = "0.11"
 base64 = "0.22"
+tiny_http = "0.12"
+se-mcp = { path = "../mcp" }
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }

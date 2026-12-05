@@ -1,0 +1,12 @@
+# Ablauf für tools/mcp-live.sh: Panzer-Testblaupause öffnen; das Skript löscht währenddessen über den MCP-Server
+# (HTTP) einen Block; die Oberfläche zeigt das sofort, Strg+Z im Editor nimmt es zurück.
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2000
+dump vorher.txt
+bis Eine KI hat
+warte 1500
+dump nachher.txt
+taste ctrl+z
+warte 1500
+dump rückgängig.txt
