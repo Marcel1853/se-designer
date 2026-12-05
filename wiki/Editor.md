@@ -48,9 +48,36 @@ grün), nicht angeschlossene Blöcke sind rot, Blöcke ohne Förderanschluss bla
 sitzt ein Block mit Förderanschlüssen davor, aber keiner passt (falsch gedreht, oder kleine Leitung trifft große). Klick
 auf „Lücken“ wählt die Blöcke aus. Geprüft wird je Grid; Verbinder, Rotoren und Sortierer-Regeln zählen nicht.
 
-**Förderweg legen:** Wähle zwei Blöcke eines Grids aus (Umschalt-Klick) und nimm im Kontextmenü „Förderweg zwischen
-den beiden Blöcken legen“. SE Designer sucht den kürzesten freien Weg zwischen freien Anschlüssen gleicher Art
-(klein/groß) und setzt gerade Rohre und Kurven passend gedreht – ein Undo-Schritt.
+## Förderweg legen
+
+SE Designer verlegt Förderleitungen zwischen zwei Blöcken selbst, gerade Stücke und Kurven passend gedreht.
+
+1. Den ersten Block anklicken, den zweiten mit **Umschalt-Klick** dazunehmen. Beide müssen im selben Grid liegen.
+2. Rechtsklick und im Kontextmenü **„Förderweg zwischen den beiden Blöcken legen“** wählen.
+3. Fertig: Die Leitung steht, und das Ganze ist **ein Undo-Schritt** (Strg+Z nimmt alles auf einmal zurück).
+
+![Förderweg legen](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/de/f%C3%B6rderweg.gif)
+
+So geht SE Designer dabei vor:
+
+- **Nur freie Anschlüsse:** Ein Förderanschluss zählt als frei, wenn die Zelle davor leer ist. Ist an einem Block
+  schon alles angeschlossen, gibt es dort keinen Startpunkt.
+- **Gleiche Art:** Kleine Anschlüsse werden nur mit kleinen verbunden, große nur mit großen. Haben beide Blöcke
+  beides frei, nimmt SE Designer den kürzeren Weg.
+- **Kürzester freier Weg:** Gesucht wird durch leere Zellen, auch bis zu 3 Zellen außerhalb der bisherigen Blaupause.
+  Bestehende Blöcke werden nie überbaut oder ersetzt.
+- **Bauteile:** im großen Grid „Große Förderleitung“ und „Große gebogene Förderleitung“, im kleinen Grid „Kleine
+  Förderleitung“ und „Kleine gebogene Förderleitung“. Verstärkte Förderleitungen und die anderen Rohrarten nimmt die
+  Funktion bisher nicht. Die Leitung bekommt die Farbe des ersten Blocks.
+- **Wände bleiben stehen:** Liegt eine Wand im Weg, führt die Leitung durch freie Zellen drumherum, notfalls außen am
+  Schiff entlang. Gibt es keinen freien Weg, kommt die Meldung.
+- Findet SE Designer keinen Weg, kommt eine Meldung, und es wird nichts verändert.
+
+**Abzweigungen** (T-Stück, Weiche) setzt die Funktion nicht von selbst. Willst du von einer bestehenden Leitung
+abzweigen, setze an der Stelle selbst ein T-Stück („Förderleitung (T-Verbinder)“) oder eine Förderleitungsweiche ein.
+Danach hat dieser Block einen freien Anschluss, und du kannst von dort einen neuen Förderweg legen.
+
+Ob am Ende alles zusammenhängt, zeigt **Förder-Netz** (siehe oben).
 
 ## Subgrids
 

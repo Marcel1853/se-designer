@@ -71,6 +71,24 @@ taste ArrowRight
 warte 800
 foto anleitung-06 100
 foto bauanleitung 100
+öffne private/test-blöcke/förder-gif/bp.sbc
+bis opened
+warte 2500
+foto förderweg-01 100
+auswahl 0 0 0 1
+warte 800
+foto förderweg-02 100
+menü 2 40
+warte 600
+foto förderweg-03 100
+klick Lay a conveyor route between the two blocks
+bis Conveyor route laid
+warte 1500
+foto förderweg-04 100
+klick Conveyors
+warte 1500
+foto förderweg-05 100
+klick Conveyors
 klick Heading
 klick Block catalog
 warte 3000

@@ -71,6 +71,24 @@ taste ArrowRight
 warte 800
 foto anleitung-06 100
 foto bauanleitung 100
+öffne private/test-blöcke/förder-gif/bp.sbc
+bis geöffnet
+warte 2500
+foto förderweg-01 100
+auswahl 0 0 0 1
+warte 800
+foto förderweg-02 100
+menü 2 40
+warte 600
+foto förderweg-03 100
+klick Förderweg zwischen den beiden Blöcken legen
+bis Förderweg gelegt
+warte 1500
+foto förderweg-04 100
+klick Förder-Netz
+warte 1500
+foto förderweg-05 100
+klick Förder-Netz
 klick Fahrtrichtung
 klick Blockkatalog
 warte 3000
