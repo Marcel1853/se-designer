@@ -37,7 +37,7 @@ for lang in ${SPRACHEN:-de en}; do
   rm -f "$dir"/*.png "$dir/settings.json"
   tools/ui-test.py "tools/screenshots/$lang.txt" --aus "$dir" > "$dir/lauf.log" 2>&1 || { tail -5 "$dir/lauf.log"; exit 1; }
   mkdir -p "$dir/fertig"
-  for f in editor physik bauanleitung katalog mods einstellungen schnitt; do cp "$dir/$f.png" "$dir/fertig/"; done
+  for f in editor physik luft bauanleitung katalog mods einstellungen schnitt; do cp "$dir/$f.png" "$dir/fertig/"; done
   gif "$dir" schnitt 90
   gif "$dir" anleitung 80
   gif "$dir" katalog-vorschau 25 300x310+1012+160
