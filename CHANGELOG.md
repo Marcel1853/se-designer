@@ -2,6 +2,23 @@
 
 English · [Deutsch](CHANGELOG.de.md)
 
+## 0.26.0 – Conveyor routes: tube type, through walls, branches (2026-12-05)
+
+### Lay a conveyor route
+- **Lay a conveyor route** now opens a window with options. The settings are remembered.
+- **Tube type:** choose the straight piece and the curve from all matching conveyor tubes of the grid size (regular,
+  reinforced, conveyor pipe), with the names from the game. DLC pieces only if you own the DLC.
+- **Reinforced tubes:** choose where the open side points (towards the room, outwards, up or down).
+- **Go through walls** (off by default): armor blocks in the way are replaced by reinforced conveyor tubes, but only if
+  the route gets much shorter. Windows, slopes and functional blocks are never replaced.
+- **Branches:** where a new line meets a tube, it becomes a T junction or, if needed, a conveyor junction.
+- **Several targets:** select a start block and any number of targets; each target is connected to the nearest point
+  of the line. Everything is one undo step.
+- If a room is no longer airtight afterwards, a note points to the Air tab.
+
+### Wiki
+- English start page, more detail on the Air page and on laying conveyor routes, with screenshot and GIF.
+
 ## 0.25.0 – Heading, view alignment, main grid (2026-12-05)
 
 ### Heading and main cockpit
