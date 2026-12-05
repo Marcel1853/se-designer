@@ -45,7 +45,7 @@ die Workshop-IDs), ein Update herunterladen oder eine Fehlermeldung bzw. Idee au
 | ![Physik](assets/screenshots/de/physik.png)<br>**Physik** – Schub, Gewicht, Schweben, Strom | ![Blockkatalog](assets/screenshots/de/katalog-vorschau.gif)<br>**Blockkatalog** mit 3D-Vorschau |
 | ![Mods](assets/screenshots/de/mods.png)<br>**Mods** – Reihenfolge wie im Spiel | ![Einstellungen](assets/screenshots/de/einstellungen.png)<br>**Einstellungen** – Sprache, eigene DLCs |
 
-Ausführliche Anleitung im [Wiki](https://github.com/Marcel1853/se-designer/wiki).
+Ausführliche Anleitung im [Wiki](https://github.com/Marcel1853/se-designer/wiki/Start).
 
 ## Voraussetzungen
 
