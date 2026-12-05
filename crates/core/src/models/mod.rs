@@ -10,6 +10,7 @@
 //!   bool + `MyMaterialDescriptor` (Name, Texturen, …).
 //! - Neuere Modelle: `GeometryDataAsset` = Pfad einer zweiten Datei mit der Geometrie.
 
+pub mod chain;
 pub mod cube;
 pub mod texture;
 
@@ -253,6 +254,26 @@ pub fn dummies(path: &Path) -> Result<Vec<(String, [f32; 16])>, ModelError> {
     let b = std::fs::read(path)?;
     let (_, index) = read_index(&b)?;
     Ok(read_dummies(&b, &index)?.into_iter().map(|(n, m, _)| (n, m)).collect())
+}
+
+/// LOD-Stufen eines Modells (Abschnitt `LODs`, `MyLODDescriptor.Read`): je Stufe Entfernung (m), Modellpfad
+/// (relativ zu Content bzw. Mod, `.mwm` wird ergänzt, `GetModelAbsoluteFilePath`) und Qualitätsstufe.
+pub fn lods(path: &Path) -> Result<Vec<(f32, String, String)>, ModelError> {
+    let b = std::fs::read(path)?;
+    let (_, index) = read_index(&b)?;
+    let Some(mut r) = at(&b, &index, "LODs")? else { return Ok(Vec::new()) };
+    let n = r.i32()?.max(0) as usize;
+    let mut out = Vec::with_capacity(n.min(16));
+    for _ in 0..n {
+        let d = f32::from_bits(r.i32()? as u32);
+        let model = r.string()?;
+        let quality = r.string()?;
+        if !model.is_empty() {
+            let model = if model.to_lowercase().contains(".mwm") { model } else { format!("{model}.mwm") };
+            out.push((d, model, quality));
+        }
+    }
+    Ok(out)
 }
 
 /// `Matrix.Normalize`: die drei Achsen (Zeilen) auf Länge 1, Verschiebung bleibt.

@@ -1,6 +1,6 @@
 //! Echte Blockmodelle (Phase 7): Modell und Texturen als Binärdaten für die 3D-Ansicht, zwischengespeichert.
 //!
-//! `block_model` liefert: u32 Länge des JSON-Kopfs, JSON (auf 4 Bytes aufgefüllt), f32 Positionen, f32 UV,
+//! `block_model` (Schlüssel „Typ/Subtyp“, mit „#1“ die erste LOD-Stufe) liefert: u32 Länge des JSON-Kopfs, JSON (auf 4 Bytes aufgefüllt), f32 Positionen, f32 UV,
 //! u32 Indizes. `model_texture` liefert: u32 Breite, u32 Höhe, RGBA (A = Lackmaske).
 
 use super::{AppState, CmdResult};
@@ -47,10 +47,12 @@ fn field(cat: &se_core::catalog::Catalog, id: &DefId, name: &str) -> Option<f64>
 
 fn build(state: &AppState, key: &str) -> Result<Vec<u8>, String> {
     let cat = state.catalog().ok_or("catalog-not-loaded")?;
+    // „Typ/Subtyp#1“ = LOD-Stufe 1 (Phase 29)
+    let (key, lod) = key.split_once('#').map_or((key, 0), |(k, l)| (k, l.parse().unwrap_or(0)));
     let (t, s) = key.split_once('/').ok_or("ungültiger Block")?;
     let id = DefId::new(t, s);
     let origin = cat.blocks.get(&id).map(|(_, o)| o.clone()).ok_or("unbekannter Block")?;
-    let m = cat.block_model(&id).ok_or("kein Modell")?.map_err(|e| e.to_string())?;
+    let m = cat.block_model_lod(&id, lod).ok_or("kein Modell")?.map_err(|e| e.to_string())?;
     let mut indices: Vec<u32> = Vec::new();
     let mut parts = Vec::new();
     for p in &m.parts {

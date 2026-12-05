@@ -1,0 +1,11 @@
+# LOD-Stufen (Phase 29): Schwelle in den Einstellungen auf 2.000 Blöcke, große Testkopie mit vereinfachten Modellen
+# öffnen, danach Schwelle zurück auf 5.000. Testkopie wie „schnitt“.
+klick Einstellungen
+bis Vereinfachte Modelle
+wahl ab 2.000 Blöcken
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+warte 4000
+dump lod.txt
+klick Einstellungen
+wahl ab 5.000 Blöcken

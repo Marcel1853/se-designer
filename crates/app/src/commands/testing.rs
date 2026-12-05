@@ -27,6 +27,16 @@ pub fn test_take_commands() -> CmdResult<Vec<String>> {
     Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
 }
 
+/// Pfad einer Datei im Testordner (z. B. Ziel eines Exports ohne Dialog); gleiche Namensregeln wie `test_write`.
+#[tauri::command]
+pub fn test_path(name: String) -> CmdResult<String> {
+    let Some(d) = dir() else { return Err("kein Testmodus".into()) };
+    if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || c == '.' || c == '_' || c == '-') {
+        return Err("ungültiger Name".into());
+    }
+    Ok(d.join(name).display().to_string())
+}
+
 /// Ergebnisdatei schreiben; nur einfache Dateinamen im Testordner (Buchstaben inkl. Umlaute, Ziffern, . _ -).
 #[tauri::command]
 pub fn test_write(name: String, content: String) -> CmdResult<()> {

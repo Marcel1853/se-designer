@@ -1,4 +1,5 @@
 // Einstellungen: Sprache (sofort, ohne Neustart) und Pfade.
+import { lodSetting } from "../viewport/lod";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { api } from "../api";
 import type { DlcRow, DlcSuggestion, EffectivePaths, Settings, UpdateInfo } from "../api";
@@ -134,7 +135,8 @@ export class SettingsPanel {
       h("div", { class: wide ? "set-card wide" : "set-card" }, h("h3", {}, title), ...c);
     this.el.append(h("div", { class: "set-grid" },
       card(t("settings.language"), false, h("div", { class: "field" }, langSel),
-        h("h3", {}, t("settings.updateTitle")), this.updateBox(s)),
+        h("h3", {}, t("settings.sessionTitle")), this.sessionBox(s),
+        h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting()),
       card(t("settings.paths"), false,
         h("p", { class: "hint" }, t("settings.pathsIntro")),
         field(t("settings.gameData"), gameInput, chooser(gameInput, false), detectedText(p.detected.gameData)),
@@ -156,6 +158,14 @@ export class SettingsPanel {
   }
 
   /** Version, Prüfung auf GitHub, Installieren */
+  /** Beim Start: nichts, letzte Blaupause öffnen oder mit Verlauf und ungespeicherten Änderungen */
+  private sessionBox(s: Settings): HTMLElement {
+    const sel = h("select", {});
+    for (const v of ["full", "open", "off"]) sel.append(h("option", { value: v, selected: (s.restoreSession ?? "full") === v }, t(`settings.session.${v}`)));
+    sel.addEventListener("change", () => { s.restoreSession = sel.value as Settings["restoreSession"]; void this.onSave(s); });
+    return h("div", { class: "field" }, sel, h("p", { class: "hint small" }, t("settings.sessionHint")));
+  }
+
   private updateBox(s: Settings): HTMLElement {
     if (!this.version) void api.appVersion().then((v) => { this.version = v; this.render(); });
     const box = h("div", { class: "update-box" }, h("p", {}, t("settings.version", { v: this.version || "…" })));

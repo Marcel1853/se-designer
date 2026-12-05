@@ -9,6 +9,11 @@
 //!   `CutOutOffset` bzw. `SensorOffset` (`MyDrillCutOut.UpdatePosition`: Translation + Forward · CenterOffset).
 //!   Ohne Einsammeln (Rechtsklick) ist die Abbau-Kugel `DiscardingMultiplier`-mal so groß
 //!   (`MyDrillBase.GetCutoutSphere`, `MyShipMiningSystem`; OB-Standard 3).
+//! - Weitere Reichweiten (Phase 26), alle als Kugel bzw. Quader auf der Blockmitte:
+//!   Antenne/Bake `BroadcastRadius` (> 0, sonst `MaxBroadcastRadius` / 10; begrenzt auf 1 … `MaxBroadcastRadius`),
+//!   Erzdetektor `DetectionRadius` (≠ 0: 1 … `MaximumRange`, sonst `MaximumRange`), Schwerkraftgenerator Quader
+//!   `FieldSize` (Kantenlängen, `MyGravityGenerator.UpdateFieldShape`: halbe Größe um die Blockmitte, Blockausrichtung),
+//!   Kugel-Schwerkraft `Radius` (`MinRadius` … `MaxRadius`), Geschützturm `Range` (min(`MaxRangeMeters`, max(0, Range))).
 //!
 //! Fundstellen: docs/analyse/bereiche-quellen.md.
 
@@ -59,6 +64,10 @@ fn find<'a>(el: &'a LElement, name: &str) -> Option<&'a LElement> {
     None
 }
 
+fn sphere(kind: &'static str, radius: f64, stored: bool) -> BlockArea {
+    BlockArea { shape: "sphere", min: [0.0; 3], max: [0.0; 3], radius, center: [0.0; 3], second: None, radius_discard: None, radius_limits: None, kind, stored }
+}
+
 fn num(doc: &LDoc, el: &LElement, name: &str) -> Option<f64> {
     doc.child_text(el, name)?.trim().parse().ok()
 }
@@ -100,6 +109,43 @@ impl Blueprint {
                 let sensor = field("SensorRadius").map(|sr| ([0.0, 0.0, -field("SensorOffset").unwrap_or(0.0)], sr));
                 let discard = r * field("DiscardingMultiplier").unwrap_or(3.0);
                 Some(BlockArea { shape: "sphere", min: [0.0; 3], max: [0.0; 3], radius: r, center: [0.0, 0.0, -o], second: sensor, radius_discard: Some(discard), radius_limits: None, kind: "drill", stored: false })
+            }
+            "RadioAntenna" | "Beacon" => {
+                // OB-Definition: MaxBroadcastRadius 50000
+                let max = field("MaxBroadcastRadius").unwrap_or(50000.0);
+                let v = num(&self.doc, el, "BroadcastRadius").filter(|v| *v > 0.0);
+                let kind = if id.type_id == "Beacon" { "beacon" } else { "antenna" };
+                Some(sphere(kind, v.unwrap_or(max / 10.0).clamp(1.0_f64.min(max), max), v.is_some()))
+            }
+            "OreDetector" => {
+                let max = field("MaximumRange")?;
+                let v = num(&self.doc, el, "DetectionRadius").filter(|v| *v != 0.0);
+                Some(sphere("oreDetector", v.map_or(max, |v| v.clamp(1.0_f64.min(max), max)), v.is_some()))
+            }
+            "GravityGenerator" => {
+                // OB-Standard 150 je Achse, Grenzen MinFieldSize/MaxFieldSize (OB-Definition 1 … 150)
+                let stored = vec3_attr(el, "FieldSize");
+                let size = stored.unwrap_or([150.0; 3]);
+                let axis = ["x", "y", "z"];
+                let half: [f64; 3] = std::array::from_fn(|k| {
+                    let lo = field(&format!("MinFieldSize.{}", axis[k])).unwrap_or(1.0);
+                    let hi = field(&format!("MaxFieldSize.{}", axis[k])).unwrap_or(150.0).max(lo);
+                    size[k].clamp(lo, hi) / 2.0
+                });
+                Some(BlockArea { shape: "box", min: half.map(|v| -v), max: half, radius: 0.0, center: [0.0; 3], second: None, radius_discard: None, radius_limits: None, kind: "gravity", stored: stored.is_some() })
+            }
+            "GravityGeneratorSphere" => {
+                let v = num(&self.doc, el, "Radius");
+                let mut r = v.unwrap_or(150.0);
+                if let (Some(lo), Some(hi)) = (field("MinRadius"), field("MaxRadius")) {
+                    r = r.clamp(lo, hi.max(lo));
+                }
+                Some(sphere("gravitySphere", r, v.is_some()))
+            }
+            "LargeGatlingTurret" | "LargeMissileTurret" | "InteriorTurret" => {
+                // OB-Standard Range 600, OB-Definition MaxRangeMeters 800
+                let v = num(&self.doc, el, "Range");
+                Some(sphere("turret", field("MaxRangeMeters").unwrap_or(800.0).min(v.unwrap_or(600.0).max(0.0)), v.is_some()))
             }
             _ => None,
         }

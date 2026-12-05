@@ -1,0 +1,4 @@
+# Lauf 3 (mit --sitzung, Datei vorher außerhalb geändert): Arbeitsstand verworfen, Datei neu geöffnet.
+bis außerhalb geändert
+warte 1500
+dump geändert.txt

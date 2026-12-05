@@ -1,0 +1,7 @@
+# Lauf 2 (mit --sitzung): Die App stellt den Stand beim Start selbst wieder her; Rückgängig holt den Block zurück.
+bis wiederhergestellt
+warte 2000
+dump danach.txt
+taste ctrl+z
+warte 1500
+dump rückgängig.txt

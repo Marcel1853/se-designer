@@ -1,0 +1,10 @@
+# Bauanleitung als HTML speichern ohne Dialog (exportziel legt die Datei im Testordner fest).
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 1000
+klick Bauanleitung
+bis Ebene 1
+exportziel anleitung.html
+klick Anleitung als HTML speichern
+bis Anleitung gespeichert
+dump export.txt

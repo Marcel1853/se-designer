@@ -7,6 +7,7 @@ import { fmtNumber, fmtUnit, lang, t } from "../i18n";
 import { balanceSection, gyroSection, torque } from "./gyro";
 import { roverSection } from "./rover";
 import { altitudeChart } from "./altitude-chart";
+import { JointsForm } from "./physics-joints";
 
 const DIRS = ["forward", "backward", "up", "down", "left", "right"] as const;
 
@@ -25,6 +26,9 @@ interface State {
   up: string;
   ground: number;
   target180: number;
+  /** Phase 31: angedockte Schiffe ausklammern, Gelenke verstellen */
+  exclude: boolean;
+  joints: Record<string, number>;
 }
 
 export class PhysicsPanel {
@@ -39,7 +43,10 @@ export class PhysicsPanel {
   private pending = 0;
   /** aufgeklappte Bereiche bleiben beim Neurechnen offen */
   private open = { notes: false, formulas: false };
-  private s: State = { planet: "EarthLike", diameterKm: 120, altitudeM: 0, cargoKind: "none", cargoT: 0, fillPct: 100, item: "Ore/Stone", invMult: 1, up: "up", ground: 1, target180: 10 };
+  private s: State = { planet: "EarthLike", diameterKm: 120, altitudeM: 0, cargoKind: "none", cargoT: 0, fillPct: 100, item: "Ore/Stone", invMult: 1, up: "up", ground: 1, target180: 10, exclude: false, joints: {} };
+
+  /** Art der Blaupause laut Nutzer (null = aus den Blöcken ableiten), setzt der Editor */
+  kind: "ship" | "rover" | "station" | null = null;
 
   /** Blockname für Meldungen (setzt der Editor) */
   blockName: (grid: number, block: number) => string = () => "?";
@@ -53,6 +60,13 @@ export class PhysicsPanel {
   /** Eingaben je Blaupause merken (Schlüssel = Pfad; nicht im Testmodus) */
   private bpKey: string | null = null;
 
+  private jointsForm = new JointsForm({
+    state: () => this.s,
+    set: (patch) => { this.set(patch); this.jointsForm.render(); },
+    blockName: (g, b) => this.blockName(g, b),
+    selectBlocks: (list) => this.selectBlocks(list),
+  });
+
   constructor() {
     this.el.append(this.form, this.out);
   }
@@ -60,6 +74,9 @@ export class PhysicsPanel {
   /** Andere Blaupause geöffnet: deren gemerkte Eingaben laden (neue Blaupausen behalten die aktuellen) */
   useBlueprint(path: string | null): void {
     this.bpKey = path && !testHooks.active ? `se-phys:${path}` : null;
+    // Gelenke gehören zur jeweiligen Blaupause
+    this.s.joints = {};
+    this.s.exclude = false;
     if (!this.bpKey) return;
     try {
       const saved = localStorage.getItem(this.bpKey);
@@ -93,7 +110,9 @@ export class PhysicsPanel {
       : s.cargoKind === "fill" ? { kind: "fill", fraction: s.fillPct / 100, item: s.item }
       : s.cargoKind === "blueprint" ? { kind: "blueprint" } : { kind: "none" };
     try {
-      const r = await api.analyzeFlight({ planet: s.planet || null, diameterM: s.diameterKm * 1000, altitudeM: s.altitudeM, cargo, inventoryMultiplier: s.invMult, up: s.up, groundFriction: s.ground, target180S: s.target180 });
+      await this.jointsForm.reload();
+      if (id !== this.pending) return;
+      const r = await api.analyzeFlight({ planet: s.planet || null, diameterM: s.diameterKm * 1000, altitudeM: s.altitudeM, cargo, inventoryMultiplier: s.invMult, up: s.up, groundFriction: s.ground, target180S: s.target180, kind: this.kind, ...this.jointsForm.input() });
       if (id !== this.pending) return;
       this.report = r;
       this.error = "";
@@ -169,6 +188,7 @@ export class PhysicsPanel {
         field(t("physics.fill"), this.num(s.fillPct, 5, 0, (v) => this.set({ fillPct: Math.min(v, 100) }), "%")),
         field(t("physics.invMult"), this.num(s.invMult, 1, 0, (v) => this.set({ invMult: v }), "×"))) : "",
       s.cargoKind === "fill" ? field(t("physics.item"), itemSel) : "",
+      this.jointsForm.el,
     );
   }
 
@@ -187,10 +207,13 @@ export class PhysicsPanel {
     if (!r) { this.out.append(h("p", { class: "hint small" }, t("physics.calculating"))); return; }
     const row = (k: string, v: Node | string, cls = "") => h("tr", { class: cls }, h("th", {}, k), h("td", {}, v));
     const space = !r.planet || r.gravityG === 0;
+    // Je nach Art ausblenden: Station ohne Flug und Räder; Fahrzeug zeigt Flugwerte erst, wenn Triebwerke dran sind
+    const flight = r.kind === "ship" || (r.kind === "rover" && r.thrusters > 0);
+    const moving = r.kind !== "station";
 
     // Ampel
     const up = r.directions.find((d) => d.dir === r.up);
-    this.out.append(h("div", { class: `traffic ${r.traffic}` },
+    if (flight) this.out.append(h("div", { class: `traffic ${r.traffic}` },
       h("span", { class: "traffic-dot" }),
       h("div", {},
         h("strong", {}, t(`physics.traffic.${r.traffic}`)),
@@ -198,46 +221,69 @@ export class PhysicsPanel {
           ? t("physics.trafficLine", { dir: t(`physics.dir.${r.up}`), twr: fmtNumber(up.twr, 2) })
           : t("physics.noGravity")))));
 
+    // Probleme (Phase 23): rot = scheitert im Spiel, gelb = knapp bzw. Hinweis
+    this.out.append(h("div", { class: "phys-head" }, t("physics.issuesTitle")),
+      r.issues.length
+        ? h("ul", { class: "phys-issues" }, ...r.issues.map((i) => {
+          const [a, b] = i.value.split("|");
+          return h("li", { class: i.severity }, t(`physics.issue.${i.code}`, { value: a, count: Number(a) || 0, n: a, s: b ? fmtNumber(Number(b), 0) : "" }));
+        }))
+        : h("p", { class: "ok small" }, t("physics.issuesNone")));
+
     // Masse und Umgebung
     this.out.append(h("table", { class: "kv compact" },
       row(t("physics.massEmpty"), fmtUnit(r.emptyKg / 1000, "t", 1)),
       r.cargoKg ? row(t("physics.massCargo"), fmtUnit(r.cargoKg / 1000, "t", 1)) : "",
       row(t("physics.massTotal"), h("strong", {}, fmtUnit(r.massKg / 1000, "t", 1))),
+      row(t("physics.pcu"), fmtNumber(r.pcu, 0)),
       r.cargoL ? row(t("physics.cargoVolume"), fmtUnit(r.cargoL / 1000, "m³", 1)) : "",
       row(t("physics.comOffset"), comOffset(r.comOffset)),
       r.planet ? row(t("physics.gravity"), `${fmtNumber(r.gravityG, 3)} g · ${fmtUnit(r.gravityG * 9.81, "m/s²", 2)}`) : "",
       r.planet ? row(t("physics.airDensity"), fmtNumber(r.airDensity, 3)) : "",
-      row(t("physics.reference"), r.referenceCockpit ?? t("physics.gridAxes"))));
+      moving ? row(t("physics.reference"), r.referenceCockpit ?? t("physics.gridAxes")) : ""));
 
-    // Schub je Richtung
-    const max = Math.max(1, ...r.directions.map((d) => d.thrustN));
-    const table = h("table", { class: "phys-dirs" },
-      h("thead", {}, h("tr", {}, h("th", {}, t("physics.direction")), h("th", {}, t("physics.thrust")), h("th", {}, space ? "m/s²" : "TWR"))));
-    const body = h("tbody");
-    for (const d of DIRS) {
-      const x = r.directions.find((e) => e.dir === d)!;
-      const cls = x.twr == null ? "" : x.twr >= 1.5 ? "ok" : x.twr >= 1 ? "warn" : "error";
-      body.append(h("tr", { class: d === r.up ? "is-up" : "", title: x.byKind.map(([k, n]) => `${t(`physics.kind.${k}`, { defaultValue: k })}: ${force(n)}`).join("\n") || t("physics.noThrusters") },
-        h("td", {}, t(`physics.dir.${d}`), d === r.up ? h("span", { class: "badge" }, "↑") : ""),
-        h("td", {}, h("div", { class: "bar" }, h("span", { style: `width:${(100 * x.thrustN) / max}%` })), force(x.thrustN)),
-        h("td", { class: space ? "" : cls }, space ? fmtNumber(x.accelMs2, 2) : x.twr == null ? "–" : fmtNumber(x.twr, 2))));
-    }
-    table.append(body);
-    this.out.append(h("div", { class: "phys-head" }, t("physics.thrustTitle", { count: r.thrusters })), table);
+    if (flight) {
+      // Schub je Richtung
+      const weightN = r.massKg * r.gravityG * 9.81;
+      const max = Math.max(1, weightN * 1.05, ...r.directions.map((d) => d.thrustN));
+      const table = h("table", { class: "phys-dirs" },
+        h("thead", {}, h("tr", {}, h("th", {}, t("physics.direction")), h("th", {}, t("physics.thrust")), h("th", {}, space ? "m/s²" : "TWR"))));
+      const body = h("tbody");
+      for (const d of DIRS) {
+        const x = r.directions.find((e) => e.dir === d)!;
+        const cls = x.twr == null ? "" : x.twr >= 1.5 ? "ok" : x.twr >= 1 ? "warn" : "error";
+        body.append(h("tr", { class: d === r.up ? "is-up" : "", title: x.byKind.map(([k, n]) => `${t(`physics.kind.${k}`, { defaultValue: k })}: ${force(n)}`).join("\n") || t("physics.noThrusters") },
+          h("td", {}, t(`physics.dir.${d}`), d === r.up ? h("span", { class: "badge" }, "↑") : ""),
+          h("td", {}, h("div", { class: "bar" }, h("span", { style: `width:${(100 * x.thrustN) / max}%` }),
+            // Bedarfsmarke: so viel braucht die Richtung nach oben, um das Gewicht zu tragen
+            d === r.up && !space ? h("i", { class: "bar-need", title: t("physics.needMark", { force: force(weightN) }), style: `left:${(100 * weightN) / max}%` }) : ""), force(x.thrustN)),
+          h("td", { class: space ? "" : cls }, space ? fmtNumber(x.accelMs2, 2) : x.twr == null ? "–" : fmtNumber(x.twr, 2))));
+      }
+      table.append(body);
+      this.out.append(h("div", { class: "phys-head" }, t("physics.thrustTitle", { count: r.thrusters })), table,
+        !space ? h("p", { class: "hint small" }, t("physics.needMarkHint")) : "");
 
-    // Schweben
-    if (r.planet) {
-      const hv = r.hover;
-      const range = (a: number, b: number) => `${km(a)} – ${km(b)}`;
-      this.out.append(h("div", { class: "phys-head" }, t("physics.hoverTitle")), h("table", { class: "kv compact" },
-        row(t("physics.hoverHere"), hv.throttle != null ? t("physics.hoverThrottle", { pct: fmtNumber(hv.throttle * 100, 0) }) : t("physics.hoverNo"), hv.throttle != null ? "" : "error"),
-        row(t("physics.hoverMax"), hv.everywhere ? t("physics.hoverEverywhere") : hv.maxAltitudeM != null ? km(hv.maxAltitudeM) : t("physics.hoverNotGround")),
-        hv.ranges.length > 1 || (hv.ranges.length === 1 && hv.ranges[0][0] > 0)
-          ? row(t("physics.hoverRanges"), hv.ranges.map(([a, b]) => range(a, b)).join(", ")) : "",
-        row(t("physics.atmoTop"), r.planet.hasAtmosphere ? km(r.planet.atmosphereAltitudeM) : t("physics.noAtmo")),
-        row(t("physics.gravityLimit"), km(r.planet.gravityLimitAltitudeM))));
-      const chart = altitudeChart(hv.profile, r.altitudeM);
-      if (chart) this.out.append(chart);
+      // Abheben: stärkste Schwerkraft, in der das Schiff noch abhebt
+      const lift = (g: number | null) => (g == null ? h("span", { class: "error" }, t("physics.liftNo")) : h("span", {}, t("physics.liftUpTo", { g: fmtNumber(g, 2) })));
+      this.out.append(h("div", { class: "phys-head" }, t("physics.liftTitle")), h("table", { class: "kv compact" },
+        row(t("physics.liftVacuum"), lift(r.liftoffVacuumG)),
+        row(t("physics.liftAir"), lift(r.liftoffAirG))),
+        h("p", { class: "hint small" }, t("physics.liftHint")));
+
+      // Schweben
+      if (r.planet) {
+        const hv = r.hover;
+        const range = (a: number, b: number) => `${km(a)} – ${km(b)}`;
+        this.out.append(h("div", { class: "phys-head" }, t("physics.hoverTitle")), h("table", { class: "kv compact" },
+          row(t("physics.hoverHere"), hv.throttle != null ? t("physics.hoverThrottle", { pct: fmtNumber(hv.throttle * 100, 0) }) : t("physics.hoverNo"), hv.throttle != null ? "" : "error"),
+          row(t("physics.hoverMax"), hv.everywhere ? t("physics.hoverEverywhere") : hv.maxAltitudeM != null ? km(hv.maxAltitudeM) : t("physics.hoverNotGround")),
+          hv.ranges.length > 1 || (hv.ranges.length === 1 && hv.ranges[0][0] > 0)
+            ? row(t("physics.hoverRanges"), hv.ranges.map(([a, b]) => range(a, b)).join(", ")) : "",
+          row(t("physics.atmoTop"), r.planet.hasAtmosphere ? km(r.planet.atmosphereAltitudeM) : t("physics.noAtmo")),
+          row(t("physics.gravityLimit"), km(r.planet.gravityLimitAltitudeM))));
+        const chart = altitudeChart(hv.profile, r.altitudeM);
+        if (chart) this.out.append(chart);
+      }
     }
 
     // Strom und Wasserstoff
@@ -250,9 +296,9 @@ export class PhysicsPanel {
       row(t("physics.generation"), mw(p.generationMw)),
       ...p.generators.map(([k, n, v]) => row(`${t(`physics.gen.${k}`, { defaultValue: k })} ×${n}`, mw(v), "sub")),
       p.batteryMwh ? row(t("physics.battery"), fmtUnit(p.batteryMwh, "MWh", 2)) : "",
-      row(t("physics.needIdle"), h("span", {}, mw(p.idleMw), " ", balance(p.idleMw))),
+      r.thrusters ? row(t("physics.needIdle"), h("span", {}, mw(p.idleMw), " ", balance(p.idleMw))) : "",
       p.hoverMw != null ? row(t("physics.needHover"), h("span", {}, mw(p.hoverMw), " ", balance(p.hoverMw))) : "",
-      row(t("physics.needFull"), h("span", {}, mw(p.fullMw), " ", balance(p.fullMw))),
+      r.thrusters ? row(t("physics.needFull"), h("span", {}, mw(p.fullMw), " ", balance(p.fullMw))) : "",
       p.batteryMwh && p.hoverMw ? row(t("physics.batteryTime"), duration((p.batteryMwh / p.hoverMw) * 3600)) : ""));
     if (p.consumers.length) {
       // weitere Verbraucher: Angaben laut Definition, nicht gemessen – Bedarf hängt vom Betrieb ab
@@ -276,7 +322,7 @@ export class PhysicsPanel {
     }
 
     // Triebwerksflammen
-    if (r.flameHits.length) {
+    if (flight && r.flameHits.length) {
       const byThruster = new Map<string, number[]>();
       for (const fh of r.flameHits) {
         const k = `${fh.grid}:${fh.thruster}`;
@@ -295,10 +341,11 @@ export class PhysicsPanel {
     }
 
     // Drehen: Gyros und schiefer Schub
-    if (r.gyro) this.out.append(...gyroSection(r.gyro, { target: this.s.target180, setTarget: (v) => this.set({ target180: v }), owned: this.owned, mw }));
-    this.out.append(...balanceSection(r));
+    const showGyro = !!r.gyro && (r.kind === "ship" || (r.kind === "rover" && r.gyro.count > 0));
+    if (showGyro && r.gyro) this.out.append(...gyroSection(r.gyro, { target: this.s.target180, setTarget: (v) => this.set({ target180: v }), owned: this.owned, mw }));
+    if (flight) this.out.append(...balanceSection(r));
     // Fahrzeug mit Rädern
-    if (r.rover) {
+    if (moving && r.rover) {
       this.out.append(...roverSection(r.rover, {
         ground: this.s.ground, setGround: (v) => this.set({ ground: v }), blockName: this.blockName,
         selectBlocks: this.selectBlocks, force, mw, torque,
@@ -306,7 +353,8 @@ export class PhysicsPanel {
     }
 
     // Annahmen und Formeln
-    const notes = [...r.notes, ...(r.gyro?.notes ?? []), ...(r.rover?.notes ?? [])];
+    const hidden = new Set(flight ? [] : ["traffic", "staticGrid", ...(moving ? [] : ["noCockpit"])]);
+    const notes = [...r.notes.filter((n) => !hidden.has(n.key)), ...(showGyro ? r.gyro?.notes ?? [] : []), ...(moving ? r.rover?.notes ?? [] : [])];
     this.out.append(
       notes.length ? this.details("notes", notes.some((n) => n.assumed && n.key !== "traffic" && n.key !== "otherConsumers"),
         h("summary", {}, t("physics.notesTitle", { count: notes.length })),

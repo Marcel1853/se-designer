@@ -47,6 +47,9 @@ fn main() {
         up: "up".into(),
         ground_friction: 1.0,
         target_180_s: 10.0,
+        kind: None,
+        exclude_separate: false,
+        joints: Vec::new(),
     };
     let (fwd, up) = (ship.forward, ship.up);
     let r = physics::analyze(&ship, &cat, &input, notes);

@@ -1,0 +1,298 @@
+// Editor, Kern: Zustand, Auswahl, Bearbeitungen (Aufrufe an den Kern) und Tasten. Modi und Vorschau in
+// editor-preview.ts, Maus in editor.ts.
+import { api, type ClipInfo, type Dock, type EditResponse, type OpenedBlueprint, type SymPlane } from "../api";
+import { Grab } from "./grab";
+import { t } from "../i18n";
+import type { Hit, Viewport } from "../viewport/scene";
+import { DEFAULT_ORIENTATION, IDENTITY, matrixOf, mul, orientationOf, rotation, type Mat3, type Orientation, type Vec3 } from "./orient";
+
+export interface PaletteBlock {
+  typeId: string;
+  subtypeId: string;
+  name: string;
+  size: Vec3;
+  gridSize: "Large" | "Small";
+  /** Grund, warum der Block nicht platziert werden darf (z. B. DLC fehlt) */
+  locked: string | null;
+}
+
+export type Mode = "select" | "place" | "paste" | "paint";
+
+export interface EditorEvents {
+  onBlueprint: (bp: OpenedBlueprint, keepCamera: boolean) => void;
+  onStatus: (message: string, kind: "ok" | "error" | "hint") => void;
+  onChange: () => void;
+  /** Fehlercode des Kerns in Text übersetzen */
+  describeError: (raw: string) => string;
+  /** Ein Block wurde platziert (für „zuletzt benutzt“) */
+  onPlaced: (b: PaletteBlock) => void;
+  /** Spiegelmodus oder Ebenen-Wahl geändert (Panel neu zeichnen) */
+  onSymmetryChanged?: () => void;
+  /** Umschalt+A (Blender „Hinzufügen“): Blocksuche öffnen */
+  onAddRequest?: () => void;
+  /** Zelle unter der Maus (Statusleiste) */
+  onHover: (hit: Hit | null) => void;
+  /** Pipette im Malwerkzeug: Farbe (ColorMaskHSV) und Skin eines Blocks übernehmen */
+  onPick?: (color: Vec3, skin: string) => void;
+  /** Auswahl als Baustein speichern (Phase 24) */
+  onSaveModule?: (grid: number, blocks: number[]) => void;
+  /** Andockpunkt an der Fläche setzen/entfernen; nur wenn die offene Blaupause ein Baustein ist */
+  onToggleDock?: (cell: Vec3, dir: Vec3) => void;
+  /** eigene DLCs (für Skins mit DLC), null = nicht festgelegt */
+  ownedDlcs?: () => string[] | null;
+}
+
+/** Standardfarbe neuer Blöcke: wie im Spiel ohne Angabe (ColorMaskHSV 0, −1, 0). */
+export const DEFAULT_COLOR: Vec3 = [0, -1, 0];
+
+export abstract class EditorCore {
+  mode: Mode = "select";
+  bp: OpenedBlueprint | null = null;
+  selection = new Map<number, Set<number>>();
+  placeBlock: PaletteBlock | null = null;
+  orientation: Orientation = DEFAULT_ORIENTATION;
+  clip: ClipInfo | null = null;
+  pasteRot: Mat3 = IDENTITY;
+  /** Baustein im Einfügemodus (Phase 24): Andockpunkte relativ zur Zwischenablage, aktiver Punkt (Tab) */
+  clipDocks: Dock[] = [];
+  dockIndex = 0;
+  /** Name des Bausteins in der Zwischenablage (Anzeige) */
+  clipName: string | null = null;
+  /** Malwerkzeug: Farbe (null = Farbe nicht ändern) und Skin (null = nicht ändern, "" = entfernen) */
+  paintColor: Vec3 | null = [0, -1, 0];
+  paintSkin: string | null = null;
+  /** Farbe neuer Blöcke (gewählter Palettenplatz, wie im Spiel) */
+  newColor: Vec3 = DEFAULT_COLOR;
+  protected occupancy = new Map<number, Map<string, number>>();
+  protected shipDockCache = new Map<number, Dock[]>();
+  /** Andockpunkte der offenen Blaupause, wenn sie selbst ein Baustein ist (Grid 1) */
+  ownDocks: Dock[] = [];
+  /** die offene Blaupause ist ein Baustein (Andockpunkte bearbeitbar) */
+  isModule = false;
+  protected lastHit: Hit | null = null;
+  protected down: { x: number; y: number } | null = null;
+  protected rightDown: { x: number; y: number } | null = null;
+  protected hoverPending = false;
+  protected rect: HTMLDivElement;
+  protected busy = false;
+  /** Spiegelmodus an (Taste M); Ebenen stehen je Grid in der Blaupause */
+  symmetric = false;
+  /** Achse, deren Ebene der nächste Linksklick setzt */
+  planePick: number | null = null;
+
+  /** Verschieben mit der Maus (G, Blender) und letzte Mausposition über der Ansicht */
+  readonly grab: Grab;
+  protected mouse = { x: 0, y: 0 };
+
+  /** Montagepunkt-Prüfung der Vorschau (je Grid, Block, Lage, Ausrichtung einmal beim Kern erfragt) */
+  protected mountCache = new Map<string, { attached: boolean; mounts: Array<{ lo: Vec3; hi: Vec3 }> } | null>();
+
+  constructor(readonly viewport: Viewport, readonly ev: EditorEvents) {
+    this.grab = new Grab(viewport);
+    this.rect = document.createElement("div");
+    this.rect.className = "select-rect";
+    viewport.el.append(this.rect);
+  }
+
+  setBlueprint(bp: OpenedBlueprint, keepCamera: boolean, select: Array<[number, number]> = []): void {
+    this.bp = bp;
+    this.mountCache.clear();
+    this.occupancy.clear();
+    this.shipDockCache.clear();
+    this.selection.clear();
+    for (const [g, i] of select) this.add(g, i);
+    this.ev.onBlueprint(bp, keepCamera);
+    if (this.symmetric) this.viewport.setSymmetryPlanes(bp);
+    this.syncSelection();
+  }
+
+  // ---------- Auswahl ----------
+
+  add(g: number, i: number): void {
+    if (!this.selection.has(g)) this.selection.set(g, new Set());
+    this.selection.get(g)!.add(i);
+  }
+
+  selectedList(): Array<[number, number]> {
+    const out: Array<[number, number]> = [];
+    for (const [g, set] of this.selection) for (const i of set) out.push([g, i]);
+    return out;
+  }
+
+  selectedCount(): number {
+    let n = 0;
+    for (const s of this.selection.values()) n += s.size;
+    return n;
+  }
+
+  /** Grid der Auswahl, wenn alles in einem Grid liegt. */
+  singleGrid(): number | null {
+    const grids = [...this.selection.entries()].filter(([, s]) => s.size > 0).map(([g]) => g);
+    return grids.length === 1 ? grids[0] : null;
+  }
+
+  syncSelection(): void {
+    this.viewport.setSelection(new Set(this.selectedList().map(([g, i]) => `${g}:${i}`)));
+    this.ev.onChange();
+  }
+
+  /** Auswahl von außen setzen (z. B. Klick auf eine Gruppe). */
+  select(list: Array<[number, number]>): void {
+    this.selection.clear();
+    for (const [g, i] of list) this.add(g, i);
+    this.syncSelection();
+  }
+
+  clearSelection(): void {
+    this.selection.clear();
+    this.syncSelection();
+  }
+
+  selectAll(): void {
+    if (!this.bp) return;
+    this.selection.clear();
+    this.bp.grids.forEach((g, gi) => { for (let i = 0; i < g.blockCount; i++) this.add(gi, i); });
+    this.syncSelection();
+  }
+
+  // ---------- Bearbeitungen ----------
+
+  /** Auswahl (ein Grid) um `offset` Zellen verschieben. */
+  async move(offset: Vec3): Promise<boolean> {
+    const grid = this.singleGrid();
+    if (grid === null) return false;
+    const blocks = [...(this.selection.get(grid) ?? [])];
+    return this.run(() => api.editMove(grid, blocks, offset), grid);
+  }
+
+  /** Blöcke mit der aktuellen Farbe bzw. dem Skin anmalen (ein Undo-Schritt). */
+  async paint(targets: Array<[number, number]>): Promise<boolean> {
+    if (!targets.length || (this.paintColor === null && this.paintSkin === null)) return false;
+    const byGrid = new Map<number, number[]>();
+    for (const [g, i] of targets) { if (!byGrid.has(g)) byGrid.set(g, []); byGrid.get(g)!.push(i); }
+    const sel = [...byGrid.entries()];
+    return this.run(() => api.paintBlocks(sel, this.paintColor, this.paintSkin, this.ev.ownedDlcs?.() ?? null, this.symmetric), null);
+  }
+
+  /** Umschalt+D wie Blender: kopieren und sofort einfügen (Platzieren mit der Maus) */
+  async duplicate(): Promise<void> {
+    await this.copy();
+    await this.startPaste();
+  }
+
+  /** Alt+A: Auswahl leeren */
+  selectNone(): void {
+    this.selection.clear();
+    this.syncSelection();
+  }
+
+  /** Aufruf an den Kern; danach Ansicht ohne Kamerasprung neu zeigen und neue Blöcke auswählen. */
+  protected async run(call: () => Promise<EditResponse>, grid: number | null, selectResult = true): Promise<boolean> {
+    if (this.busy) return false;
+    this.busy = true;
+    try {
+      const r = await call();
+      const sel: Array<[number, number]> = selectResult && grid !== null ? r.result.blocks.map((i) => [grid, i]) : [];
+      this.setBlueprint(r.blueprint, true, sel);
+      this.ev.onStatus("", "hint"); // alte Meldungen nach einer erfolgreichen Aktion entfernen
+      if (r.result.symmetrySkipped) this.ev.onStatus(t("symmetry.skipped", { count: r.result.symmetrySkipped }), "hint");
+      if (r.result.unattached) this.ev.onStatus(t("mounts.loose", { count: r.result.unattached }), "hint");
+      if (r.result.approximated.length) {
+        this.ev.onStatus(this.ev.describeError(JSON.stringify({ code: "approximated", detail: r.result.approximated })), "hint");
+      }
+      return true;
+    } catch (e) {
+      this.ev.onStatus(this.ev.describeError(String(e)), "error");
+      return false;
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Bearbeitung ohne neue Auswahl (z. B. Beschreibung) */
+  runEdit(call: () => Promise<EditResponse>): Promise<boolean> {
+    return this.run(call, null, false);
+  }
+
+  /** Spiegelmodus an/aus (Ebenen in der Ansicht, gespiegeltes Bauen) */
+  toggleSymmetry(): void {
+    this.symmetric = !this.symmetric;
+    this.viewport.setSymmetryPlanes(this.symmetric ? this.bp : null);
+    this.updateGhost();
+    this.ev.onStatus(t(this.symmetric ? "symmetry.on" : "symmetry.off"), "hint");
+    this.ev.onSymmetryChanged?.();
+  }
+
+  /** Spiegelebene eines Grids setzen (Undo-fähig, wird in der Blaupause gespeichert) */
+  async setPlane(grid: number, axis: number, plane: SymPlane | null): Promise<void> {
+    await this.run(() => api.editSymmetry(grid, axis, plane), null);
+    if (plane && !this.symmetric) this.toggleSymmetry();
+  }
+
+  async deleteSelection(): Promise<void> {
+    const sel: Array<[number, number[]]> = [...this.selection.entries()].filter(([, s]) => s.size).map(([g, s]) => [g, [...s]]);
+    if (!sel.length) return;
+    await this.run(() => api.editRemove(sel, this.symmetric), null);
+  }
+
+  /** Drehen um Grid-Achse (0/1/2): Vorschau beim Platzieren/Einfügen, sonst die Auswahl. */
+  async rotate(axis: number, quarter: number): Promise<void> {
+    const r = rotation(axis, quarter);
+    if (this.mode === "place") {
+      this.orientation = orientationOf(mul(r, matrixOf(this.orientation))) ?? this.orientation;
+      this.updateGhost();
+      this.ev.onChange();
+      return;
+    }
+    if (this.mode === "paste") {
+      this.pasteRot = mul(r, this.pasteRot);
+      this.updateGhost();
+      return;
+    }
+    const g = this.singleGrid();
+    if (g === null) return this.needSingleGrid();
+    await this.run(() => api.editRotate(g, [...this.selection.get(g)!], r), g);
+  }
+
+  /** Spiegeln: `mode` = Ort (an der Mitte der Auswahl) oder Kopie auf die +/−-Seite. */
+  async mirror(axis: number, mode: "inPlace" | "copyPlus" | "copyMinus"): Promise<void> {
+    const g = this.singleGrid();
+    if (g === null || !this.bp) return this.needSingleGrid();
+    const idx = [...this.selection.get(g)!];
+    const cells = this.bp.grids[g].cells;
+    const lo = Math.min(...idx.map((i) => cells[i * 6 + axis]));
+    const hi = Math.max(...idx.map((i) => cells[i * 6 + axis] + cells[i * 6 + 3 + axis] - 1));
+    const plane2 = mode === "inPlace" ? lo + hi : mode === "copyPlus" ? 2 * hi + 1 : 2 * lo - 1;
+    await this.run(() => api.editMirror(g, idx, axis, plane2, mode !== "inPlace"), g);
+  }
+
+  async copy(): Promise<void> {
+    const g = this.singleGrid();
+    if (g === null) return this.needSingleGrid();
+    try {
+      this.clip = await api.editCopy(g, [...this.selection.get(g)!]);
+      this.clipDocks = [];
+      this.clipName = null;
+      this.ev.onStatus(this.ev.describeError(JSON.stringify({ code: "copied", detail: this.clip.count })), "ok");
+      this.ev.onChange();
+    } catch (e) {
+      this.ev.onStatus(this.ev.describeError(String(e)), "error");
+    }
+  }
+
+  async undo(): Promise<void> {
+    if (this.bp?.canUndo) await this.run(() => api.editUndo(), null);
+  }
+
+  async redo(): Promise<void> {
+    if (this.bp?.canRedo) await this.run(() => api.editRedo(), null);
+  }
+
+  protected needSingleGrid(): void {
+    this.ev.onStatus(this.ev.describeError(JSON.stringify({ code: "single-grid" })), "hint");
+  }
+
+  // ---------- von EditorPreview umgesetzt ----------
+  abstract startPaste(): Promise<void>;
+  protected abstract updateGhost(): void;
+}

@@ -163,3 +163,27 @@ fn atmo_triebwerk_lage() {
         }
     }
 }
+
+/// LOD-Stufen (Phase 29): Spielmodelle nennen ihre LOD-Dateien; die erste Stufe ist lesbar und hat weniger Dreiecke
+#[test]
+fn lod_stufen() {
+    let Some(dir) = common::game_data() else { return };
+    let cat = se_core::catalog::load(&dir, &[]);
+    let mut found = 0;
+    let mut ids: Vec<_> = cat.blocks.keys().cloned().collect();
+    ids.sort_by(|a, b| (&a.type_id, &a.subtype_id).cmp(&(&b.type_id, &b.subtype_id)));
+    for id in ids.iter().filter(|i| i.type_id == "Refinery" || i.type_id == "Assembler" || i.type_id == "Reactor") {
+        let Some((path, _)) = cat.block_model_path(id) else { continue };
+        let lods = se_core::models::lods(&path).unwrap_or_default();
+        if lods.is_empty() {
+            continue;
+        }
+        let full = cat.block_model(id).unwrap().expect("LOD0");
+        let low = cat.block_model_lod(id, 1).unwrap().expect("LOD1");
+        let tri = |m: &se_core::models::Model| m.parts.iter().map(|p| p.indices.len()).sum::<usize>();
+        assert!(tri(&low) < tri(&full), "{id:?}: {} !< {}", tri(&low), tri(&full));
+        assert!(lods[0].0 > 0.0, "{lods:?}");
+        found += 1;
+    }
+    assert!(found > 0, "kein Modell mit LOD-Stufen gefunden");
+}

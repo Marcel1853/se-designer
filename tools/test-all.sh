@@ -44,23 +44,30 @@ case " $* " in *" --ui "*)
     tools/testblaupause.sh private/test-blöcke/triebwerke/bp.sbc --filter Thrust --max 8 > /dev/null   # „komfort“
     tools/testblaupause.sh private/test-blöcke/räder/bp.sbc --filter Suspension > /dev/null   # „räder“
     tools/testblaupause.sh private/test-blöcke/spiegeln/bp.sbc --filter LargeBlockArmorBlock --max 1 --ebenen > /dev/null   # „spiegeln“
+    tools/testblaupause.sh private/test-blöcke/förder/bp.sbc --filter LargeBlockConveyor --max 2 > /dev/null   # „förderweg“
     tools/testblaupause.sh private/test-blöcke/inventar/bp.sbc --filter LargeBlockSmallContainer --max 1 > /dev/null   # „inventar“
     tools/testblaupause.sh private/test-blöcke/sensor/bp.sbc --filter SensorBlock/LargeBlockSensor --max 1 > /dev/null   # „terminal“
     tools/testblaupause.sh private/test-blöcke/zone/bp.sbc --filter SafeZoneBlock/SafeZoneBlock --max 1 > /dev/null   # „sicherheitszone“
     tools/testblaupause.sh private/test-blöcke/rotor/bp.sbc --filter MotorStator/LargeStator --max 1 > /dev/null   # „terminal-winkel“
+    tools/testblaupause.sh private/test-blöcke/reichweite/bp.sbc --filter RadioAntenna/LargeBlockRadioAntenna --max 1 > /dev/null   # „reichweite“
     for f in tools/ui-abläufe/*.txt; do
       n="$(basename "$f" .txt)"
       # „räder“ braucht die Testkopie eines Rovers ohne Räder (private/blueprints/Rover-Test)
       if [ "$n" = "räder" ] && [ ! -f private/blueprints/Rover-Test/bp.sbc ]; then
         echo "--     Oberfläche: räder übersprungen (private/blueprints/Rover-Test/bp.sbc fehlt)"; continue
       fi
-      if [ "$n" = "schnitt" ] && [ ! -f "private/blueprints/Statische Blockkonstruktion 8549/bp.sbc" ]; then
-        echo "--     Oberfläche: schnitt übersprungen (Testkopie fehlt)"; continue
+      if { [ "$n" = "schnitt" ] || [ "$n" = "funktion" ] || [ "$n" = "förder" ] || [ "$n" = "lod" ]; } && [ ! -f "private/blueprints/Statische Blockkonstruktion 8549/bp.sbc" ]; then
+        echo "--     Oberfläche: $n übersprungen (Testkopie fehlt)"; continue
+      fi
+      if [ "$n" = "gelenke" ] && [ ! -f "private/blueprints/workshop-2923012732 Theta Outpost/bp.sbc" ]; then
+        echo "--     Oberfläche: gelenke übersprungen (Testkopie Theta Outpost fehlt)"; continue
       fi
       run "ui-$n" "Oberfläche: $n" tools/ui-test.py "$f" --aus "$OUT/ui-$n"
       grep -c "^ok" "$OUT/ui-$n.log" | sed 's/^/       /; s/$/ Schritte ok/'
       grep -m2 "^FEHLER" "$OUT/ui-$n.log" | sed 's/^/       /'
     done
+    run sitzung "Oberfläche: Arbeitsstand über Neustart" tools/sitzung.sh "$OUT/sitzung"
+    tail -2 "$OUT/sitzung.log" | sed 's/^/       /'
   fi
 esac
 exit $failed

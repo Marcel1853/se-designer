@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--aus", help="Ordner für Ergebnisse und Fotos (Standard: neuer Temp-Ordner)")
     ap.add_argument("--behalten", action="store_true", help="App und Vite danach nicht beenden")
     ap.add_argument("--bauen", action="store_true", help="vorher cargo build -p se-designer")
+    ap.add_argument("--sitzung", action="store_true", help="Arbeitsstand des letzten Laufs in <aus>/sitzung behalten (Neustart prüfen)")
     a = ap.parse_args()
 
     lines = []
@@ -74,6 +75,11 @@ def main():
     for name in os.listdir(out):
         if name.endswith(".txt"):
             os.remove(os.path.join(out, name))
+    # Bausteine des Testmodus liegen in <aus>/bausteine – jeder Lauf beginnt ohne
+    shutil.rmtree(os.path.join(out, "bausteine"), ignore_errors=True)
+    # ebenso ohne Arbeitsstand (sonst öffnet die App beim Start die letzte Blaupause), außer mit --sitzung
+    if not a.sitzung:
+        shutil.rmtree(os.path.join(out, "sitzung"), ignore_errors=True)
     open(os.path.join(out, "cmd.txt"), "w").close()
 
     if port_busy():

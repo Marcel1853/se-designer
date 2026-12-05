@@ -1,0 +1,14 @@
+# Förder-Netz (Phase 27): Schalter in der Werkzeugleiste, Netze und Lücken in der Legende, Lücken auswählen,
+# Wechsel zur Funktionsansicht schaltet das Förder-Netz aus. Testkopie private/blueprints/Statische Blockkonstruktion 8549.
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+warte 1500
+klick Förder-Netz
+bis Nicht angeschlossen
+dump netz.txt
+klick Lücken
+warte 500
+dump lücken.txt
+klick Funktion
+bis Ansicht nach Funktion
+dump wechsel.txt

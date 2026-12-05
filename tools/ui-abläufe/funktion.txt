@@ -1,0 +1,15 @@
+# Ansicht nach Funktion (Phase 25): Schalter in der Werkzeugleiste, Legende mit Gruppen und Anzahl, Gruppe hervorheben.
+# Nutzt die Testkopie private/blueprints/Statische Blockkonstruktion 8549 (nur lesen, nichts speichern).
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+warte 1500
+klick Funktion
+bis Ansicht nach Funktion
+bis Sonstiges
+dump an.txt
+klick Sonstiges
+warte 300
+dump sonstiges.txt
+klick Funktion
+warte 300
+dump aus.txt

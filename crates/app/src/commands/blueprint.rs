@@ -62,11 +62,18 @@ pub struct OpenedBlueprint {
     pub empty_grids: Vec<usize>,
     /// Beim Öffnen ergänzte Räder
     pub wheels_added: usize,
+    /// Beschreibung (`<Description>`)
+    pub description: Option<String>,
+    /// vorhandenes `thumb.png` neben der Datei
+    pub thumb: Option<String>,
+    /// neues Vorschaubild gemerkt, noch nicht gespeichert
+    pub thumb_pending: bool,
 }
 
 pub fn opened(state: &AppState, bp: &Blueprint) -> CmdResult<OpenedBlueprint> {
     let cat = state.catalog().ok_or("catalog-not-loaded")?;
     let writable = bp.path.as_deref().is_some_and(|p| is_local(state, p));
+    super::session::write(state, bp);
     Ok(OpenedBlueprint {
         view: build_view(bp, &cat),
         writable,
@@ -75,6 +82,9 @@ pub fn opened(state: &AppState, bp: &Blueprint) -> CmdResult<OpenedBlueprint> {
         dirty: bp.history.dirty,
         empty_grids: bp.empty_grids(),
         wheels_added: 0,
+        description: bp.description(),
+        thumb: bp.path.as_ref().and_then(|p| p.parent()).map(|d| d.join("thumb.png")).filter(|t| t.is_file()).map(|t| t.display().to_string()),
+        thumb_pending: state.pending_thumb.lock().unwrap().is_some(),
     })
 }
 
@@ -91,7 +101,8 @@ fn prepare_save(state: &AppState, bp: &mut Blueprint) -> CmdResult<()> {
 /// Liegt die Datei in `<Blueprints>/local`? Workshop-Ordner überschreibt Steam beim nächsten Update.
 fn is_local(state: &AppState, bp: &Path) -> bool {
     let paths = state.settings().effective_paths();
-    paths.blueprints.iter().any(|b| bp.starts_with(b.join("local")))
+    // Bausteine (Phase 24) liegen im eigenen Ordner und sind ebenfalls beschreibbar
+    paths.blueprints.iter().any(|b| bp.starts_with(b.join("local"))) || bp.starts_with(super::modules::modules_dir())
 }
 
 #[tauri::command]
@@ -100,6 +111,8 @@ pub async fn open_blueprint(state: tauri::State<'_, AppState>, path: String) -> 
     let mut bp = tauri::async_runtime::spawn_blocking(move || Blueprint::load(&p)).await.map_err(err)?.map_err(err)?;
     // Aufhängungen ohne Rad (z. B. vor Phase 11 gebaut) bekommen ihr Rad – rückgängig machbar
     let wheels_added = state.catalog().map_or(0, |cat| bp.add_missing_wheels(&cat));
+    *state.pending_thumb.lock().unwrap() = None;
+    super::session::reset(&state, bp.path.as_deref());
     let mut result = opened(&state, &bp)?;
     result.wheels_added = wheels_added;
     *state.blueprint.lock().unwrap() = Some(bp);
@@ -127,7 +140,10 @@ pub fn save_blueprint(state: tauri::State<AppState>) -> CmdResult<SaveReport> {
         return Err("workshop-read-only".into());
     }
     prepare_save(&state, bp)?;
-    save::save(bp, &path, &backup_root()).map_err(err)
+    let r = save::save(bp, &path, &backup_root()).map_err(err)?;
+    super::thumb::write_pending(&state, &r.path, r.backup.as_deref())?;
+    super::session::saved(&state, bp);
+    Ok(r)
 }
 
 /// Speichert als neue lokale Blaupause im ersten Blaupausenordner.
@@ -143,5 +159,8 @@ pub fn save_blueprint_as(state: tauri::State<AppState>, name: String) -> CmdResu
     let mut guard = state.blueprint.lock().unwrap();
     let bp = guard.as_mut().ok_or("no-blueprint")?;
     prepare_save(&state, bp)?;
-    save::save_as(bp, &local, &name, &backup_root()).map_err(err)
+    let r = save::save_as(bp, &local, &name, &backup_root()).map_err(err)?;
+    super::thumb::write_pending(&state, &r.path, r.backup.as_deref())?;
+    super::session::saved(&state, bp);
+    Ok(r)
 }

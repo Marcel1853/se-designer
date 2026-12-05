@@ -1,0 +1,144 @@
+/* Blockauswahl mit Reitern, Terminal, Schnitt, Katalogbilder, Höhenverlauf, Skript-Editor, Vorschau, Ladeanzeige. Reihenfolge der Dateien siehe main.ts (spätere überschreiben frühere). */
+/* ===== Phase 16: Blockauswahl mit Reitern, Seitenleisten einklappbar ===== */
+.editor-panel.left-closed .ed-left, .editor-panel.right-closed .ed-right { display: none; }
+.side-toggle { position: absolute; top: 50%; z-index: 6; width: 16px; height: 48px; margin-top: -24px; padding: 0; border: 1px solid var(--line); background: rgba(10, 26, 40, 0.9); color: var(--muted); font-size: 14px; line-height: 1; }
+.side-toggle.left { left: 0; border-left: none; border-radius: 0 6px 6px 0; }
+.side-toggle.right { right: 0; border-right: none; border-radius: 6px 0 0 6px; }
+.side-toggle:hover { color: var(--accent); }
+.side-grip { position: absolute; top: 0; bottom: 0; width: 5px; z-index: 5; cursor: col-resize; }
+.side-grip.left { left: 0; }
+.side-grip.right { right: 0; }
+.side-grip:hover { background: rgba(240, 168, 48, 0.35); }
+.left-closed .side-grip.left, .right-closed .side-grip.right { display: none; }
+
+.ed-left .palette { padding: 0; display: flex; flex-direction: row; gap: 0; flex: 1; min-height: 0; }
+.pal-tabs { width: 46px; flex: none; display: flex; flex-direction: column; gap: 3px; padding: 6px 4px; overflow-y: auto; background: #151a20; border-right: 1px solid var(--line); }
+.pal-tab { width: 38px; height: 38px; flex: none; padding: 3px; border: 1px solid transparent; border-radius: 6px; background: transparent; display: flex; align-items: center; justify-content: center; }
+.pal-tab .icon { width: 100%; height: 100%; object-fit: contain; }
+.pal-tab:hover { background: #222932; }
+.pal-tab.active { border-color: var(--accent); background: #3a2c12; }
+.pal-tab.custom { box-shadow: inset 3px 0 0 #6aa9ff; }
+.pal-tab.add { color: var(--muted); font-size: 18px; border-style: dashed; border-color: var(--line); }
+.pal-tab.drop, .tile.drop, .slot.drop { outline: 2px dashed var(--accent); outline-offset: 1px; }
+.pal-glyph { font-size: 18px; color: var(--muted); }
+.pal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; min-height: 0; }
+.pal-main .pal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pal-head { display: flex; align-items: center; gap: 6px; }
+.pal-head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-name { flex: 1; min-width: 0; }
+.pal-size { flex: 1; min-width: 60px; }
+.palette .tile-grid { grid-template-columns: repeat(auto-fill, minmax(var(--tile, 60px), 1fr)); }
+.palette .tile { position: relative; }
+.tile-remove { position: absolute; right: 1px; top: 0; font-size: 11px; color: var(--muted); padding: 0 3px; display: none; }
+.tile:hover .tile-remove { display: block; }
+.tile-remove:hover { color: #ef6b6b; }
+.pal-foot { display: flex; flex-direction: column; gap: 4px; }
+
+/* Keine Scrollbalken (Hinweis Marcel 29.11.: zu breit, beim Überfahren noch breiter, man klickt aus Versehen
+   hinein). Gescrollt wird mit dem Mausrad; beim Scrollen zeigt eine dünne Anzeige die Lage (scroll-indicator.ts). */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.scroll-indicator { position: fixed; z-index: 1000; width: 3px; border-radius: 2px; background: rgba(240, 168, 48, 0.75); pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.scroll-indicator.show { opacity: 1; transition: opacity 0.05s; }
+
+/* Blockauswahl kompakter */
+.pal-main { gap: 4px; padding: 6px; }
+.pal-main .pal-body { gap: 4px; }
+.pal-main .seg-row { gap: 6px; align-items: center; }
+.pal-main .seg-row .seg { padding: 2px 10px; font-size: 12px; height: 24px; }
+.pal-size { flex: 1; min-width: 50px; height: 14px; }
+.pal-head { gap: 4px; min-height: 24px; font-size: 12px; }
+.pal-head strong { font-size: 12px; }
+.pal-head .count { color: var(--muted); font-size: 11px; }
+.pal-head input.pal-name { height: 24px; padding: 2px 6px; font-size: 12px; }
+.icon-btn { height: 22px; min-width: 22px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--muted); font-size: 12px; }
+.icon-btn:hover { color: var(--text); border-color: var(--line); }
+.pal-foot { flex-direction: row; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pal-foot .icon-btn { font-size: 11px; }
+.pal-search { height: 26px; font-size: 12px; }
+.sub-fold > summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 2px 0; }
+.sub-fold[open] > summary { margin-bottom: 4px; }
+
+/* nur für Bildschirmleser und Testbefehle sichtbar */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Alle Terminal-Einstellungen (Phase 17) */
+.term-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.term-row.column { flex-direction: column; align-items: stretch; gap: 2px; }
+.term-label { font-size: 12px; }
+.term-changed { color: var(--accent); margin-left: 4px; font-size: 10px; }
+.term-slider { display: flex; align-items: center; gap: 6px; }
+.term-range { flex: 1; min-width: 0; }
+.term-num { width: 86px; }
+
+/* Ins Innere schauen (Phase 18) */
+.cut-panel { position: absolute; right: 12px; top: 12px; width: 230px; padding: 8px 10px; border-radius: 6px; background: rgba(6, 16, 26, 0.86); font-size: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 6; }
+.cut-panel[hidden] { display: none; }
+.cut-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.cut-row { display: flex; align-items: center; gap: 4px; }
+.cut-row select { flex: 1; min-width: 0; }
+.cut-axes { display: flex; gap: 2px; }
+.cut-axes button { padding: 2px 7px; }
+.cut-axes button.active { background: var(--accent, #f0a830); color: #07111b; }
+.cut-num { width: 56px; }
+.cut-range { width: 100%; }
+
+/* Blockbilder im Blockkatalog (Phase 19) */
+.cat-name { display: flex; align-items: center; gap: 6px; }
+.cat-icon { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.cat-detail-head { display: flex; align-items: center; gap: 10px; }
+.cat-icon-big { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.cat-icon.no-icon, .cat-icon-big.no-icon { visibility: hidden; }
+.overrides { font-size: 12px; }
+.overrides .ov-group { margin-left: 12px; }
+.overrides .ov-row { margin-left: 24px; }
+
+/* Höhenverlauf (Phase 19) */
+.alt-box { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.alt-legend { display: flex; gap: 12px; font-size: 12px; }
+.alt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.alt-wrap { position: relative; }
+.alt-chart { width: 100%; height: auto; display: block; }
+.alt-chart .alt-grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.alt-chart .alt-axis { fill: var(--muted); font-size: 9px; }
+.alt-chart .alt-label { fill: var(--text, var(--text)); font-size: 9px; }
+.alt-chart .alt-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.alt-chart .alt-now { stroke: var(--muted); stroke-dasharray: 3 3; }
+.alt-chart .alt-cross { stroke: var(--muted); stroke-width: 1; }
+.alt-tip { position: absolute; top: 4px; width: 150px; padding: 6px 8px; border-radius: 6px; background: rgba(6, 16, 26, 0.92); font-size: 11px; pointer-events: none; }
+.alt-table { font-size: 12px; }
+
+/* Bauanleitung: Fortschritt und Ausrichtung (Phase 19) */
+.guide-progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.guide-progress button.active { background: #2f6b45; }
+.guide-orient { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+
+/* Skript-Editor (Phase 19) */
+.bs-code-editor { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+
+/* Blaupausen-Karten: Inhalt (Phase 19) */
+.bp-card-info { line-height: 1.35; }
+.bp-pending { grid-column: 1 / -1; margin: 0; }
+
+/* 3D-Vorschau (Phase 19) */
+.model-preview { border-radius: 6px; background: radial-gradient(circle at 50% 40%, #2a323c, #08141f); overflow: hidden; position: relative; }
+.model-preview canvas { display: block; cursor: grab; }
+.model-preview.no-model::after { content: "–"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.model-hover { position: fixed; z-index: 50; padding: 6px; border-radius: 8px; background: rgba(6, 16, 26, 0.94); border: 1px solid var(--line); pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
+.model-hover-name { font-size: 12px; max-width: 170px; }
+
+/* Ladeanzeige (0.20) */
+.loadbar { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.loadbar.show { opacity: 1; }
+.loadbar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.loadbar-label { position: fixed; right: 12px; bottom: 30px; padding: 4px 10px; border-radius: 12px; background: rgba(6, 16, 26, 0.88); font-size: 12px; color: var(--text); }
+.loadbar-fill.indeterminate, .splash-fill.indeterminate { width: 30% !important; animation: load-slide 1.2s ease-in-out infinite; }
+@keyframes load-slide { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+.splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); transition: opacity 0.35s; }
+.splash.gone { opacity: 0; pointer-events: none; }
+.splash-box { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.splash-title { font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+.splash-bar { height: 6px; border-radius: 3px; background: var(--panel); overflow: hidden; }
+.splash-fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width 0.2s; }
+.splash-label { font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.update-badge { margin-left: auto; padding: 3px 10px; border-radius: 12px; background: var(--accent); color: #07111b; font-weight: 600; border: none; }

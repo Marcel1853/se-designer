@@ -7,6 +7,7 @@
 // Sättigung = y + 0,8 und Helligkeit = Texturhelligkeit + z − 0,11, abgeleitet aus `HSVOffsetToHSV`
 // (S = y + 0,8; V = z + 0,55 − 0,1) und dem neutralen Grau der Texturen (V 0,56, Kommentar in
 // `PixelUtilsMaterials.hlsli`). Annahme mit Herleitung, siehe docs/analyse/mwm-machbarkeit.md.
+import { lodKey } from "./lod";
 import { invoke } from "@tauri-apps/api/core";
 import { loadTask } from "../loading";
 import { t } from "../i18n";
@@ -250,7 +251,7 @@ export class ModelLayer {
     const loaded = new Map<string, ModelData | null>();
     const task = loadTask(t("loading.models"), keys.size);
     try {
-      await Promise.all([...keys].map(async (k) => { loaded.set(k, await loadModel(k)); task.step(); }));
+      await Promise.all([...keys].map(async (k) => { loaded.set(k, await loadModel(lodKey(k, bp.blockCount))); task.step(); }));
     } finally {
       task.end();
     }

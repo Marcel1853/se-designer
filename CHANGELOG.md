@@ -1,5 +1,115 @@
 # Changelog
 
+## 0.23.0 – Werft-Funktionen (05.12.2026)
+
+Phase 23 (04.12.2026), angeregt durch den SE2-Prototyp „Virtual Shipyard“:
+- Physik: Probleme-Liste in Rot (scheitert im Spiel) und Gelb (knapp): keine Stromquelle, keine Triebwerke, kein Schub
+  nach oben, Schub reicht auf dem Planeten nicht bzw. nur knapp, keine Gyros bzw. zu wenige für die Wunsch-Drehzeit,
+  kein Cockpit, Wasserstoff-Triebwerke ohne Tank, Atmosphären-Triebwerke ohne Luft, Ionen-Triebwerke in dichter Luft,
+  keine Landefüße. Stationen werden nur auf Strom geprüft.
+- Abheben: stärkste Schwerkraft, in der das Schiff noch abhebt – ohne Luft und in Luft.
+- Bedarfsmarke im Schub-Balken nach oben (was das Gewicht braucht).
+- PCU der Blaupause (aus `<PCU>` der Blockdefinitionen, Standard 1).
+
+Neue Blaupause (04.12.2026):
+- Im leeren Editor gibt es neben „Blaupause öffnen“ auch „Neue Blaupause anlegen“.
+- Das Neu-Fenster nimmt zusätzlich eine Beschreibung (`<Description>` der Blaupause) und ein Vorschaubild (Bilddatei,
+  auf 682 × 383 zugeschnitten, beim ersten Speichern als `thumb.png` geschrieben).
+- Unter Eigenschaften → Blaupause lassen sich Beschreibung (mit Undo) und Vorschaubild ändern: Bild wählen oder
+  „Aus Ansicht“ (aktuelle 3D-Ansicht ohne Gitter und Hilfslinien). Ein altes `thumb.png` kommt beim Speichern in die
+  Sicherung.
+- „Neu“ (Blaupausen-Liste, Editor-Leiste, Strg+N) öffnet ein Fenster: Name, Art (Raumschiff, Fahrzeug mit Rädern,
+  Station) und Gridgröße. Eine Station wird als statisches Grid angelegt (`<IsStatic>`).
+- Die Art lässt sich unter Eigenschaften ändern; ohne Angabe gilt: statisches Grid = Station, Radaufhängungen =
+  Fahrzeug, sonst Raumschiff.
+- Physik zeigt nur, was zur Art passt: Station ohne Ampel, Schub, Abheben, Schweben, Gyros und Räder; Fahrzeug mit
+  Räder-Abschnitt, Flugwerte erst, wenn Triebwerke dran sind, Gyros erst mit Gyroskopen. Bei Stationen fehlen auch
+  die Knöpfe Flammen und Schwerpunkt. Problem „keine Räder“ für Fahrzeuge.
+
+Phase 24 – Bausteine (04.12.2026):
+- Eine Auswahl lässt sich als **Baustein** speichern (Kontextmenü „Als Baustein speichern …“ oder Knopf in der
+  Baustein-Leiste): Name und Art (Cockpit, Antrieb, Rumpf, Fracht, Energie, Sonstiges). Gespeichert wird eine normale
+  SE-Blaupause plus `baustein.json` (Art, Andockpunkte) im Datenordner von SE Designer unter `bausteine/`.
+- Andockpunkte werden erkannt: je Seite ein Punkt, bevorzugt auf Förder-, Verbinder- und Mergeblöcken, sonst nächst der
+  Flächenmitte. Wer einen Baustein öffnet (Rechtsklick auf die Karte), setzt oder entfernt Punkte per Rechtsklick auf
+  eine Fläche, ändert die Art und kann die Punkte neu erkennen lassen.
+- Leiste unten mit Umschalter **Blöcke / Bausteine**: Reiter nach Art mit Anzahl, nummerierte Karten (Tasten 1–9),
+  Karten für die andere Gridgröße gesperrt.
+- Einsetzen: Karte anklicken, der orange Andockpunkt dockt an der Fläche unter der Maus an und der Baustein dreht sich
+  passend; Tab wählt einen anderen Punkt, R/F/V dreht weiter. Grüne Punkte zeigen die Andockpunkte am Schiff (je Seite)
+  und am Baustein. Einsetzen ist ein Undo-Schritt.
+- Karten zeigen Masse und PCU, der Tooltip zusätzlich die Komponenten zum Bauen.
+- Intern: Werkzeugleiste, Fehlertexte, Infos rechts, Tasten und Kontextmenü des Editors in eigene Dateien aufgeteilt.
+
+Phase 25 – Ansicht nach Funktion (05.12.2026):
+- Knopf **Funktion** in der Werkzeugleiste: Blöcke in der Farbe ihrer Aufgabe – Waffen, Energie, Antrieb, Logistik,
+  Produktion, Steuerung, Panzerung, Sonstiges. Die Gruppen und ihre Namen stammen aus den Kategorien des Baumenüs im
+  Spiel (`BlockCategories.sbc`, auch von Mods). Legende links unten mit Anzahl je Gruppe; Klick hebt eine Gruppe
+  hervor. Solange die Ansicht an ist, zeigt der Editor Quader statt Modelle.
+
+Phase 26 – Weitere Wirkbereiche (05.12.2026):
+- Bei Auswahl eines Blocks zeigt die Ansicht jetzt auch: Sendereichweite von Antenne und Bake, Erz-Erkennung des
+  Erzdetektors, Schwerkraftfeld (Quader bzw. Kugel) und Zielreichweite von Geschütztürmen. Werte aus der Blaupause,
+  sonst die Standardregeln des Spiels (Antenne/Bake: Höchstwert / 10, Erzdetektor: volle Reichweite, Turm: 600 m,
+  höchstens `MaxRangeMeters`), immer begrenzt wie im Spiel.
+
+Phase 27 – Förder-Netz (05.12.2026):
+- Knopf **Förder-Netz**: Blöcke je Netz eingefärbt (größtes Netz grün), nicht angeschlossene rot, Blöcke ohne
+  Förderanschluss blass. Rote Punkte markieren Lücken: Der Block davor hat Förderanschlüsse, aber keiner passt (falsch
+  gedreht oder kleine gegen große Leitung). Klick auf „Lücken“ wählt die betroffenen Blöcke aus.
+- Die Anschlüsse liest SE Designer wie das Spiel aus den Dummies der Blockmodelle (`detector_conveyor…`). Nur innerhalb
+  eines Grids; Sortierer-Regeln und abgeschaltete Blöcke werden nicht berücksichtigt.
+
+Phase 28 – Mod-Namen aus dem Workshop (05.12.2026):
+- Mods ohne Namen (kommen in keiner Welt vor) zeigen bisher nur ihre Nummer. Unter **Mods** holt der Knopf „Namen aus
+  dem Workshop holen“ die Namen von Steam (öffentliche Schnittstelle, ohne Konto). Das passiert nur auf Knopfdruck; die
+  Namen bleiben danach offline gespeichert (`workshop-namen.json`). Namen aus den Welten haben Vorrang.
+
+Phase 29 – LOD-Stufen (05.12.2026):
+- Große Blaupausen laden die einfacheren Modellstufen (LOD) aus den .mwm-Dateien. Ab wie vielen Blöcken, stellt man
+  unter Einstellungen ein (Standard 5.000).
+
+Bauanleitung als PDF: verworfen (die Anleitung sieht man im Editor; der HTML-Export zum Drucken bleibt).
+
+Phase 31 – Gelenke in der Physik (05.12.2026):
+- Im Reiter **Physik** lassen sich Rotoren und Scharniere (Grad) und Kolben (Meter) verstellen. Alles, was am Gelenk
+  hängt, dreht bzw. verschiebt sich mit, und Masse, Schwerpunkt und Trägheit werden neu gerechnet. Drehachse,
+  Drehpunkt und Drehsinn kommen aus dem Spielcode. Grenzen gelten wie im Spiel: Kolben laut Definition, Rotoren nur
+  bei aktivierten Grenzen.
+- **Angedockte Schiffe nicht mitrechnen:** Grids ohne Gelenk-Verbindung zum ersten Grid (über Verbinder angedockt
+  oder lose) lassen sich ausklammern.
+
+Phase 32 – Subgrids (05.12.2026):
+- Kontextmenü auf dem Fuß eines Rotors, Scharniers oder Kolbens: **Oberteil anlegen** (Rotor-, Scharnier- bzw.
+  Kolbenkopf als eigenes Grid, an der Stelle, an die das Spiel ihn setzt) und **Verbindung lösen**.
+- **Als eigenes Grid abtrennen:** Die Auswahl wird ein neues Grid in gleicher Lage.
+- **Grid an Grid anschweißen** (Idee aus „C.A.B.L.E“): Zwei Blöcke aus zwei Grids auswählen. Das zweite Grid wird
+  Teil des ersten, mit allen Einstellungen und Inventaren. Das geht nur bei gleichem Raster; sonst kommt eine klare
+  Meldung.
+
+Phase 33 – Flammen-Treffer genauer (05.12.2026):
+- Triebwerksflammen werden gegen die Form der Blöcke geprüft (Dreiecke des Modells, Panzer mit echten Schrägen) statt
+  gegen volle Würfel. Eine Flamme, die an einer Schräge vorbeigeht, zählt nicht mehr als Treffer.
+
+Phase 34 – Förderweg legen (05.12.2026):
+- Zwei Blöcke eines Grids auswählen, Kontextmenü **Förderweg zwischen den beiden Blöcken legen**: SE Designer sucht
+  den kürzesten freien Weg zwischen freien Anschlüssen gleicher Art (klein/groß) und setzt gerade Rohre und Kurven
+  richtig gedreht. Das ist ein Undo-Schritt.
+
+Arbeitsstand über Neustarts (05.12.2026):
+- Beim Start öffnet SE Designer die zuletzt offene Blaupause wieder – mit Undo-/Redo-Verlauf und ungespeicherten
+  Änderungen. Der Stand liegt im Datenordner (`sitzung/`) und wird nach jeder Änderung geschrieben, übersteht also auch
+  einen Absturz.
+- Wurde die Datei inzwischen außerhalb geändert (z. B. im Spiel gespeichert), gilt die Datei: Der alte Arbeitsstand
+  wird verworfen und das in der Statuszeile gesagt.
+- Einstellungen → **Beim Start**: mit Verlauf (Standard), nur die Blaupause öffnen oder nichts öffnen.
+
+Tests: neue Testbefehle `menü` (Kontextmenü öffnen) und `auswahl` mit mehreren Blöcken; neue Abläufe `gelenke`,
+`subgrids`, `förderweg`, `lod`, `export`; `tools/sitzung.sh` prüft den Arbeitsstand über einen echten Neustart
+(auch in `test-all.sh --ui`).
+
+Intern: große Dateien weiter aufgeteilt (Räder, Flugauswertung, 3D-Ansicht), keine Datei über 420 Zeilen.
+
 ## 0.22.0 – Werft-Stil, Blockauswahl unten, Blender-Steuerung
 
 Hinweis: 0.21.1 (Sicherheitszone einstellen, Einstellungsseite) war nicht einzeln veröffentlicht und ist hier enthalten.

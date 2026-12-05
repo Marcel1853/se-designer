@@ -1,0 +1,26 @@
+# Neue Blaupause (Dialog): im leeren Editor über den Knopf, Station mit Beschreibung; dann Fahrzeug über Strg+N.
+# Physik zeigt nur passende Abschnitte, die Beschreibung steht unter Eigenschaften → Blaupause.
+klick Editor
+klick Neue Blaupause anlegen
+bis Was möchtest du bauen?
+feld Name = Teststation
+feld Beschreibung = Basis für den Test
+klick Station
+klick Anlegen
+bis Teststation
+klick Eigenschaften
+klick Blaupause
+bis Vorschaubild
+dump station-eigenschaften.txt
+klick Physik
+bis Probleme
+dump station.txt
+taste ctrl+n
+bis Was möchtest du bauen?
+feld Name = Testfahrzeug
+klick Fahrzeug
+klick Anlegen
+bis Testfahrzeug
+klick Physik
+bis Probleme
+dump fahrzeug.txt

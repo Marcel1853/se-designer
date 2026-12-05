@@ -7,6 +7,7 @@ pub mod list;
 mod model;
 pub mod orient;
 pub mod save;
+pub mod session;
 pub mod summary;
 pub mod view;
 

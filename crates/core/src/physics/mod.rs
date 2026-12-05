@@ -6,6 +6,7 @@
 
 pub mod diameters;
 pub mod flames;
+pub mod flame_mesh;
 mod flight;
 pub mod balance;
 pub mod gyro;
@@ -14,6 +15,8 @@ pub mod planet;
 pub mod rover;
 mod ship;
 pub mod thrust;
+pub mod issues;
+pub mod joints;
 
 pub use flight::{analyze, dir_vectors, Cargo, DirResult, FlightInput, FlightReport, HoverResult, PowerResult, Traffic, DIRECTIONS};
 pub use planet::PlanetModel;

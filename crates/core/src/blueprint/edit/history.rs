@@ -7,7 +7,7 @@
 use crate::blueprint::Blueprint;
 use crate::xml::lossless::{LElement, LNode};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Target {
     /// Kindknoten von `<CubeBlocks>` des Grids
     Blocks(usize),
@@ -15,18 +15,20 @@ pub enum Target {
     Grid(usize),
     /// Kindknoten von `<CubeGrids>` (ganze Grids, z. B. Räder)
     Grids,
+    /// Kindknoten von `<ShipBlueprint>` (Kopf: Beschreibung)
+    Ship,
 }
 
 impl Target {
     pub fn grid(self) -> usize {
         match self {
             Target::Blocks(g) | Target::Grid(g) => g,
-            Target::Grids => usize::MAX,
+            Target::Grids | Target::Ship => usize::MAX,
         }
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum Op {
     /// Knoten an diesen (aufsteigenden, ursprünglichen) Positionen entfernen
     Remove { t: Target, items: Vec<(usize, LNode)> },
@@ -44,18 +46,32 @@ impl Op {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct Edit {
     pub label: &'static str,
     pub ops: Vec<Op>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct History {
     pub undo: Vec<Edit>,
     pub redo: Vec<Edit>,
     /// Ungespeicherte Änderungen
     pub dirty: bool,
+}
+
+/// Undo-Schritt beim Einlesen des Arbeitsstands (die Bezeichnung wird einmal statisch angelegt)
+#[derive(serde::Deserialize)]
+struct EditData {
+    label: String,
+    ops: Vec<Op>,
+}
+
+impl<'de> serde::Deserialize<'de> for Edit {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let e = EditData::deserialize(d)?;
+        Ok(Edit { label: Box::leak(e.label.into_boxed_str()), ops: e.ops })
+    }
 }
 
 /// Höchstzahl gemerkter Schritte
@@ -73,6 +89,9 @@ fn nth_element_mut<'a>(parent: &'a mut LElement, name: &str, n: usize) -> Option
 impl Blueprint {
     /// Element, dessen Kinder ein Ziel meint.
     pub(crate) fn target_mut(&mut self, t: Target) -> Option<&mut LElement> {
+        if t == Target::Ship {
+            return self.ship_mut();
+        }
         let grids = self.ship_mut()?.child_mut("CubeGrids")?;
         if t == Target::Grids {
             return Some(grids);
@@ -81,11 +100,14 @@ impl Blueprint {
         match t {
             Target::Grid(_) => Some(grid),
             Target::Blocks(_) => grid.child_mut("CubeBlocks"),
-            Target::Grids => None,
+            Target::Grids | Target::Ship => None,
         }
     }
 
     pub(crate) fn target(&self, t: Target) -> Option<&LElement> {
+        if t == Target::Ship {
+            return self.doc.root()?.path(&["ShipBlueprints", "ShipBlueprint"]);
+        }
         let grids = self.doc.root()?.path(&["ShipBlueprints", "ShipBlueprint", "CubeGrids"])?;
         if t == Target::Grids {
             return Some(grids);
@@ -94,11 +116,11 @@ impl Blueprint {
         match t {
             Target::Grid(_) => Some(grid),
             Target::Blocks(_) => grid.child("CubeBlocks"),
-            Target::Grids => None,
+            Target::Grids | Target::Ship => None,
         }
     }
 
-    fn apply_op(&mut self, op: &Op, forward: bool) {
+    pub(crate) fn apply_op(&mut self, op: &Op, forward: bool) {
         let Some(el) = self.target_mut(op.target()) else { return };
         match (op, forward) {
             (Op::Remove { items, .. }, true) => {

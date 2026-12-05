@@ -1,0 +1,8 @@
+# Lauf 1: Panzer-Testblaupause öffnen, einen Block löschen (ungespeichert), App wird danach hart beendet.
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2000
+auswahl 0 0
+taste Delete
+warte 1500
+dump vorher.txt

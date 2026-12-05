@@ -49,6 +49,9 @@ fn input(planet: Option<&str>, diameter: f64, altitude: f64) -> FlightInput {
         up: "up".into(),
         ground_friction: 1.0,
         target_180_s: 10.0,
+        kind: None,
+        exclude_separate: false,
+        joints: Vec::new(),
     }
 }
 
@@ -174,4 +177,57 @@ fn weitere_verbraucher() {
     assert_eq!((c.count, c.max_field), (1, "RequiredPowerInput"));
     assert!((c.max_mw - want).abs() < 1e-12);
     assert!(!ship.consumers.keys().any(|k| k.type_id == "Thrust"));
+}
+
+/// Probleme-Liste, Abheben und PCU (Phase 23) am Testschiff: Cockpit + Wasserstoff-Triebwerk nach oben
+#[test]
+fn probleme_abheben_pcu() {
+    let Some(cat) = catalog() else { return };
+    let bp = Blueprint::parse(BP.as_bytes()).unwrap();
+    let mut notes = Vec::new();
+    let ship = physics::collect(&bp, cat, &mut notes);
+    let r = physics::analyze(&ship, cat, &input(Some("EarthLike"), 120_000.0, 0.0), notes);
+    // PCU = Summe laut Definition (Standard 1)
+    let pcu: u64 = ["Cockpit/LargeBlockCockpitSeat", "Thrust/LargeBlockLargeHydrogenThrust"].iter().map(|k| {
+        let (t, s) = k.split_once('/').unwrap();
+        cat.blocks[&DefId::new(t, s)].0.fields.get("PCU").map_or(1, |v| v.trim().parse::<u64>().unwrap())
+    }).sum();
+    assert_eq!(r.pcu, pcu);
+    // Wasserstoff schiebt mit und ohne Luft gleich
+    let (v, a) = (r.liftoff_vacuum_g.unwrap(), r.liftoff_air_g.unwrap());
+    assert!(v > 0.0 && (v - a).abs() < 1e-9, "{v} {a}");
+    let issues = physics::issues::find(&ship, &r, "ship");
+    let codes: Vec<&str> = issues.iter().map(|i| i.code).collect();
+    assert!(codes.contains(&"noGyros") && codes.contains(&"h2NoTank") && codes.contains(&"noLandingGear"), "{codes:?}");
+    assert!(!codes.contains(&"noThrustUp") && !codes.contains(&"noThrusters"));
+    // Station: nur Strom wird geprüft
+    assert!(physics::issues::find(&ship, &r, "station").iter().all(|i| i.code == "noPower"));
+    // Fahrzeug ohne Räder: „keine Räder“, aber keine Flug-Meldungen zu Landefüßen und Gyros
+    let rover: Vec<&str> = physics::issues::find(&ship, &r, "rover").iter().map(|i| i.code).collect();
+    assert!(rover.contains(&"noWheels") && !rover.contains(&"noLandingGear") && !rover.contains(&"noGyros"), "{rover:?}");
+}
+
+/// Phase 33: Formen für die Flammen-Treffer liegen in Blockkoordinaten (Panzerwürfel ±1,25 m, Schräge halb voll)
+#[test]
+fn flammen_form() {
+    let Some(dir) = common::game_data() else { return };
+    let cat = se_core::catalog::load(&dir, &[]);
+    let bbox = |s: &str| {
+        let tris = se_core::physics::flame_mesh::triangles(&cat, &se_core::defs::DefId::new("CubeBlock", s));
+        assert!(!tris.is_empty(), "{s}");
+        let mut lo = [f64::MAX; 3];
+        let mut hi = [f64::MIN; 3];
+        for t in tris.iter() { for p in t { for k in 0..3 { lo[k] = lo[k].min(p[k]); hi[k] = hi[k].max(p[k]); } } }
+        (lo, hi)
+    };
+    let (lo, hi) = bbox("LargeBlockArmorBlock");
+    for k in 0..3 { assert!((lo[k] + 1.25).abs() < 0.05 && (hi[k] - 1.25).abs() < 0.05, "{lo:?} {hi:?}"); }
+    // Schräge: eine Kugel in der leeren Ecke trifft nicht, an der vollen Seite schon
+    let tris = se_core::physics::flame_mesh::triangles(&cat, &se_core::defs::DefId::new("CubeBlock", "LargeBlockArmorSlope"));
+    let corners = [-1.0, 1.0];
+    let mut hits = 0;
+    for x in corners { for y in corners { for z in corners {
+        if se_core::physics::flame_mesh::spheres_touch(&tris, &[[x * 1.1, y * 1.1, z * 1.1]], 0.3) { hits += 1; }
+    } } }
+    assert!((4..8).contains(&hits), "Ecken getroffen: {hits}");
 }

@@ -354,9 +354,10 @@ export class GuidePanel {
       this.busy = true;
       this.render();
       try {
+        const target = testHooks.exportTarget;
         const path = await exportGuide({ viewport: this.ctx.viewport, bp, axis: this.axis, negative: this.negative, bomInput: this.bomInput,
           dlcName: this.ctx.dlcName,
-          refineryName: (id) => this.refineries.find((r) => r.id === id)?.name[lang()] ?? id });
+          refineryName: (id) => this.refineries.find((r) => r.id === id)?.name[lang()] ?? id }, target);
         if (path) { this.lastExport = path; this.ctx.status(t("guide.exported", { path }), "ok"); }
       } catch (e) {
         this.ctx.status(t("guide.exportFailed", { error: String(e) }), "error");

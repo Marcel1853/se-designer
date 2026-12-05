@@ -2,7 +2,7 @@
 //! Jede Bearbeitung gibt die neu berechnete Ansicht zurück.
 
 use super::blueprint::{opened, OpenedBlueprint};
-use super::{AppState, CmdResult};
+use super::{err, AppState, CmdResult};
 use serde::Serialize;
 use se_core::blueprint::edit::{EditError, EditResult, EditRules, NewBlock};
 use se_core::blueprint::orient::Mat3;
@@ -60,7 +60,7 @@ pub(super) fn with_bp(
 }
 
 /// Erste eigene lokale Blaupause: Autor (`<DisplayName>`) und `<OwnerSteamId>` für neue Blaupausen.
-fn own_identity(state: &AppState) -> (Option<String>, Option<String>) {
+pub(super) fn own_identity(state: &AppState) -> (Option<String>, Option<String>) {
     let paths = state.settings().effective_paths();
     for dir in &paths.blueprints {
         for e in se_core::blueprint::list::list_local(dir) {
@@ -88,16 +88,44 @@ fn quick_xml_unescape(s: &str) -> String {
 }
 
 #[tauri::command]
-pub fn new_blueprint(state: tauri::State<AppState>, name: String, grid_size: GridSize) -> CmdResult<OpenedBlueprint> {
+pub fn new_blueprint(state: tauri::State<AppState>, name: String, grid_size: GridSize, kind: Option<String>, description: Option<String>) -> CmdResult<OpenedBlueprint> {
     let name = name.trim();
     if name.is_empty() {
         return Err("bad-name".into());
     }
     let (author, owner) = own_identity(&state);
-    let bp = Blueprint::new_empty(name, grid_size, author.as_deref(), owner.as_deref());
+    let mut bp = Blueprint::new_empty(name, grid_size, author.as_deref(), owner.as_deref());
+    // Station: Hauptgrid fest (0.23); Raumschiff und Fahrzeug unterscheiden sich in der Blaupause nicht
+    if kind.as_deref() == Some("station") {
+        bp.init_station();
+    }
+    if let Some(d) = description.as_deref().filter(|d| !d.trim().is_empty()) {
+        bp.set_description(d);
+        bp.history.undo.clear();
+        bp.history.dirty = false;
+    }
+    // Quelle = Stand nach dem Anlegen (Station, Beschreibung stehen nicht im Verlauf) – für den Arbeitsstand
+    let bp = Blueprint::parse(&bp.doc.to_bytes()).map_err(err)?;
+    *state.pending_thumb.lock().unwrap() = None;
+    super::session::reset(&state, None);
     let result = opened(&state, &bp)?;
     *state.blueprint.lock().unwrap() = Some(bp);
     Ok(result)
+}
+
+/// Beschreibung der Blaupause setzen (leer = entfernen), ein Undo-Schritt
+#[tauri::command]
+pub fn set_description(state: tauri::State<AppState>, text: String) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| {
+        bp.set_description(&text);
+        Ok(EditResult::default())
+    })
+}
+
+/// Grid fest (Station) bzw. beweglich machen (0.23), ein Undo-Schritt
+#[tauri::command]
+pub fn set_grid_static(state: tauri::State<AppState>, grid: usize, on: bool) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| bp.set_static(grid, on).map(|_| EditResult::default()))
 }
 
 #[tauri::command]

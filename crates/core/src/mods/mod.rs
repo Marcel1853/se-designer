@@ -4,6 +4,8 @@
 //! mit `.sbc`-Dateien. Mods mit `Data/Scripts/` enthalten C#-Code, der Werte zur Laufzeit ändern
 //! kann. Den simuliert das Programm nicht, solche Mods werden nur gekennzeichnet.
 
+pub mod workshop;
+
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 

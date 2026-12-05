@@ -13,3 +13,16 @@ from the game data:
 ![Physics](https://raw.githubusercontent.com/Marcel1853/se-designer/main/assets/screenshots/en/physik.png)
 
 Missing values (e.g. with mods) are shown as a note – nothing is guessed.
+
+## Joints and docked ships
+
+If the blueprint has rotors, hinges or pistons, **Adjust joints** sets them to another angle or extension. Everything
+attached moves with them, and the centre of mass and inertia are recalculated. **Leave out docked ships** drops grids
+that are not connected to the first grid through joints.
+
+## Issues and lift-off
+
+At the top of the physics tab are the **issues**: red where the ship would fail in the game (e.g. no power source,
+no upward thrust, no gyros), yellow where it is tight. **Lift-off** shows the strongest gravity in which the ship still
+lifts off – without air and in air. The white mark in the “up” bar shows how much thrust the weight needs. The
+blueprint's **PCU** is listed with the mass.

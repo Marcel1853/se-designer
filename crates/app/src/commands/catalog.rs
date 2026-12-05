@@ -57,6 +57,8 @@ pub struct CatalogView {
     /// Kategorien des Baumenüs (ohne Werkzeug-Kategorien), sortiert wie im Spiel
     pub categories: Vec<CategoryRow>,
     pub groups: Vec<GroupRow>,
+    /// Funktionsgruppen für „Ansicht nach Funktion“ (Phase 25)
+    pub functions: Vec<se_core::catalog::function::FunctionRow>,
     pub component_count: usize,
     pub recipe_count: usize,
     pub report: LoadReport,
@@ -140,11 +142,16 @@ fn build_catalog(settings: &Settings) -> CmdResult<(Arc<Catalog>, CatalogView)> 
         dlcs,
         categories,
         groups,
+        functions: cat.function_rows(),
         component_count: cat.components.len(),
         recipe_count: cat.recipes.len(),
         report: cat.report.clone(),
         missing_mods,
-        mod_names: saves::mod_names(&all_worlds(settings)),
+        mod_names: {
+            let mut n = super::workshop::cached_names();
+            n.extend(saves::mod_names(&all_worlds(settings)));
+            n
+        },
     };
     Ok((Arc::new(cat), view))
 }

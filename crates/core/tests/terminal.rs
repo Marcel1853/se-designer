@@ -229,3 +229,33 @@ fn safe_zone_einstellen() {
     }
     assert!(bp.doc.to_bytes() == before, "Undo nicht byte-genau");
 }
+
+/// Weitere Wirkbereiche (Phase 26): Antenne, Erzdetektor, Schwerkraft (Quader und Kugel), Geschützturm
+#[test]
+fn weitere_wirkbereiche() {
+    let Some(cat) = catalog() else { return };
+    let f = |t: &str, s: &str, k: &str| -> Option<f64> { cat.blocks.get(&se_core::defs::DefId::new(t, s))?.0.fields.get(k)?.trim().parse().ok() };
+    let mut bp = Blueprint::new_empty("Reichweiten", GridSize::Large, None, None);
+    // Antenne ohne Wert: MaxBroadcastRadius / 10; mit Wert: gespeichert und begrenzt
+    let ant = place(&mut bp, cat, "RadioAntenna", "LargeBlockRadioAntenna", [0, 0, 0]);
+    let max = f("RadioAntenna", "LargeBlockRadioAntenna", "MaxBroadcastRadius").unwrap_or(50000.0);
+    let a = bp.block_area(cat, 0, ant).unwrap();
+    assert_eq!((a.kind, a.shape, a.radius, a.stored), ("antenna", "sphere", max / 10.0, false));
+    bp.set_terminal_value(cat, &[(0, vec![ant])], "BroadcastRadius", None, "1234").unwrap();
+    assert_eq!(bp.block_area(cat, 0, ant).unwrap().radius, 1234.0);
+    // Erzdetektor ohne Wert: volle Reichweite
+    let ore = place(&mut bp, cat, "OreDetector", "LargeOreDetector", [3, 0, 0]);
+    let a = bp.block_area(cat, 0, ore).unwrap();
+    assert_eq!((a.kind, Some(a.radius)), ("oreDetector", f("OreDetector", "LargeOreDetector", "MaximumRange")));
+    // Schwerkraft: Quader, Standard 150 je Achse (begrenzt auf die Definition)
+    let grav = place(&mut bp, cat, "GravityGenerator", "", [6, 0, 0]);
+    let a = bp.block_area(cat, 0, grav).unwrap();
+    let hx = 150f64.min(f("GravityGenerator", "", "MaxFieldSize.x").unwrap_or(150.0)) / 2.0;
+    assert_eq!((a.kind, a.shape, a.max[0], a.min[0]), ("gravity", "box", hx, -hx));
+    let sph = place(&mut bp, cat, "GravityGeneratorSphere", "", [9, 0, 0]);
+    assert_eq!(bp.block_area(cat, 0, sph).unwrap().kind, "gravitySphere");
+    // Geschützturm: min(MaxRangeMeters, Standard 600)
+    let tur = place(&mut bp, cat, "LargeGatlingTurret", "", [12, 0, 0]);
+    let a = bp.block_area(cat, 0, tur).unwrap();
+    assert_eq!((a.kind, a.radius), ("turret", f("LargeGatlingTurret", "", "MaxRangeMeters").unwrap_or(800.0).min(600.0)));
+}
