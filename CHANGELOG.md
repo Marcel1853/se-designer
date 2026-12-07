@@ -2,6 +2,27 @@
 
 English · [Deutsch](CHANGELOG.de.md)
 
+## 0.27.0 – Replace blocks, drag rows and areas, grid list menu (2026-12-07)
+
+### Building
+- **Replace blocks** (Ctrl + H or right-click): choose the block to replace and the new block. Only blocks with the
+  same size and grid size are offered, similar ones first (e.g. heavy armor of the same shape). Scope: whole
+  blueprint, one grid or the selection. Mask: keep certain colors, protect the selected blocks, leave out grids. Hits
+  are marked in the view; position, rotation, color and skin stay. One undo step.
+- **Drag rows and areas:** with a block in hand, hold Shift and drag to place a row or an area at once. Occupied spots
+  are skipped, one undo step.
+- **Eyedropper:** key I or the context menu picks up the block under the mouse, rotated the same way.
+
+### Grids
+- **Right-click in the grid list:** rename the grid (with “use blueprint name”), set as main grid, hide/show, delete
+  the grid. The grid name is separate from the blueprint name.
+- Deleting all blocks of a grid now removes the grid too, so the blueprint can be saved again. Older sessions with
+  empty grids get a **Remove empty grids** button.
+
+### Controls
+- **Ctrl + left mouse drag** pans the view. Shift + middle mouse pans again (it rotated before).
+- Dragging across the interface no longer selects text by accident.
+
 ## 0.26.0 – Conveyor routes: tube type, through walls, branches (2026-12-05)
 
 ### Lay a conveyor route

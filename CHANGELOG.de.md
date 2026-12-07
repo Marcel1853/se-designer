@@ -2,6 +2,28 @@
 
 [English](CHANGELOG.md) · Deutsch
 
+## 0.27.0 – Blöcke ersetzen, Reihen und Flächen ziehen, Grid-Menü (07.12.2026)
+
+### Bauen
+- **Blöcke ersetzen** (Strg + H oder Rechtsklick): Block wählen, der ersetzt wird, und den neuen Block. Angeboten
+  werden nur Blöcke mit gleicher Größe und Grid-Größe, ähnliche zuerst (z. B. schwere Panzerung in derselben Form).
+  Bereich: ganze Blaupause, ein Grid oder die Auswahl. Maske: Farben behalten, Auswahl schützen, Grids auslassen. Die
+  Treffer sind in der Ansicht markiert; Lage, Drehung, Farbe und Skin bleiben. Ein Undo-Schritt.
+- **Reihen und Flächen ziehen:** Mit einem Block in der Hand Umschalt halten und ziehen – setzt eine Reihe oder Fläche
+  auf einmal. Belegte Plätze werden übersprungen, ein Undo-Schritt.
+- **Pipette:** Taste I oder das Kontextmenü nimmt den Block unter der Maus gleich gedreht in die Hand.
+
+### Grids
+- **Rechtsklick in der Grid-Liste:** Grid umbenennen (mit „Name der Blaupause übernehmen“), als Hauptgrid festlegen,
+  aus-/einblenden, Grid löschen. Der Grid-Name ist unabhängig vom Namen der Blaupause.
+- Wer alle Blöcke eines Grids löscht, entfernt jetzt auch das Grid – so lässt sich die Blaupause wieder speichern.
+  Ältere Arbeitsstände mit leeren Grids bekommen einen Knopf **Leere Grids entfernen**.
+
+### Steuerung
+- **Strg + linke Maustaste ziehen** verschiebt die Ansicht. Umschalt + mittlere Maustaste verschiebt wieder (vorher
+  drehte sie).
+- Ziehen über die Oberfläche markiert keinen Text mehr aus Versehen.
+
 ## 0.26.0 – Förderweg: Rohrart, durch Wände, Abzweigungen (05.12.2026)
 
 ### Förderweg legen
