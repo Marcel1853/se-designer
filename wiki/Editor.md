@@ -168,6 +168,8 @@ tauschen, Alt + links ein- oder ausschalten. Die Hinweise im Editor zeigen immer
 | G, dann X / Y / Z | Auswahl mit der Maus verschieben, auf eine Achse sperren (Klick/Enter übernimmt, Rechtsklick/Esc bricht ab) |
 | A / Alt + A / Umschalt + A | alles / nichts auswählen / Block hinzufügen (Suche) |
 | I | **Pipette**: Block unter der Maus in die Hand nehmen, gleich gedreht (auch im Kontextmenü) |
+| Umschalt + Ziehen (Block in der Hand) | **Reihe oder Fläche** auf einmal setzen |
+| Strg + H | **Blöcke ersetzen** (auch im Kontextmenü) |
 | R / F / V | drehen um Y / X / Z (Umschalt: andersherum) |
 | Strg + C / V, Umschalt + D, X / Entf | kopieren / einfügen, duplizieren, löschen |
 | Strg + Z / Y | rückgängig / wiederholen |
@@ -192,3 +194,24 @@ durch ausgeblendete Blöcke hindurch – so baust du innen weiter. Ausgeblendete
 Ein Block hält nur, wo seine Montagepunkte auf passende Montagepunkte eines Nachbarn treffen – wie im Spiel. Die
 grüne Vorschau zeigt die Montageflächen. DLC-Blöcke lassen sich nur setzen, wenn du das DLC unter
 **Einstellungen → Meine DLCs** angehakt hast.
+
+**Viele Blöcke auf einmal:** Mit einem Block in der Hand **Umschalt** halten und mit links ziehen. Entlang einer Achse
+entsteht eine Reihe, schräg eine Fläche – auf der Schicht, in die der erste Block käme. Die Vorschau zeigt, wie viele
+Blöcke dazukommen; belegte Plätze werden übersprungen. Loslassen setzt alles als einen Schritt (Strg+Z nimmt ihn
+zurück), Esc bricht ab.
+
+## Blöcke ersetzen
+
+**Strg + H** oder Rechtsklick → **Blöcke ersetzen …** öffnet ein kleines Fenster:
+
+1. **Bereich:** ganze Blaupause, ein Grid oder die Auswahl.
+2. **Block, der ersetzt wird:** Knopf drücken und den Block aus der Liste der Blöcke im Bereich suchen. Besteht die
+   Auswahl aus nur einer Blockart, ist sie schon eingetragen.
+3. **Ersetzen durch:** angeboten werden nur Blöcke mit gleicher Größe und Grid-Größe (und nur DLC-Blöcke, die du hast).
+   Ähnliche Blöcke stehen oben, z. B. bei leichter Panzerung die schwere in derselben Form.
+4. **Nicht ersetzen (Maske):** Farben anklicken, die bleiben sollen, ausgewählte Blöcke schützen oder einzelne Grids
+   auslassen.
+
+Die Treffer sind in der Ansicht markiert, darunter steht, wie viele es sind. Lage, Drehung, Farbe und Skin bleiben,
+bei gleicher Blockart (z. B. ein Cockpit gegen ein anderes) auch Name und Einstellungen. Ersetzen ist ein Schritt,
+Strg+Z macht ihn rückgängig. Das Fenster lässt sich an der Titelzeile verschieben.

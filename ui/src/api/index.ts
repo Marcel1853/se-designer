@@ -4,7 +4,7 @@ export * from "./types";
 export * from "./types-tools";
 import type { BugReport, CrashReport, LogChunk } from "./types";
 import type { BlueprintEntry, BlueprintKind, BpSummary, ClipInfo, DlcSuggestion, Dock, EditResponse, EffectivePaths, Mat3, ModRow, ModuleEntry, ModuleInfo, ModuleKind, NewBlock, McpStatus, OpenedBlueprint, RestoredSession, SaveReport, Settings, SymPlane, UpdateInfo, Vec3, WorldInfo } from "./types";
-import type { AirReport, BlockSettings, GridNet, BomInput, BomReport, CatalogView, FlightInput, FlightReport, GroupView, GuideLayer, GuideStep, InventoryInfo, ItemOption, PhysicsLinks, PlanetOption, RefineryOption, RouteOptions, RouteResponse, SettingsChange, TubeLists } from "./types-tools";
+import type { AirReport, BlockSettings, GridNet, BomInput, BomReport, CatalogView, FlightInput, FlightReport, GroupView, GuideLayer, GuideStep, InventoryInfo, ItemOption, PhysicsLinks, PlanetOption, RefineryOption, ReplaceReport, ReplaceRequest, ReplaceTarget, RouteOptions, RouteResponse, SettingsChange, TubeLists } from "./types-tools";
 
 export const api = {
   /** Safe Zone: Radius, Form („Sphere“/„Box“), Kantenlängen setzen */
@@ -60,6 +60,9 @@ export const api = {
   /** Grid an die erste Stelle setzen (Hauptgrid) */
   setMainGrid: (grid: number) => invoke<EditResponse>("set_main_grid", { grid }),
   /** Leere Grids entfernen (das einzige Grid bleibt), ein Undo-Schritt */
+  replacePreview: (req: ReplaceRequest) => invoke<ReplaceReport>("replace_preview", { req }),
+  replaceBlocks: (req: ReplaceRequest) => invoke<EditResponse & { report: ReplaceReport }>("replace_blocks", { req }),
+  replaceTargets: (from: string) => invoke<ReplaceTarget[]>("replace_targets", { from }),
   deleteGrid: (grid: number) => invoke<EditResponse>("delete_grid", { grid }),
   renameGrid: (grid: number, name: string) => invoke<EditResponse>("rename_grid", { grid, name }),
   removeEmptyGrids: () => invoke<{ blueprint: OpenedBlueprint; removed: number }>("remove_empty_grids"),

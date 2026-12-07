@@ -1,0 +1,27 @@
+# Blöcke ersetzen (Phase 44): Strg+H öffnet das Fenster, Block wählen, neuen Block wählen (nur passende), Treffer
+# werden gezählt, Farbe schützen (nichts mehr zu tun), wieder freigeben, ersetzen, Strg+Z.
+# Braucht private/test-blöcke/panzer (tools/testblaupause.sh).
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+taste ctrl+h
+bis Block, der ersetzt wird
+bis Wähle zuerst den Block
+klick Block auswählen …
+bis × 1
+klick Leichte Panzerung (Rampe)
+bis Wähle jetzt den neuen Block
+klick Neuen Block auswählen …
+bis Ähnliche Blöcke
+klick Schwere Panzerung (Rampe)
+bis Ersetzt werden: 1
+klick Blöcke in dieser Farbe: 20
+bis geschützt: 1
+klick Blöcke in dieser Farbe: 20
+bis Ersetzt werden: 1
+dump ersetzen.txt
+klick Ersetzen
+bis Ersetzt: 1
+ohne Block, der ersetzt wird
+taste ctrl+z
+warte 500
+dump danach.txt

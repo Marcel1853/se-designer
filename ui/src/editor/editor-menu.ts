@@ -5,6 +5,7 @@ import { short } from "../keymap";
 import type { Hit } from "../viewport/scene";
 import { showMenu } from "./context-menu";
 import { subgridItems } from "./subgrid-menu";
+import { openReplaceDialog } from "./replace-dialog";
 import type { Editor } from "./editor";
 
 export function openEditorMenu(ed: Editor, e: PointerEvent, hit: Hit | null): void {
@@ -28,6 +29,7 @@ export function openEditorMenu(ed: Editor, e: PointerEvent, hit: Hit | null): vo
     { label: t("editor.delete"), keys: "X / Entf", disabled: !n, run: () => void ed.deleteSelection() },
     { label: t("editor.copy"), keys: "Strg+C", disabled: !single, run: () => void ed.copy() },
     { label: t("editor.menu.duplicate"), keys: "Umschalt+D", disabled: !single, run: () => void ed.duplicate() },
+    { label: t("replace.menu"), keys: short("replaceBlocks"), run: () => openReplaceDialog(ed) },
     { label: t("pipette.menu"), keys: short("pickBlock"), disabled: !hit || hit.block === null, run: () => { if (hit && hit.block !== null) ed.pickBlockAt(hit.grid, hit.block); } },
     "sep",
     { label: `${t("editor.rotate")} Y`, keys: "R", disabled: !single, run: () => void ed.rotate(1, 1) },

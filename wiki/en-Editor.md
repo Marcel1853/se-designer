@@ -160,6 +160,8 @@ editor always show the current bindings.
 | G, then X / Y / Z | move the selection with the mouse, lock an axis (click/Enter applies, right click/Esc cancels) |
 | A / Alt + A / Shift + A | select all / none / add block (search) |
 | I | **Eyedropper**: pick up the block under the mouse, rotated the same way (also in the context menu) |
+| Shift + drag (block in hand) | place a **row or area** at once |
+| Ctrl + H | **Replace blocks** (also in the context menu) |
 | R / F / V | rotate around Y / X / Z (Shift: reverse) |
 | Ctrl + C / V, Shift + D, X / Del | copy / paste, duplicate, delete |
 | Ctrl + Z / Y | undo / redo |
@@ -183,3 +185,22 @@ hidden blocks, so you can keep building inside. Hidden blocks stay in the bluepr
 
 A block only holds where its mount points meet matching mount points of a neighbour – like in the game. The green
 preview shows the mount faces. DLC blocks can only be placed if you ticked the DLC under **Settings → My DLCs**.
+
+**Many blocks at once:** with a block in hand, hold **Shift** and drag with the left button. Along one axis you get a
+row, diagonally an area – on the layer where the first block would go. The preview shows how many blocks are added;
+occupied spots are skipped. Releasing places everything as one step (Ctrl+Z takes it back), Esc cancels.
+
+## Replace blocks
+
+**Ctrl + H** or right-click → **Replace blocks …** opens a small window:
+
+1. **Scope:** whole blueprint, one grid or the selection.
+2. **Block to replace:** press the button and pick the block from the list of blocks in the scope. If the selection
+   consists of a single block kind, it is already filled in.
+3. **Replace with:** only blocks with the same size and grid size are offered (and only DLC blocks you own). Similar
+   blocks come first, e.g. for light armor the heavy armor of the same shape.
+4. **Do not replace (mask):** click colors that should stay, protect the selected blocks or leave out single grids.
+
+The hits are marked in the view, with their count below. Position, rotation, color and skin stay; with the same block
+kind (e.g. one cockpit for another) the name and settings stay too. Replacing is one step, Ctrl+Z undoes it. Drag
+the title bar to move the window.

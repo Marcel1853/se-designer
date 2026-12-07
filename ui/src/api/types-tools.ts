@@ -308,3 +308,26 @@ export type OpenSide = "room" | "outside" | "up" | "down";
 export interface RouteOptions { straight: string | null; curve: string | null; openSide: OpenSide; throughWalls: boolean }
 export interface RouteOutcome { tubes: number; wallsReplaced: number; branches: number; airWorse: boolean }
 export interface RouteResponse extends EditResponse { route: RouteOutcome }
+
+/** Blöcke ersetzen (Phase 44) */
+export type ReplaceScope = { kind: "all" } | { kind: "grid"; grid: number } | { kind: "selection"; blocks: Array<[number, number[]]> };
+export interface ReplaceRequest {
+  pairs: Array<{ from: string; to: string }>;
+  scope: ReplaceScope;
+  mask: { colors: Array<[number, number, number]>; protect: Array<[number, number[]]>; grids: number[] };
+}
+export interface ReplaceReport {
+  replaced: number;
+  masked: number;
+  skippedSize: number;
+  skippedGridSize: number;
+  skippedDlc: number;
+  skippedUnknown: number;
+  hits: Array<[number, number[]]>;
+}
+export interface ReplaceTarget {
+  key: string;
+  name: import("./types").LocalizedName;
+  sameGroup: boolean;
+  similar: boolean;
+}

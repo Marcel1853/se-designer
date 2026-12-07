@@ -1,0 +1,12 @@
+# Blöcke ziehen (Phase 44): Panzerwürfel in die Hand, Umschalt + Ziehen über den Panzer setzt eine Reihe/Fläche als
+# einen Undo-Schritt, Strg+Z nimmt sie zurück. Braucht private/test-blöcke/panzer (tools/testblaupause.sh).
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2500
+wähle CubeBlock/LargeBlockArmorBlock
+ziehen 50 55 70 55
+bis Gesetzt:
+dump ziehen.txt
+taste ctrl+z
+bis 20 Blöcke
+taste Escape

@@ -13,6 +13,7 @@ pub mod mcp_live;
 pub mod models;
 pub mod modules;
 pub mod physics;
+pub mod replace;
 pub mod session;
 pub mod settings;
 pub mod subgrids;

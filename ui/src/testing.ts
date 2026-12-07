@@ -205,6 +205,19 @@ async function run(cmd: string): Promise<void> {
       canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100, bubbles: true }));
       break;
     }
+    case "ziehen": {
+      // Umschalt + Ziehen mit links in der Ansicht: ziehen <x%> <y%> <x%> <y%>
+      const [x1, y1, x2, y2] = arg.split(" ").map(Number);
+      const canvas = document.querySelector<HTMLCanvasElement>(".viewport canvas");
+      if (!canvas) throw new Error("keine Ansicht");
+      const r = canvas.getBoundingClientRect();
+      const at = (px: number, py: number) => ({ clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100, bubbles: true, shiftKey: true, button: 0, pointerId: 1 });
+      canvas.dispatchEvent(new PointerEvent("pointermove", at(x1, y1)));
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at(x1, y1)));
+      for (let i = 1; i <= 10; i++) canvas.dispatchEvent(new PointerEvent("pointermove", at(x1 + (x2 - x1) * i / 10, y1 + (y2 - y1) * i / 10)));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at(x2, y2)));
+      break;
+    }
     case "dump": await invoke("test_write", { name: arg || "ui.txt", content: dumpText() }); break;
     default: throw new Error(`unbekannter Befehl: ${word}`);
   }

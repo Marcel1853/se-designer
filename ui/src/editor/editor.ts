@@ -8,17 +8,23 @@ import { editorKey } from "./editor-keys";
 import { openEditorMenu } from "./editor-menu";
 import type { EditorEvents } from "./editor-core";
 import { EditorPreview } from "./editor-preview";
+import { DragPlace } from "./drag-place";
+import { rotatedSize } from "./orient";
 
 export { DEFAULT_COLOR, type EditorEvents, type Mode, type PaletteBlock } from "./editor-core";
 
 export class Editor extends EditorPreview {
+  /** Umschalt + Ziehen mit Block in der Hand (Phase 44) */
+  protected drag: DragPlace;
+
   constructor(viewport: Viewport, ev: EditorEvents) {
     super(viewport, ev);
+    this.drag = new DragPlace(viewport);
     const c = viewport.canvas;
     c.addEventListener("pointerdown", (e) => this.pointerDown(e));
     c.addEventListener("pointermove", (e) => this.pointerMove(e));
     c.addEventListener("pointerup", (e) => void this.pointerUp(e));
-    c.addEventListener("pointerleave", () => { if (!this.grab.active) this.viewport.setGhost(null, [], true); this.ev.onHover(null); });
+    c.addEventListener("pointerleave", () => { if (!this.grab.active && !this.drag.active) this.viewport.setGhost(null, [], true); this.ev.onHover(null); });
   }
 
   protected pointerDown(e: PointerEvent): void {
@@ -34,6 +40,7 @@ export class Editor extends EditorPreview {
     }
     // Alt + links und Strg + links bewegen die Kamera (scene-core.ts), nicht auswählen
     if (e.button !== 0 || e.altKey || e.ctrlKey) return;
+    if (e.shiftKey && this.mode === "place" && this.placeBlock && this.startDrag(e)) return;
     this.down = { x: e.clientX, y: e.clientY };
     this.viewport.el.focus();
   }
@@ -46,8 +53,62 @@ export class Editor extends EditorPreview {
     return { grid: hit.grid, plane: { cell: Math.ceil(c2 / 2), odd: c2 % 2 !== 0 } };
   }
 
+  /** Reihe/Fläche beginnen am Block, den ein Klick jetzt setzen würde */
+  protected startDrag(e: PointerEvent): boolean {
+    const hit = this.viewport.pick(e.clientX, e.clientY);
+    const p = this.preview(hit);
+    if (!hit || !p || !this.placeBlock || p.reason === "grid-size" || p.reason === "locked") return false;
+    this.drag.begin(p.grid, p.min, rotatedSize(this.orientation, this.placeBlock.size), hit.normal);
+    this.showDrag();
+    // Loslassen auch außerhalb der Ansicht mitbekommen
+    try { this.viewport.canvas.setPointerCapture(e.pointerId); } catch { /* ohne Zeiger-Erfassung geht es auch */ }
+    this.viewport.el.focus();
+    return true;
+  }
+
+  /** Vorschau des Zugs mit Anzahl in der Statuszeile */
+  protected showDrag(): void {
+    const size = rotatedSize(this.orientation, this.placeBlock!.size);
+    const cells = this.cellsOf(this.drag.grid);
+    const mins = this.drag.mins((c) => cells.has(c));
+    this.viewport.setGhost(this.drag.grid, mins.map((min) => ({ min, size })), mins.length > 0);
+    const [a, b] = this.drag.counts();
+    const shape = a > 1 && b > 1 ? `${a} × ${b}` : `${Math.max(a, b)}`;
+    this.ev.onStatus(t("dragPlace.hint", { shape, n: mins.length }), "hint");
+  }
+
+  /** Zug beenden: alle freien Plätze als ein Undo-Schritt setzen */
+  protected async endDrag(): Promise<void> {
+    const b = this.placeBlock;
+    const cells = this.cellsOf(this.drag.grid);
+    const mins = this.drag.mins((c) => cells.has(c));
+    const grid = this.drag.grid;
+    this.drag.end();
+    if (!b || !mins.length) { this.updateGhost(); return; }
+    const ok = await this.run(() => api.editPlace(grid, mins.map((min) => ({
+      typeId: b.typeId, subtypeId: b.subtypeId, min, orientation: this.orientation, colorMask: this.newColor,
+    })), this.symmetric), grid, false);
+    if (ok) { this.ev.onPlaced(b); this.ev.onStatus(t("dragPlace.done", { n: mins.length }), "ok"); }
+    this.updateGhost();
+  }
+
+  /** Esc: laufenden Zug abbrechen, sonst wie gehabt */
+  override cancel(): void {
+    if (this.drag.active) {
+      this.drag.end();
+      this.ev.onStatus(t("dragPlace.cancelled"), "hint");
+      this.updateGhost();
+      return;
+    }
+    super.cancel();
+  }
+
   protected pointerMove(e: PointerEvent): void {
     this.mouse = { x: e.clientX, y: e.clientY };
+    if (this.drag.active) {
+      if (this.drag.move(e.clientX, e.clientY)) this.showDrag();
+      return;
+    }
     if (this.grab.active) {
       const g = this.bp?.grids[this.singleGrid() ?? -1];
       if (g) this.grab.move(e.clientX, e.clientY, g);
@@ -122,6 +183,7 @@ export class Editor extends EditorPreview {
 
   protected async pointerUp(e: PointerEvent): Promise<void> {
     if (e.button === 2) return this.rightClick(e);
+    if (e.button === 0 && this.drag.active) return this.endDrag();
     if (e.button !== 0 || !this.down) return;
     const start = this.down;
     this.down = null;

@@ -3,6 +3,7 @@
 import type { Editor } from "./editor";
 import type { Vec3 } from "./orient";
 import { actionFor, comboOf } from "../keymap";
+import { openReplaceDialog } from "./replace-dialog";
 
 const ROTATE: Record<string, [number, number]> = {
   rotateY: [1, 1], rotateYBack: [1, -1], rotateX: [0, 1], rotateXBack: [0, -1], rotateZ: [2, 1], rotateZBack: [2, -1],
@@ -14,7 +15,7 @@ const VIEW: Record<string, Vec3> = {
 const MOVES = ["moveLeft", "moveRight", "moveForward", "moveBack", "moveUp", "moveDown"];
 const EDITOR = [
   "grab", "ortho", "flipView", "zoomIn", "zoomOut", "focusSelection", "fitAll", "cancel", "undo", "redo", "copy", "paste",
-  "selectAll", "selectNone", "addBlock", "pickBlock", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
+  "selectAll", "selectNone", "addBlock", "pickBlock", "replaceBlocks", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
 ];
 
 /** Aktion „Auswahl verschieben“ für diesen Tastendruck (für den Vorrang vor „Ebene“ beim Schnitt) */
@@ -80,6 +81,7 @@ export function editorKey(ed: Editor, e: KeyboardEvent): boolean {
     case "selectNone": ed.selectNone(); return true;
     case "addBlock": ed.ev.onAddRequest?.(); return true;
     case "pickBlock": return ed.pickBlockAtMouse();
+    case "replaceBlocks": if (!ed.bp) return false; openReplaceDialog(ed); return true;
     case "duplicate": void ed.duplicate(); return true;
     case "delete": void ed.deleteSelection(); return true;
     case "symmetry": ed.toggleSymmetry(); return true;

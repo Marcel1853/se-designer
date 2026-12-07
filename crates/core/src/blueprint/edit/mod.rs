@@ -20,6 +20,7 @@ mod tops;
 mod merge;
 mod main_grid;
 mod grid_meta;
+mod replace;
 mod xmlgen;
 
 pub use history::History;
@@ -34,6 +35,7 @@ pub use symmetry::SymPlane;
 pub use terminal::{TermItem, TermSetting};
 pub use wheels::{suspension_limits, wheel_def, wheel_preview, SuspensionLimits, WheelCheck};
 pub use groups::GroupView;
+pub use replace::{replace_targets, ReplaceMask, ReplacePair, ReplaceReport, ReplaceRequest, ReplaceScope, ReplaceTarget};
 pub use tops::{is_mechanical_base, top_def};
 pub use merge::cell_map;
 pub use settings::{BlockSettings, SettingsChange, CUSTOM_DATA_KEY};

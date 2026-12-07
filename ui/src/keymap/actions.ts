@@ -38,6 +38,7 @@ export const ACTIONS: Action[] = [
   a("redo", "edit", ["Ctrl+Y", "Ctrl+Shift+Z"]),
   a("addBlock", "edit", ["Shift+A"]),
   a("pickBlock", "edit", ["I"]),
+  a("replaceBlocks", "edit", ["Ctrl+H"]),
   a("paint", "edit", ["P"]),
   a("symmetry", "edit", ["M"]),
   a("save", "edit", ["Ctrl+S"]),
