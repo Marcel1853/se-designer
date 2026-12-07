@@ -1,0 +1,24 @@
+# Grid-Liste mit Rechtsklick (Phase 43): Grid umbenennen und ganzes Grid löschen, beides mit Strg+Z zurück.
+# Gespeichert wird nichts.
+öffne private/blueprints/Small Grid 2874/bp.sbc
+bis geöffnet
+klick Grids (12)
+bis 1. Small Grid 2874
+rechtsklick 1. Small Grid 2874
+bis Umbenennen …
+klick Umbenennen …
+bis Grid umbenennen
+feld Name = Mein Miner
+klick Umbenennen
+bis heißt jetzt
+bis 1. Mein Miner
+rechtsklick 1. Mein Miner
+klick Grid löschen
+bis gelöscht
+bis Grids (11)
+dump grid-menü.txt
+taste ctrl+z
+bis Grids (12)
+bis 1. Mein Miner
+taste ctrl+z
+bis 1. Small Grid 2874

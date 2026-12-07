@@ -135,15 +135,21 @@ export abstract class ViewportCore {
     this.controls.zoomToCursor = true;
     // Blender-Steuerung: mittlere Taste dreht, Umschalt + mittlere verschiebt, Strg + mittlere zoomt (Verschieben/
     // Zoomen tauschbar im Reiter „Tastenbelegung“); ohne mittlere Taste dasselbe mit Alt + links („3-Tasten-Maus
-    // emulieren“, abschaltbar). Linke Taste wählt aus, rechte öffnet das Kontextmenü (Editor).
+    // emulieren“, abschaltbar). Strg + links verschiebt ebenfalls (Phase 43). Linke Taste wählt sonst aus, rechte
+    // öffnet das Kontextmenü (Editor).
     this.controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: null };
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", (e) => {
       const m = mouse();
       const [pan, zoom] = m.pan === "Ctrl" ? [e.ctrlKey, e.shiftKey] : [e.shiftKey, e.ctrlKey];
-      const drag = pan ? THREE.MOUSE.PAN : zoom ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
+      const ctrlLeft = e.button === 0 && e.ctrlKey && !e.altKey;
+      const want = pan || ctrlLeft ? THREE.MOUSE.PAN : zoom ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
+      // OrbitControls tauscht bei gedrückter Strg-, Umschalt- oder Meta-Taste selbst Drehen und Verschieben – das hier
+      // ausgleichen, sonst dreht „Umschalt + mittlere Taste“ statt zu verschieben
+      const mod = e.ctrlKey || e.shiftKey || e.metaKey;
+      const drag = !mod ? want : want === THREE.MOUSE.PAN ? THREE.MOUSE.ROTATE : want === THREE.MOUSE.ROTATE ? THREE.MOUSE.PAN : want;
       this.controls.mouseButtons.MIDDLE = drag;
-      this.controls.mouseButtons.LEFT = e.altKey && m.altEmulate ? drag : null;
+      this.controls.mouseButtons.LEFT = (e.altKey && m.altEmulate) || ctrlLeft ? drag : null;
     }, { capture: true });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 

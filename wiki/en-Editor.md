@@ -134,6 +134,15 @@ Ctrl+Z undoes it.
 Afterwards **Save as** opens with the new main grid's name, creating a new blueprint and leaving the original
 unchanged. (Plain **Save** would overwrite the original – with a backup.)
 
+**Getting rid of other grids:** if you delete all blocks of a grid, the grid goes with them (like in the game, one
+undo step). This way you can, for example, take a ship out of a station: select everything else, delete it, and save
+the ship as a new blueprint with “Save as”. The game does not save empty grids. If some are left over from an older
+state, the grid list shows a **Remove empty grids** button.
+
+**Right-click in the grid list** opens a menu for that grid: **Rename …**, main grid, hide/show and **Delete grid**
+(with all its blocks; Ctrl+Z brings it back, the last grid stays). The grid name is separate from the blueprint name;
+the game shows it e.g. in the terminal. In the rename window, one button takes over the blueprint name.
+
 ## Keys and mouse (Blender controls)
 
 These are the defaults. The **Key bindings** tab lets you rebind every action (up to two keys, duplicates are marked
@@ -143,13 +152,14 @@ editor always show the current bindings.
 | Key | Action |
 |---|---|
 | Middle mouse / Alt + left | rotate view |
-| Shift + middle mouse | pan |
+| Shift + middle mouse / Ctrl + left | pan |
 | Mouse wheel | zoom |
 | Left / Shift + left / drag | select / add / rectangle |
 | Ctrl + middle mouse | zoom |
 | Right | context menu (while placing: cancel) |
 | G, then X / Y / Z | move the selection with the mouse, lock an axis (click/Enter applies, right click/Esc cancels) |
 | A / Alt + A / Shift + A | select all / none / add block (search) |
+| I | **Eyedropper**: pick up the block under the mouse, rotated the same way (also in the context menu) |
 | R / F / V | rotate around Y / X / Z (Shift: reverse) |
 | Ctrl + C / V, Shift + D, X / Del | copy / paste, duplicate, delete |
 | Ctrl + Z / Y | undo / redo |

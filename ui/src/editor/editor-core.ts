@@ -34,6 +34,8 @@ export interface EditorEvents {
   onHover: (hit: Hit | null) => void;
   /** Pipette im Malwerkzeug: Farbe (ColorMaskHSV) und Skin eines Blocks übernehmen */
   onPick?: (color: Vec3, skin: string) => void;
+  /** Pipette (Phase 43): Block „Typ/Subtyp“ zum Platzieren wählen; false = nicht in der Blockauswahl */
+  onPickBlock?: (key: string) => boolean;
   /** Auswahl als Baustein speichern (Phase 24) */
   onSaveModule?: (grid: number, blocks: number[]) => void;
   /** Andockpunkt an der Fläche setzen/entfernen; nur wenn die offene Blaupause ein Baustein ist */

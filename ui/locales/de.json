@@ -259,7 +259,7 @@
       "unknown": "Block unbekannt: {{id}}",
       "orientation": "Ungültige Ausrichtung.",
       "singleGrid": "Das geht nur mit Blöcken aus einem einzigen Grid.",
-      "emptyGrid": "Ein Grid hat keine Blöcke – so speichert das Spiel keine Blaupause. Bitte Blöcke setzen oder rückgängig machen.",
+      "emptyGrid": "Ein Grid hat keine Blöcke – so speichert das Spiel keine Blaupause. Unter „Grids“ lassen sich leere Grids entfernen, sonst Blöcke setzen oder rückgängig machen.",
       "clipboard": "Die Zwischenablage ist leer.",
       "other": "Fehler: {{error}}",
       "notAttached": "Der Block hält dort nicht – keine Verbindung über Montagepunkte (grüne Flächen zeigen, wo er andocken kann).",
@@ -272,7 +272,9 @@
       "notAligned": "Die Grids liegen nicht im gleichen Raster (gedreht oder versetzt) – so lassen sie sich nicht verbinden.",
       "wholeGrid": "Das ist schon das ganze Grid.",
       "noRoute": "Kein freier Weg zwischen freien Förderanschlüssen der gleichen Art (klein/groß) gefunden.",
-      "noTube": "Für diese Leitungsart gibt es kein passendes Förderstück (Rohr, Kurve, T-Stück oder Weiche, DLC nur laut „Meine DLCs“)."
+      "noTube": "Für diese Leitungsart gibt es kein passendes Förderstück (Rohr, Kurve, T-Stück oder Weiche, DLC nur laut „Meine DLCs“).",
+      "lastGrid": "Das letzte Grid lässt sich nicht löschen.",
+      "emptyName": "Der Name darf nicht leer sein."
     },
     "openList": "Blaupause öffnen …",
     "saveAsName": "Name der neuen Blaupause",
@@ -1196,8 +1198,8 @@
     "panWith": "Verschieben mit mittlerer Taste und",
     "zoomInfo": "Zoomen mit mittlerer Taste: {{key}} + mittlere Taste",
     "altEmulate": "Alt + linke Taste wirkt wie die mittlere Taste (für Mäuse ohne mittlere Taste)",
-    "mouseButtons": "Links: auswählen (Umschalt: hinzufügen, Ziehen: Rahmen) · Rechts: Kontextmenü, beim Platzieren abbrechen",
-    "helpMouse": "Mittlere Maustaste: drehen · {{pan}}+mittlere: verschieben · {{zoom}}+mittlere: zoomen · Rad: zoomen",
+    "mouseButtons": "Links: auswählen (Umschalt: hinzufügen, Ziehen: Rahmen) · Strg + links ziehen: Ansicht verschieben · Rechts: Kontextmenü, beim Platzieren abbrechen",
+    "helpMouse": "Mittlere Maustaste: drehen · {{pan}}+mittlere oder Strg+links: verschieben · {{zoom}}+mittlere: zoomen · Rad: zoomen",
     "helpAlt": "Ohne mittlere Taste: Alt+links (mit denselben Zusatztasten)",
     "fixedTitle": "Fest belegt",
     "fixed": {
@@ -1233,6 +1235,7 @@
       "undo": "Rückgängig",
       "redo": "Wiederholen",
       "addBlock": "Block hinzufügen (Suche)",
+      "pickBlock": "Pipette: Block unter der Maus in die Hand nehmen",
       "paint": "Anmalen",
       "symmetry": "Spiegelmodus",
       "save": "Speichern",
@@ -1349,5 +1352,27 @@
     "isMain": "Hauptgrid",
     "isMainHint": "Das erste Grid ist das Hauptgrid der Blaupause",
     "done": "„{{name}}“ ist jetzt das Hauptgrid. Mit „Speichern unter“ als neue Blaupause speichern – „Speichern“ würde das Original überschreiben."
+  },
+  "pipette": {
+    "menu": "Diesen Block in die Hand nehmen (Pipette)",
+    "done": "Pipette: „{{name}}“ in der Hand, gleich gedreht wie der Block. Klick setzt ihn, Esc beendet.",
+    "unknown": "„{{name}}“ ist nicht in der Blockauswahl (z. B. Mod nicht geladen) und lässt sich nicht platzieren."
+  },
+  "emptyGrids": {
+    "found": "{{n}} leere Grids – so lässt sich nicht speichern.",
+    "remove": "Leere Grids entfernen",
+    "done": "{{n}} leere Grids entfernt (Strg+Z holt sie zurück)."
+  },
+  "gridMenu": {
+    "hint": "Rechtsklick: Umbenennen, Hauptgrid, Ausblenden, Löschen",
+    "rename": "Umbenennen …",
+    "renameTitle": "Grid umbenennen",
+    "renameHint": "Diesen Namen zeigt das Spiel z. B. im Terminal und auf dem Info-Bildschirm. Der Name der Blaupause bleibt davon unberührt.",
+    "name": "Name",
+    "useBlueprintName": "Name der Blaupause übernehmen ({{name}})",
+    "renameOk": "Umbenennen",
+    "renamed": "Grid heißt jetzt „{{name}}“.",
+    "delete": "Grid löschen",
+    "deleted": "Grid „{{name}}“ mit {{n}} Blöcken gelöscht (Strg+Z holt es zurück)."
   }
 }

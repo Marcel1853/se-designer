@@ -18,6 +18,10 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+/* Kein versehentliches Blau-Markieren beim Ziehen durch die Oberfläche (Phase 43); markierbar bleiben Eingaben,
+   Meldungen, Fehler- und Warntexte, Befehle und Protokolle */
+body { user-select: none; -webkit-user-select: none; }
+input, textarea, [contenteditable="true"], pre, code, .st-msg, .error, .warn, .selectable { user-select: text; -webkit-user-select: text; }
 main { flex: 1; min-height: 0; display: flex; }
 
 header { border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -211,5 +215,5 @@ td.source { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-s
 .recent .slot { width: 40px; height: 40px; }
 
 /* MCP-Server (Einstellungen): Befehle zum Kopieren */
-.mcp-cmd { display: block; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12px; padding: 4px 6px; margin: 2px 0 8px; background: rgba(127, 127, 127, 0.12); border-radius: 4px; user-select: all; overflow-wrap: anywhere; }
+.mcp-cmd { display: block; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12px; padding: 4px 6px; margin: 2px 0 8px; background: rgba(127, 127, 127, 0.12); border-radius: 4px; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 .mcp-port { width: 7em; }

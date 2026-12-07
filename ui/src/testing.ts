@@ -51,8 +51,8 @@ const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").tr
 /** Vergleich ohne Groß-/Kleinschreibung (Reiter erscheinen per CSS in Großbuchstaben) */
 const low = (s: string | null | undefined) => norm(s).toLowerCase();
 
-function find(selector: string, text: string): HTMLElement | null {
-  const all = [...document.querySelectorAll<HTMLElement>(selector)].filter(visible);
+function find(selector: string, text: string, root: ParentNode = document): HTMLElement | null {
+  const all = [...root.querySelectorAll<HTMLElement>(selector)].filter(visible);
   const t = low(text);
   return all.find((e) => low(e.innerText) === t || low(e.title) === t)
     ?? all.find((e) => low(e.innerText).includes(t))
@@ -119,9 +119,19 @@ async function run(cmd: string): Promise<void> {
       break;
     }
     case "klick": {
-      const el = find(CLICKABLE, arg);
+      // ist ein Fenster offen, zuerst darin suchen (gleiche Beschriftung gibt es oft auch dahinter)
+      const dialog = [...document.querySelectorAll<HTMLElement>(".nd-overlay")].filter(visible).pop();
+      const el = (dialog && find(CLICKABLE, arg, dialog)) || find(CLICKABLE, arg);
       if (!el) throw new Error(`nicht gefunden: ${arg}`);
       el.click();
+      break;
+    }
+    case "rechtsklick": {
+      // Kontextmenü eines Elements (z. B. Zeile der Grid-Liste)
+      const el = find(".outliner-row, tbody tr, .tile, .slot, .bp-card", arg);
+      if (!el) throw new Error(`nicht gefunden: ${arg}`);
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new MouseEvent("contextmenu", { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }));
       break;
     }
     case "wahl": {
@@ -135,8 +145,10 @@ async function run(cmd: string): Promise<void> {
     }
     case "feld": {
       const [label, value = ""] = arg.split(" = ");
-      const input = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].filter(visible)
+      const match = (root: ParentNode) => [...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].filter(visible)
         .find((i) => i.placeholder?.includes(label) || norm(i.closest("label")?.innerText).includes(label));
+      const dialog = [...document.querySelectorAll<HTMLElement>(".nd-overlay")].filter(visible).pop();
+      const input = (dialog && match(dialog)) || match(document);
       if (!input) throw new Error(`kein Feld: ${label}`);
       input.focus();
       input.value = value;

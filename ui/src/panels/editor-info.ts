@@ -4,6 +4,7 @@ import { h } from "../dom";
 import { iconImg } from "../editor/icons";
 import { icon } from "../editor/ui-icons";
 import { fmtNumber, fmtUnit, lang, t } from "../i18n";
+import { gridMenu, type GridActions } from "./grid-menu";
 
 /** Auswahl: Hinweis, Anzahl oder Einzelheiten eines Blocks */
 export function selectionInfo(bp: OpenedBlueprint, sel: Array<[number, number]>, dlcName: (id: string) => string): HTMLElement {
@@ -63,23 +64,27 @@ changeKind: (k: BlueprintKind) => void): Array<Node | string> {
   ];
 }
 
-/** Grids mit Auge zum Aus-/Einblenden und „Als Hauptgrid festlegen“ */
-export function gridList(bp: OpenedBlueprint, hiddenGrids: Set<number>, setVisible: (grid: number, show: boolean) => void, setMain: (grid: number) => void): HTMLElement {
+/** Grids mit Auge zum Aus-/Einblenden und „Als Hauptgrid festlegen“; leere Grids entfernen, Rechtsklick-Menü (Phase 43) */
+export function gridList(bp: OpenedBlueprint, hiddenGrids: Set<number>, act: GridActions): HTMLElement {
   const list = h("div", { class: "outliner" });
+  // ein leeres Grid darf nur bleiben, wenn es das einzige ist
+  if (bp.emptyGrids.length && bp.grids.length > 1) {
+    list.append(h("div", { class: "row warn small" }, h("span", {}, t("emptyGrids.found", { n: bp.emptyGrids.length })),
+      h("button", { onclick: act.removeEmpty }, t("emptyGrids.remove"))));
+  }
   bp.grids.forEach((g, i) => {
     const hidden = hiddenGrids.has(i);
     const eye = h("button", { class: "eye", title: hidden ? t("editor.show") : t("editor.hide") }, icon(hidden ? "eyeOff" : "eye", 15));
-    eye.addEventListener("click", () => {
-      if (hidden) hiddenGrids.delete(i); else hiddenGrids.add(i);
-      setVisible(i, hidden);
-    });
-    list.append(h("div", { class: `outliner-row${hidden ? " hidden" : ""}` }, eye,
+    eye.addEventListener("click", () => act.setVisible(i, hidden));
+    const row = h("div", { class: `outliner-row${hidden ? " hidden" : ""}`, title: t("gridMenu.hint") }, eye,
       h("span", { class: "outliner-name" }, `${i + 1}. ${g.displayName ?? t("blueprints.grid")}`),
       h("span", { class: "hint small" }, `${g.gridSize}${g.isStatic ? ` · ${t("blueprints.static")}` : ""} · ${fmtNumber(g.blockCount, 0)}`),
       // Hauptgrid = erstes Grid (Phase 41)
       i === 0
         ? h("span", { class: "main-grid-badge", title: t("mainGrid.isMainHint") }, t("mainGrid.isMain"))
-        : h("button", { class: "main-grid-btn", title: t("mainGrid.setHint", { name: g.displayName ?? `${i + 1}` }), onclick: () => setMain(i) }, t("mainGrid.set"))));
+        : h("button", { class: "main-grid-btn", title: t("mainGrid.setHint", { name: g.displayName ?? `${i + 1}` }), onclick: () => act.setMain(i) }, t("mainGrid.set")));
+    row.addEventListener("contextmenu", (e) => gridMenu(e, bp, i, hidden, act));
+    list.append(row);
   });
   return list;
 }

@@ -134,6 +134,36 @@ pub fn set_main_grid(state: tauri::State<AppState>, grid: usize) -> CmdResult<Ed
     with_bp(&state, |bp, _, _| bp.set_main_grid(grid).map(|_| EditResult::default()))
 }
 
+/// Ganzes Grid löschen (Phase 43), ein Undo-Schritt; das letzte Grid bleibt
+#[tauri::command]
+pub fn delete_grid(state: tauri::State<AppState>, grid: usize) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| bp.delete_grid(grid).map(|_| EditResult::default()))
+}
+
+/// Grid umbenennen (`<DisplayName>`, Phase 43), ein Undo-Schritt
+#[tauri::command]
+pub fn rename_grid(state: tauri::State<AppState>, grid: usize, name: String) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, _, _| bp.rename_grid(grid, &name).map(|_| EditResult::default()))
+}
+
+/// Antwort auf „Leere Grids entfernen“
+#[derive(Serialize)]
+pub struct RemovedGrids {
+    blueprint: OpenedBlueprint,
+    removed: usize,
+}
+
+/// Leere Grids entfernen (Phase 43), ein Undo-Schritt; das einzige Grid bleibt
+#[tauri::command]
+pub fn remove_empty_grids(state: tauri::State<AppState>) -> CmdResult<RemovedGrids> {
+    let mut removed = 0;
+    let r = with_bp(&state, |bp, _, _| {
+        removed = bp.remove_empty_grids();
+        Ok(EditResult::default())
+    })?;
+    Ok(RemovedGrids { blueprint: r.blueprint, removed })
+}
+
 #[tauri::command]
 pub fn edit_place(state: tauri::State<AppState>, grid: usize, blocks: Vec<NewBlock>, symmetric: Option<bool>) -> CmdResult<EditResponse> {
     with_bp(&state, |bp, cat, rules| {

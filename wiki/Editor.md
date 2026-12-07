@@ -141,6 +141,16 @@ Verbinder, angedockte Schiffe) bleibt erhalten, Strg+Z nimmt es zurück.
 Danach öffnet sich **Speichern unter** mit dem Namen des neuen Hauptgrids: So entsteht eine neue Blaupause, das Original
 bleibt unverändert. (Einfaches **Speichern** würde das Original überschreiben – mit Sicherung.)
 
+**Andere Grids loswerden:** Löschst du alle Blöcke eines Grids, verschwindet das Grid gleich mit (wie im Spiel, ein
+Undo-Schritt). So kannst du zum Beispiel ein Schiff aus einer Station herauslösen: alles andere auswählen, löschen,
+mit „Speichern unter“ als neue Blaupause speichern. Leere Grids speichert das Spiel nicht. Stammen sie noch aus einem
+älteren Stand, zeigt die Grid-Liste den Knopf **Leere Grids entfernen**.
+
+**Rechtsklick in der Grid-Liste** öffnet ein Menü für das Grid: **Umbenennen …**, Als Hauptgrid, Aus-/Einblenden und
+**Grid löschen** (samt allen Blöcken; Strg+Z holt es zurück, das letzte Grid bleibt). Der Grid-Name ist unabhängig vom
+Namen der Blaupause, das Spiel zeigt ihn z. B. im Terminal. Im Umbenennen-Fenster übernimmt ein Knopf den Namen der
+Blaupause.
+
 ## Tasten und Maus (Blender-Steuerung)
 
 Das ist die Standardbelegung. Im Reiter **Tastenbelegung** lässt sich jede Aktion umbelegen (bis zu zwei Tasten,
@@ -150,13 +160,14 @@ tauschen, Alt + links ein- oder ausschalten. Die Hinweise im Editor zeigen immer
 | Taste | Wirkung |
 |---|---|
 | Mittlere Maustaste / Alt + links | Ansicht drehen |
-| Umschalt + mittlere Maustaste | verschieben |
+| Umschalt + mittlere Maustaste / Strg + links | verschieben |
 | Mausrad | zoomen |
 | Links / Umschalt + links / Ziehen | auswählen / hinzufügen / Rahmen |
 | Strg + mittlere Maustaste | zoomen |
 | Rechts | Kontextmenü (beim Platzieren: abbrechen) |
 | G, dann X / Y / Z | Auswahl mit der Maus verschieben, auf eine Achse sperren (Klick/Enter übernimmt, Rechtsklick/Esc bricht ab) |
 | A / Alt + A / Umschalt + A | alles / nichts auswählen / Block hinzufügen (Suche) |
+| I | **Pipette**: Block unter der Maus in die Hand nehmen, gleich gedreht (auch im Kontextmenü) |
 | R / F / V | drehen um Y / X / Z (Umschalt: andersherum) |
 | Strg + C / V, Umschalt + D, X / Entf | kopieren / einfügen, duplizieren, löschen |
 | Strg + Z / Y | rückgängig / wiederholen |

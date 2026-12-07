@@ -259,7 +259,7 @@
       "unknown": "Unknown block: {{id}}",
       "orientation": "Invalid orientation.",
       "singleGrid": "This only works with blocks from a single grid.",
-      "emptyGrid": "A grid has no blocks – the game doesn't save blueprints like that. Please place blocks or undo.",
+      "emptyGrid": "A grid has no blocks – the game doesn't save blueprints like that. Empty grids can be removed under “Grids”; otherwise place blocks or undo.",
       "clipboard": "The clipboard is empty.",
       "other": "Error: {{error}}",
       "notAttached": "The block does not attach there – no connection via mount points (green areas show where it can attach).",
@@ -272,7 +272,9 @@
       "notAligned": "The grids are not on the same lattice (rotated or offset) – they cannot be joined.",
       "wholeGrid": "That is already the whole grid.",
       "noRoute": "No free path found between free conveyor ports of the same kind (small/large).",
-      "noTube": "There is no matching conveyor piece (tube, curve, T junction or conveyor junction) for this line type; DLC pieces only as set in “My DLCs”."
+      "noTube": "There is no matching conveyor piece (tube, curve, T junction or conveyor junction) for this line type; DLC pieces only as set in “My DLCs”.",
+      "lastGrid": "The last grid can't be deleted.",
+      "emptyName": "The name must not be empty."
     },
     "openList": "Open blueprint …",
     "saveAsName": "Name of the new blueprint",
@@ -1196,8 +1198,8 @@
     "panWith": "Pan with middle button and",
     "zoomInfo": "Zoom with middle button: {{key}} + middle button",
     "altEmulate": "Alt + left button acts as the middle button (for mice without one)",
-    "mouseButtons": "Left: select (Shift: add, drag: box) · Right: context menu, cancels placing",
-    "helpMouse": "Middle button: rotate · {{pan}}+middle: pan · {{zoom}}+middle: zoom · Wheel: zoom",
+    "mouseButtons": "Left: select (Shift: add, drag: box) · Ctrl + left drag: pan the view · Right: context menu, cancels placing",
+    "helpMouse": "Middle button: rotate · {{pan}}+middle or Ctrl+left: pan · {{zoom}}+middle: zoom · Wheel: zoom",
     "helpAlt": "Without a middle button: Alt+left (same modifier keys)",
     "fixedTitle": "Fixed",
     "fixed": {
@@ -1233,6 +1235,7 @@
       "undo": "Undo",
       "redo": "Redo",
       "addBlock": "Add block (search)",
+      "pickBlock": "Eyedropper: pick up the block under the mouse",
       "paint": "Paint",
       "symmetry": "Mirror mode",
       "save": "Save",
@@ -1349,5 +1352,27 @@
     "isMain": "Main grid",
     "isMainHint": "The first grid is the blueprint's main grid",
     "done": "“{{name}}” is now the main grid. Use “Save as” to store it as a new blueprint – “Save” would overwrite the original."
+  },
+  "pipette": {
+    "menu": "Pick up this block (eyedropper)",
+    "done": "Eyedropper: “{{name}}” picked up, rotated like the block. Click places it, Esc stops.",
+    "unknown": "“{{name}}” is not in the block picker (e.g. mod not loaded) and cannot be placed."
+  },
+  "emptyGrids": {
+    "found": "{{n}} empty grids – saving is not possible like this.",
+    "remove": "Remove empty grids",
+    "done": "{{n}} empty grids removed (Ctrl+Z brings them back)."
+  },
+  "gridMenu": {
+    "hint": "Right-click: rename, main grid, hide, delete",
+    "rename": "Rename …",
+    "renameTitle": "Rename grid",
+    "renameHint": "The game shows this name e.g. in the terminal and on the info screen. The blueprint name stays as it is.",
+    "name": "Name",
+    "useBlueprintName": "Use blueprint name ({{name}})",
+    "renameOk": "Rename",
+    "renamed": "Grid is now called “{{name}}”.",
+    "delete": "Delete grid",
+    "deleted": "Deleted grid “{{name}}” with {{n}} blocks (Ctrl+Z brings it back)."
   }
 }

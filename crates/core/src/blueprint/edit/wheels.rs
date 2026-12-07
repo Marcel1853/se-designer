@@ -228,10 +228,17 @@ impl Blueprint {
 
     /// Ganze Grids (Index) entfernen; hängt am letzten Undo-Schritt.
     pub(crate) fn remove_grids(&mut self, grids: &[usize]) {
-        if grids.is_empty() {
-            return;
+        if let Some(op) = self.remove_grids_op(grids) {
+            self.commit_append(vec![op]);
         }
-        let Some(list) = self.target(Target::Grids) else { return };
+    }
+
+    /// Operation, die diese Grids aus `<CubeGrids>` entfernt (samt Leerraum davor); None = nichts zu tun
+    pub(crate) fn remove_grids_op(&self, grids: &[usize]) -> Option<Op> {
+        if grids.is_empty() {
+            return None;
+        }
+        let list = self.target(Target::Grids)?;
         let mut items = Vec::new();
         let mut gi = 0;
         for (pos, n) in list.children.iter().enumerate() {
@@ -246,9 +253,7 @@ impl Blueprint {
             }
             gi += 1;
         }
-        if !items.is_empty() {
-            self.commit_append(vec![Op::Remove { t: Target::Grids, items }]);
-        }
+        (!items.is_empty()).then_some(Op::Remove { t: Target::Grids, items })
     }
 
     /// Radblock-EntityId → (Position in `<CubeGrids>`, Grid-Index)

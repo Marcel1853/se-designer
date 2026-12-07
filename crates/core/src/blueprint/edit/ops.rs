@@ -219,6 +219,7 @@ impl Blueprint {
         // Räder gelöschter Aufhängungen mitnehmen; ein einzeln gelöschtes Rad setzt der Abgleich neu
         self.remove_grids(&wheel_grids);
         self.sync_wheels(cat);
+        self.drop_empty_grids();
         Ok(())
     }
 

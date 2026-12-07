@@ -14,7 +14,7 @@ const VIEW: Record<string, Vec3> = {
 const MOVES = ["moveLeft", "moveRight", "moveForward", "moveBack", "moveUp", "moveDown"];
 const EDITOR = [
   "grab", "ortho", "flipView", "zoomIn", "zoomOut", "focusSelection", "fitAll", "cancel", "undo", "redo", "copy", "paste",
-  "selectAll", "selectNone", "addBlock", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
+  "selectAll", "selectNone", "addBlock", "pickBlock", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
 ];
 
 /** Aktion „Auswahl verschieben“ für diesen Tastendruck (für den Vorrang vor „Ebene“ beim Schnitt) */
@@ -79,6 +79,7 @@ export function editorKey(ed: Editor, e: KeyboardEvent): boolean {
     case "selectAll": ed.selectAll(); return true;
     case "selectNone": ed.selectNone(); return true;
     case "addBlock": ed.ev.onAddRequest?.(); return true;
+    case "pickBlock": return ed.pickBlockAtMouse();
     case "duplicate": void ed.duplicate(); return true;
     case "delete": void ed.deleteSelection(); return true;
     case "symmetry": ed.toggleSymmetry(); return true;

@@ -1,6 +1,7 @@
 // Kontextmenü der rechten Maustaste im Editor: Block unter der Maus auswählen, dann Löschen, Kopieren, Drehen,
 // Auswahl, Subgrids (Phase 32), Baustein speichern und (in einem Baustein) Andockpunkt setzen/entfernen.
 import { t } from "../i18n";
+import { short } from "../keymap";
 import type { Hit } from "../viewport/scene";
 import { showMenu } from "./context-menu";
 import { subgridItems } from "./subgrid-menu";
@@ -27,6 +28,7 @@ export function openEditorMenu(ed: Editor, e: PointerEvent, hit: Hit | null): vo
     { label: t("editor.delete"), keys: "X / Entf", disabled: !n, run: () => void ed.deleteSelection() },
     { label: t("editor.copy"), keys: "Strg+C", disabled: !single, run: () => void ed.copy() },
     { label: t("editor.menu.duplicate"), keys: "Umschalt+D", disabled: !single, run: () => void ed.duplicate() },
+    { label: t("pipette.menu"), keys: short("pickBlock"), disabled: !hit || hit.block === null, run: () => { if (hit && hit.block !== null) ed.pickBlockAt(hit.grid, hit.block); } },
     "sep",
     { label: `${t("editor.rotate")} Y`, keys: "R", disabled: !single, run: () => void ed.rotate(1, 1) },
     { label: `${t("editor.rotate")} X`, keys: "F", disabled: !single, run: () => void ed.rotate(0, 1) },

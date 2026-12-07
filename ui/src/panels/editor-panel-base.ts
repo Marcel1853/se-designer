@@ -145,6 +145,7 @@ export abstract class EditorPanelBase {
       onAddRequest: () => { if (!this.sides.left) this.toggleSide("left"); this.palette.focusSearch(); },
       onHover: (hit) => { this.hover = hit; this.renderStatus(); },
       onPick: (color, skin) => this.paintPanel.pick(color, skin),
+      onPickBlock: (key) => { const b = this.palette.block(key); if (!b) return false; this.pick(b); return true; },
       ownedDlcs: () => this.dlc().owned,
       onSaveModule: (grid, blocks) => void this.modules.saveSelection(grid, blocks),
       onToggleDock: (cell, dir) => void this.modules.toggleDock(cell, dir),

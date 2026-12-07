@@ -1,0 +1,12 @@
+# Pipette (Phase 43): Maus über einen Block, Taste I nimmt ihn in die Hand (Platzieren mit seiner Drehung), Esc beendet.
+# Braucht private/test-blöcke/panzer (tools/testblaupause.sh).
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2500
+maus 50 55
+taste i
+bis Pipette:
+dump pipette.txt
+taste Escape
+warte 500
+dump danach.txt

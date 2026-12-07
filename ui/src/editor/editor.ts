@@ -1,9 +1,9 @@
 // Editor-Steuerung in Stufen: editor-core.ts (Zustand, Auswahl, Bearbeitungen) → editor-preview.ts (Modi, Vorschau)
 // → hier Maus und Verschieben mit G. Tasten in editor-keys.ts, Kontextmenü der rechten Maustaste in editor-menu.ts.
 import { api, type SymPlane } from "../api";
-import { t } from "../i18n";
+import { lang, t } from "../i18n";
 import type { Hit, Viewport } from "../viewport/scene";
-import type { Vec3 } from "./orient";
+import type { Dir6, Vec3 } from "./orient";
 import { editorKey } from "./editor-keys";
 import { openEditorMenu } from "./editor-menu";
 import type { EditorEvents } from "./editor-core";
@@ -32,7 +32,8 @@ export class Editor extends EditorPreview {
       this.rightDown = { x: e.clientX, y: e.clientY };
       return;
     }
-    if (e.button !== 0 || e.altKey) return;
+    // Alt + links und Strg + links bewegen die Kamera (scene-core.ts), nicht auswählen
+    if (e.button !== 0 || e.altKey || e.ctrlKey) return;
     this.down = { x: e.clientX, y: e.clientY };
     this.viewport.el.focus();
   }
@@ -180,6 +181,32 @@ export class Editor extends EditorPreview {
     }
     this.lastHit = this.viewport.pick(e.clientX, e.clientY);
     this.updateGhost();
+  }
+
+  /** Pipette (Phase 43): Block mit seiner Drehung in die Hand nehmen (danach Platzieren) */
+  pickBlockAt(grid: number, block: number): boolean {
+    const g = this.bp?.grids[grid];
+    const def = g ? this.bp!.defs[g.defIndex[block]] : undefined;
+    if (!g || !def) return false;
+    const name = def.name[lang()] || def.subtypeId;
+    if (!this.ev.onPickBlock?.(`${def.typeId}/${def.subtypeId}`)) {
+      this.ev.onStatus(t("pipette.unknown", { name }), "error");
+      return false;
+    }
+    // Reihenfolge der Richtungsnummern wie in viewport/models.ts
+    const dirs: Dir6[] = ["Forward", "Backward", "Left", "Right", "Up", "Down"];
+    const [f, u] = [dirs[g.orient[block * 2]], dirs[g.orient[block * 2 + 1]]];
+    if (f && u) this.orientation = { forward: f, up: u };
+    this.ev.onStatus(t("pipette.done", { name }), "hint");
+    this.ev.onChange();
+    return true;
+  }
+
+  /** Pipette über die Taste: Block unter der Maus */
+  pickBlockAtMouse(): boolean {
+    const hit = this.viewport.pick(this.mouse.x, this.mouse.y);
+    if (!hit || hit.block === null) return false;
+    return this.pickBlockAt(hit.grid, hit.block);
   }
 
   handleKey(e: KeyboardEvent): boolean {

@@ -59,6 +59,10 @@ export const api = {
   setGridStatic: (grid: number, on: boolean) => invoke<EditResponse>("set_grid_static", { grid, on }),
   /** Grid an die erste Stelle setzen (Hauptgrid) */
   setMainGrid: (grid: number) => invoke<EditResponse>("set_main_grid", { grid }),
+  /** Leere Grids entfernen (das einzige Grid bleibt), ein Undo-Schritt */
+  deleteGrid: (grid: number) => invoke<EditResponse>("delete_grid", { grid }),
+  renameGrid: (grid: number, name: string) => invoke<EditResponse>("rename_grid", { grid, name }),
+  removeEmptyGrids: () => invoke<{ blueprint: OpenedBlueprint; removed: number }>("remove_empty_grids"),
   editPlace: (grid: number, blocks: NewBlock[], symmetric = false) => invoke<EditResponse>("edit_place", { grid, blocks, symmetric }),
   editRemove: (selection: Array<[number, number[]]>, symmetric = false) => invoke<EditResponse>("edit_remove", { selection, symmetric }),
   editSymmetry: (grid: number, axis: number, plane: SymPlane | null) => invoke<EditResponse>("edit_symmetry", { grid, axis, plane }),

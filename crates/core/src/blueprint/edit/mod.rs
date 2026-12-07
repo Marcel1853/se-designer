@@ -19,6 +19,7 @@ mod wheels;
 mod tops;
 mod merge;
 mod main_grid;
+mod grid_meta;
 mod xmlgen;
 
 pub use history::History;
@@ -98,6 +99,12 @@ pub enum EditError {
     ItemNotAllowed(String),
     #[error("Inventar voll: {0}")]
     InventoryFull(String),
+    /// Phase 43: das letzte Grid lässt sich nicht löschen
+    #[error("letztes Grid")]
+    LastGrid,
+    /// Phase 43: leerer Name
+    #[error("Name ist leer")]
+    EmptyName,
 }
 
 impl Blueprint {
@@ -162,6 +169,34 @@ impl Blueprint {
     /// Grids ohne Blöcke (so speichert das Spiel keine Blaupausen).
     pub fn empty_grids(&self) -> Vec<usize> {
         self.grids.iter().enumerate().filter(|(_, g)| g.blocks.is_empty()).map(|(i, _)| i).collect()
+    }
+
+    /// Leere Grids, die weg dürfen: alle leeren, außer es wären alle Grids (dann bleibt das erste stehen)
+    fn removable_empty_grids(&self) -> Vec<usize> {
+        let mut e = self.empty_grids();
+        if e.len() == self.grids.len() {
+            e.remove(0);
+        }
+        e
+    }
+
+    /// Nach dem Löschen: Grids, die dadurch leer sind, gleich mit entfernen – im selben Undo-Schritt (Phase 43; im
+    /// Spiel verschwindet ein Grid mit dem letzten Block, und leere Grids speichert es nicht).
+    pub(crate) fn drop_empty_grids(&mut self) {
+        let e = self.removable_empty_grids();
+        self.remove_grids(&e);
+    }
+
+    /// Leere Grids als eigener Undo-Schritt entfernen (z. B. aus einem älteren Arbeitsstand). Gibt die Zahl zurück.
+    pub fn remove_empty_grids(&mut self) -> usize {
+        let e = self.removable_empty_grids();
+        match self.remove_grids_op(&e) {
+            Some(op) => {
+                self.commit(history::Edit { label: "remove", ops: vec![op] });
+                e.len()
+            }
+            None => 0,
+        }
     }
 
     /// Benötigte DLCs aus den Blöcken bestimmen und die `<DLC>`-Einträge anpassen (vor dem Speichern).

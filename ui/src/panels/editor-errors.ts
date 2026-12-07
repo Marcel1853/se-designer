@@ -35,6 +35,8 @@ export function describeEditError(raw: string, dlcName: (id: string) => string):
     "whole-grid": t("editor.err.wholeGrid"),
     "no-route": t("editor.err.noRoute"),
     "no-tube": t("editor.err.noTube"),
+    "last-grid": t("editor.err.lastGrid"),
+    "empty-name": t("editor.err.emptyName"),
     "module-exists": t("modules.existsShort"),
     "not-a-module": t("modules.notAModule"),
   };
