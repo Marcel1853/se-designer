@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Alle Prüfungen auf einmal. Eine Zeile je Prüfung, Exit 1 bei Fehlern.
-# Aufruf: tools/test-all.sh [--app] [--ui]
+# Aufruf: tools/test-all.sh [--app] [--ui] [--unsichtbar]
 #   --app: zusätzlich die Tauri-App bauen (dauert länger)
 #   --ui:  zusätzlich alle Oberflächen-Abläufe aus tools/ui-abläufe/ (tools/ui-test.py, braucht X11; übersprungen, wenn Port 5173 belegt)
+#   --unsichtbar: alles auf einem unsichtbaren Bildschirm (tools/unsichtbar.sh), keine Fenster auf dem echten
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+case " $* " in *" --unsichtbar "*)
+  # einmal für den ganzen Lauf auf dem unsichtbaren Bildschirm neu starten
+  [ -z "${SE_UNSICHTBAR:-}" ] && exec "$ROOT/tools/unsichtbar.sh" "$0" "$@"
+esac
 cd "$ROOT"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT

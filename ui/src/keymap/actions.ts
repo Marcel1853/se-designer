@@ -44,6 +44,7 @@ export const ACTIONS: Action[] = [
   a("save", "edit", ["Ctrl+S"]),
   a("newBlueprint", "edit", ["Ctrl+N"]),
 
+  a("mirrorPaste", "rotate", ["N"]),
   a("rotateY", "rotate", ["R"]),
   a("rotateYBack", "rotate", ["Shift+R"]),
   a("rotateX", "rotate", ["F"]),

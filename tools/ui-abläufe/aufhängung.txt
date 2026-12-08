@@ -1,0 +1,37 @@
+# Radaufhängung richtig herum? (Phase 45): Markierung (grünes ✓, rotes ✗ = auf dem Kopf, gelbes ! = seitlich) in der
+# Platzier-Vorschau und an gesetzten Aufhängungen nur (Schalter „Radaufhängung“ blendet sie aus), solange die Maus über ihr oder ihrem Rad ist (von oben sind die
+# Aufhängungen unter dem Fahrgestell verdeckt, daher Ansicht von rechts und über das Rad = Grid 2); ausgewählte
+# zusammengefasst.
+# Braucht private/blueprints/Statische Blockkonstruktion 8549 (Grid 1 = Rover aus dem Spiel) und private/test-blöcke/panzer.
+öffne private/blueprints/Statische Blockkonstruktion 8549/bp.sbc
+bis geöffnet
+auswahl 1 261 1 262 1 263 1 264 1 265 1 266 1 267 1 268 1 269 1 270 1 271 1 272
+warte 1000
+ohne richtig herum
+klick Rechts
+warte 1500
+zeiger 2 0
+bis 12 × richtig herum
+dump rover.txt
+maus 2 2
+ohne richtig herum
+auswahl 0 0
+zeiger 2 0
+bis richtig herum
+ohne 12 ×
+maus 2 2
+klick Radaufhängung
+zeiger 2 0
+warte 1000
+ohne richtig herum
+klick Radaufhängung
+zeiger 2 0
+bis richtig herum
+öffne private/test-blöcke/panzer/bp.sbc
+bis geöffnet
+warte 2500
+wähle MotorSuspension/Suspension3x3
+maus 50 50
+bis liegt seitlich
+dump vorschau.txt
+taste Escape

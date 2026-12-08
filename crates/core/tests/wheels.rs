@@ -122,6 +122,13 @@ fn rad_folgt_der_aufhaengung() {
     bp.paste(cat, &rules, 0, &clip, [20, 0, 0], Mat3::rotation(1, 1)).unwrap();
     assert_eq!(bp.grids.len(), 4);
     assert_wheels_fit(&bp, cat, 3);
+    // Beim Einfügen mit N gespiegelt: gespiegelte Aufhängung, passendes eigenes Rad
+    let flipped = bp.mirror_clipboard(cat, &clip, 0);
+    bp.paste(cat, &rules, 0, &flipped, [-20, 0, 0], Mat3::rotation(1, 1)).unwrap();
+    assert_eq!(bp.grids.len(), 5);
+    assert_wheels_fit(&bp, cat, 4);
+    bp.undo();
+    assert_eq!(bp.grids.len(), 4, "Undo nimmt Aufhängung und Rad zusammen zurück");
     // Höhe ändern verschiebt das Rad (wie der App-Befehl: Felder setzen, dann abgleichen)
     bp.set_fields(&[(0, vec![0])], &[("Height".into(), "-0.1".into())]).unwrap();
     bp.sync_wheels(cat);

@@ -213,13 +213,22 @@ pub fn edit_copy(state: tauri::State<AppState>, grid: usize, blocks: Vec<usize>)
     let guard = state.blueprint.lock().unwrap();
     let bp = guard.as_ref().ok_or("no-blueprint")?;
     let clip = bp.copy_blocks(&cat, grid, &blocks).map_err(edit_err)?;
-    let info = ClipInfo {
-        count: clip.items.len(),
-        grid_size: clip.grid_size,
-        size: clip.size,
-        boxes: clip.items.iter().map(|i| [i.min[0], i.min[1], i.min[2], i.size[0], i.size[1], i.size[2]]).collect(),
-    };
+    let info = super::modules::clip_info(&clip);
     *state.clipboard.lock().unwrap() = Some(clip);
+    Ok(info)
+}
+
+/// Zwischenablage (Kopie oder Baustein) vor dem Einfügen spiegeln (Phase 45); Achse im Quader der Kopie
+#[tauri::command]
+pub fn edit_clip_mirror(state: tauri::State<AppState>, axis: usize) -> CmdResult<ClipInfo> {
+    let cat = state.catalog().ok_or("catalog-not-loaded")?;
+    let guard = state.blueprint.lock().unwrap();
+    let bp = guard.as_ref().ok_or("no-blueprint")?;
+    let mut clip = state.clipboard.lock().unwrap();
+    let c = clip.as_ref().ok_or("clipboard-empty")?;
+    let m = bp.mirror_clipboard(&cat, c, axis);
+    let info = super::modules::clip_info(&m);
+    *clip = Some(m);
     Ok(info)
 }
 

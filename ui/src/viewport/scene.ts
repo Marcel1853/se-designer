@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { blockMatrix } from "./models";
 import { fillGhost, type GhostBox } from "./ghost";
+import { clearMarks, upLabelText, upMark, uprightness } from "./up-mark";
 import { cropWhite } from "./snapshot";
 import { symmetryPlane } from "./sym-planes";
 import { buildDocks, type DockMark } from "./docks";
@@ -140,9 +141,9 @@ export class Viewport extends ViewportCamera {
   setGhost(grid: number | null, boxes: GhostBox[], valid: boolean, model?: { key: string; forward: number; up: number }, wheel?: { key: string; center: Vec3 } | null,
     mounts?: Array<{ lo: Vec3; hi: Vec3 }>): void {
     const token = ++this.ghostToken;
-    this.ghost.clear();
+    clearMarks(this.ghost);
     if (grid === null || !this.meshes[grid]) return;
-    fillGhost(this.ghost, this.meshes[grid].matrix, this.grids[grid], boxes, valid, !!model && this.modelsOn, model, wheel, mounts,
+    fillGhost(this.ghost, this.meshes[grid].matrix, this.grids[grid], boxes, valid, !!model && this.modelsOn, model, wheel, mounts, this.upMarksOn,
       () => token === this.ghostToken);
   }
 
@@ -207,4 +208,61 @@ export class Viewport extends ViewportCamera {
     this.dockGroup.updateMatrixWorld(true);
   }
 
+  private upMarks = new THREE.Group();
+  private upMarksOn = true;
+  private lastUpMarks: Array<[number, number]> = [];
+
+  /** Markierung „richtig herum?“ an Radaufhängungen ein/aus (manche Bauten brauchen sie verkehrt herum) */
+  get upMarksEnabled(): boolean {
+    return this.upMarksOn;
+  }
+
+  setUpMarksEnabled(on: boolean): void {
+    this.upMarksOn = on;
+    this.setUpMarks(this.lastUpMarks);
+  }
+
+  /** Markierung „richtig herum?“ an Radaufhängungen [grid, block]; Text (Zusammenfassung) nur am ersten Eintrag */
+  setUpMarks(list: Array<[number, number]>): void {
+    this.lastUpMarks = list;
+    clearMarks(this.upMarks);
+    if (!this.upMarks.parent) this.scene.add(this.upMarks);
+    if (!this.upMarksOn) return;
+    const items = list.flatMap(([gi, i]) => {
+      const g = this.grids[gi], mesh = this.meshes[gi];
+      if (!g || !mesh || i >= g.blockCount) return [];
+      const fwd = g.orient[i * 2];
+      return [{ g, mesh, i, fwd, st: uprightness(fwd, mesh.matrix) }];
+    });
+    const counts: Record<1 | 0 | -1, number> = { 1: 0, 0: 0, [-1]: 0 } as Record<1 | 0 | -1, number>;
+    for (const it of items) counts[it.st]++;
+    const label = items.length ? upLabelText(counts) : null;
+    items.forEach(({ g, mesh, i, st }, n) => {
+      const c = g.cells.slice(i * 6, i * 6 + 6);
+      const center = [0, 1, 2].map((k) => (c[k] + (c[k + 3] - 1) / 2) * g.cellM) as Vec3;
+      const holder = new THREE.Group();
+      holder.matrixAutoUpdate = false;
+      holder.matrix.copy(mesh.matrix);
+      holder.add(upMark(center, st, n === 0 ? label : null));
+      this.upMarks.add(holder);
+    });
+    this.upMarks.updateMatrixWorld(true);
+  }
+
+  /** Für Tests: Blockmitte auf dem Bildschirm in % der Ansicht (null = nicht im Bild) */
+  blockScreenPct(gi: number, i: number): [number, number] | null {
+    const c = this.blockWorldCenter(gi, i);
+    if (!c) return null;
+    const v = new THREE.Vector3(...c).project(this.camera);
+    if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1 || v.z > 1) return null;
+    return [(v.x + 1) * 50, (1 - v.y) * 50];
+  }
+
+  /** Blockmitte in Weltkoordinaten (null = gibt es nicht) */
+  blockWorldCenter(gi: number, i: number): Vec3 | null {
+    const g = this.grids[gi], mesh = this.meshes[gi];
+    if (!g || !mesh || i >= g.blockCount) return null;
+    const v = new THREE.Vector3(g.boxes[i * 6], g.boxes[i * 6 + 1], g.boxes[i * 6 + 2]).applyMatrix4(mesh.matrix);
+    return [v.x, v.y, v.z];
+  }
 }

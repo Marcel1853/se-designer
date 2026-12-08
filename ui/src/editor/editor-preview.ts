@@ -6,6 +6,7 @@ import { apply, IDENTITY, mul, rotatedSize, type Mat3, type Vec3 } from "./orien
 import { mirrorBoxes } from "./symmetry";
 import { alignRotation, anchorMin, pasteBoxes, rotatedCell, rotatedDock, shipDocks } from "./dock-align";
 import { EditorCore, type PaletteBlock } from "./editor-core";
+import { t } from "../i18n";
 
 export abstract class EditorPreview extends EditorCore {
   startPlace(block: PaletteBlock): void {
@@ -43,6 +44,28 @@ export abstract class EditorPreview extends EditorCore {
     }
     this.updateGhost();
     this.ev.onChange();
+  }
+
+  /** Einfügen (Phase 45): Kopie bzw. Baustein links ↔ rechts spiegeln, quer zur Blickrichtung. Varianten (links/rechts)
+   *  und Ausrichtung tauscht der Kern wie beim Spiegeln der Auswahl. false = nicht im Einfügen-Modus. */
+  mirrorClip(): boolean {
+    if (this.mode !== "paste" || !this.clip) return false;
+    const grid = this.lastHit?.grid ?? 0;
+    const side = this.viewport.facingAxis(grid) === 0 ? 2 : 0; // waagrechte Achse quer zur Kamera
+    // Achse der Kopie, die nach dem Drehen auf `side` liegt
+    const k = [0, 1, 2].find((a) => apply(this.pasteRot, [0, 1, 2].map((j) => (j === a ? 1 : 0)) as Vec3)[side] !== 0) ?? 0;
+    const old = this.clip.size;
+    void api.editClipMirror(k).then((clip) => {
+      this.clip = clip;
+      this.clipDocks = this.clipDocks.map((d) => ({
+        cell: d.cell.map((v, j) => (j === k ? old[k] - 1 - v : v)) as Vec3,
+        dir: d.dir.map((v, j) => (j === k ? -v : v)) as Vec3,
+      }));
+      this.updateGhost();
+      this.ev.onStatus(t("mirror.pasteDone"), "hint");
+      this.ev.onChange();
+    }).catch((e) => this.ev.onStatus(this.ev.describeError(String(e)), "error"));
+    return true;
   }
 
   /** Andocken an/aus: aus = Baustein frei an die Fläche setzen */

@@ -14,17 +14,22 @@ export class DragPlace {
   private size: Vec3 = [1, 1, 1];
   private axis = 1;
   private steps: Vec3 = [0, 0, 0];
+  /** Punkt unter der Maus beim Drücken (auf der Ebene durch die Blockmitte); Schritte zählen ab hier */
+  private origin: Vec3 | null = null;
 
   constructor(private viewport: Viewport) {}
 
   /** Beginnen am ersten Block (`min`, gedrehte Größe) vor der Seite mit der Normalen `normal` */
-  begin(grid: number, min: Vec3, size: Vec3, normal: Vec3): void {
+  begin(grid: number, min: Vec3, size: Vec3, normal: Vec3, x: number, y: number): void {
     this.active = true;
     this.grid = grid;
     this.start = min;
     this.size = size;
     this.axis = Math.max(0, normal.findIndex((v) => v !== 0));
     this.steps = [0, 0, 0];
+    // Der Strahl trifft die Ebene durch die Blockmitte schräg von der Seite woanders als die angeklickte Fläche –
+    // ohne Bezug auf diesen Punkt setzte schon ein Klick ohne Bewegung mehrere Blöcke (große Blöcke, flacher Blick).
+    this.origin = this.viewport.pointOnGridPlane(grid, x, y, this.axis, this.center(this.axis));
   }
 
   private center(k: number): number {
@@ -36,7 +41,8 @@ export class DragPlace {
     if (!this.active) return false;
     const p = this.viewport.pointOnGridPlane(this.grid, x, y, this.axis, this.center(this.axis));
     if (!p) return false;
-    const next = [0, 1, 2].map((k) => (k === this.axis ? 0 : Math.round((p[k] - this.center(k)) / this.size[k]))) as Vec3;
+    const ref = this.origin;
+    const next = [0, 1, 2].map((k) => (k === this.axis ? 0 : Math.round((p[k] - (ref ? ref[k] : this.center(k))) / this.size[k]))) as Vec3;
     // auf die Höchstzahl begrenzen
     const other = [0, 1, 2].filter((k) => k !== this.axis);
     const [a, b] = other;

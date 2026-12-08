@@ -236,7 +236,7 @@
     "placing": "Placing: {{name}}",
     "placeHint": "Click a face to place the block. {{rotate}} rotates (forward {{forward}}, up {{up}}). {{cancel}} stops.",
     "pasting": "Pasting: {{count}} blocks",
-    "pasteHint": "Click a face to paste. {{rotate}} rotates the group. {{cancel}} stops.",
+    "pasteHint": "Click a face to paste. {{rotate}} rotates the group, {{mirror}} mirrors it. {{cancel}} stops.",
     "stop": "Stop (Esc)",
     "selectHint": "Click selects a block, Shift+click adds, dragging with left selects by rectangle. Right-click opens the context menu (delete, copy, rotate …).",
     "paste": "Paste ({{count}} blocks)",
@@ -1108,12 +1108,12 @@
     "dockEditHint": "Right-click a face to set or remove a docking point there (green). Change blocks and save like any blueprint.",
     "saveButton": "Save selection",
     "placingTitle": "Module “{{name}}”",
-    "placingHint": "Docking point {{n}}/{{total}} (orange) at the face under the mouse. {{rotate}} rotates – the point then facing the face docks. {{dock}}: another point, {{docking}}: docking off, click places, {{cancel}} ends.",
+    "placingHint": "Docking point {{n}}/{{total}} (orange) at the face under the mouse. {{rotate}} rotates, {{mirror}} mirrors – the point then facing the face docks. {{dock}}: another point, {{docking}}: docking off, click places, {{cancel}} ends.",
     "mass": "Mass (empty)",
     "components": "Components:",
     "existsShort": "A module with this name already exists.",
     "notAModule": "This blueprint isn't a module.",
-    "placingFree": "Free at the face (no docking point faces it, or docking is off). {{rotate}} rotates, {{dock}}: pick a docking point, {{docking}}: docking on/off, {{cancel}} ends."
+    "placingFree": "Free at the face (no docking point faces it, or docking is off). {{rotate}} rotates, {{mirror}} mirrors, {{dock}}: pick a docking point, {{docking}}: docking on/off, {{cancel}} ends."
   },
   "thumb": {
     "images": "Images",
@@ -1241,6 +1241,7 @@
       "symmetry": "Mirror mode",
       "save": "Save",
       "newBlueprint": "New blueprint",
+      "mirrorPaste": "Mirror while pasting (left ↔ right)",
       "rotateY": "Rotate around Y",
       "rotateYBack": "Rotate around Y, reverse",
       "rotateX": "Rotate around X",
@@ -1413,5 +1414,22 @@
     "skipGrid": "Leave out: {{name}}",
     "moveHint": "Drag the title bar to move the window",
     "similar": "Similar blocks"
+  },
+  "mirror": {
+    "plane": "at mirror plane",
+    "planeHint": "Mirrored copy at the grid's mirror plane (M), without a plane at the grid's center – e.g. thrusters to the other side",
+    "donePlane": "Mirrored copy added at the mirror plane.",
+    "doneCenter": "No mirror plane on this axis – mirrored at the grid's center.",
+    "pasteDone": "Mirrored (left ↔ right). Press again to undo it."
+  },
+  "suspension": {
+    "upOk": "right way up",
+    "upBad": "upside down",
+    "upSide": "on its side",
+    "sumOk": "{{n}} × right way up",
+    "sumBad": "{{n}} × upside down",
+    "sumSide": "{{n}} × on its side",
+    "toggle": "Suspension",
+    "toggleHint": "Shows on wheel suspensions under the mouse and while placing whether they are the right way up (✓ / ✗). Turn it off if you build them the other way round on purpose."
   }
 }

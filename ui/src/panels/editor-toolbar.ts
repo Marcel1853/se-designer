@@ -11,6 +11,7 @@ import { getPref, setPref } from "../editor/view-prefs";
 import { short } from "../keymap";
 
 const ALIGN_KEY = "se-align";
+const UP_MARKS_KEY = "se-suspension-marks";
 
 export interface ToolbarHost {
   editor: Editor;
@@ -45,6 +46,7 @@ export class EditorToolbar {
   constructor(private c: ToolbarHost) {
     const a = getPref(ALIGN_KEY) as AlignMode | null;
     if (a && ALIGN_MODES.includes(a)) c.viewport.setAlignMode(a);
+    if (getPref(UP_MARKS_KEY) === "0") c.viewport.setUpMarksEnabled(false);
   }
 
   /** Ausrichtung der Ansicht (Phase 40): wonach sich oben/vorn richtet */
@@ -127,7 +129,8 @@ export class EditorToolbar {
         h("span", { class: "tb-text", title: t("editor.mirror") }, icon("mirror")), axisSel,
         btn("mirror", t("editor.mirrorInPlaceHint"), () => void ed.mirror(this.mirrorAxis, "inPlace"), { disabled: !single, label: t("editor.mirrorInPlace") }),
         btn("mirror", t("editor.mirrorCopyMinus"), () => void ed.mirror(this.mirrorAxis, "copyMinus"), { disabled: !single, label: "−" }),
-        btn("mirror", t("editor.mirrorCopyPlus"), () => void ed.mirror(this.mirrorAxis, "copyPlus"), { disabled: !single, label: "+" })),
+        btn("mirror", t("editor.mirrorCopyPlus"), () => void ed.mirror(this.mirrorAxis, "copyPlus"), { disabled: !single, label: "+" }),
+        btn("mirror", t("mirror.planeHint"), () => void ed.mirror(this.mirrorAxis, "copyPlane"), { disabled: !single, label: t("mirror.plane") })),
       sep(),
       h("div", { class: "tb-group" },
         h("button", { class: "tb-btn text", title: `${t("editor.viewFront")} (Ziffernblock 1)`, disabled: none, onclick: () => vp.view([0, 0, -1]) }, t("editor.viewFrontShort")),
@@ -139,6 +142,8 @@ export class EditorToolbar {
           onclick: () => { vp.setFrame(!vp.frameEnabled); this.render(); } }, t("editor.frame")),
         h("button", { class: `tb-btn text${c.cockpitHint.arrowEnabled ? " active" : ""}`, title: t("cockpitHint.arrowHint"), disabled: none,
           onclick: () => { c.cockpitHint.toggleArrow(); this.render(); } }, t("cockpitHint.arrow")),
+        h("button", { class: `tb-btn text${vp.upMarksEnabled ? " active" : ""}`, title: t("suspension.toggleHint"), disabled: none,
+          onclick: () => { vp.setUpMarksEnabled(!vp.upMarksEnabled); setPref(UP_MARKS_KEY, vp.upMarksEnabled ? "1" : "0"); this.render(); } }, t("suspension.toggle")),
         this.alignSelect(none),
         btn("fit", `${t("blueprints.fit")} (Pos1)`, () => vp.fitAll(), { disabled: none }),
         btn("place", t("editor.modelsHint"), () => {

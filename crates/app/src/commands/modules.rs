@@ -23,7 +23,7 @@ fn module_err(e: ModuleError) -> String {
     }
 }
 
-fn clip_info(clip: &Clipboard) -> ClipInfo {
+pub(super) fn clip_info(clip: &Clipboard) -> ClipInfo {
     ClipInfo {
         count: clip.items.len(),
         grid_size: clip.grid_size,

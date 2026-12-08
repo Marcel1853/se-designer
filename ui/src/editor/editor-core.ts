@@ -137,8 +137,57 @@ export abstract class EditorCore {
   }
 
   syncSelection(): void {
-    this.viewport.setSelection(new Set(this.selectedList().map(([g, i]) => `${g}:${i}`)));
+    const sel = this.selectedList();
+    this.viewport.setSelection(new Set(sel.map(([g, i]) => `${g}:${i}`)));
+    this.updateUpMarks();
     this.ev.onChange();
+  }
+
+  /** Radaufhängung unter der Maus (für die Markierung „richtig herum?“) */
+  protected hoverSusp: [number, number] | null = null;
+
+  private isSuspension(g: number, i: number): boolean {
+    const bp = this.bp;
+    return !!bp && bp.defs[bp.grids[g]?.defIndex[i]]?.typeId === "MotorSuspension";
+  }
+
+  /** Aufhängung zu einem Rad: die nächstgelegene (das Rad sitzt direkt an ihr, ein eigenes Grid ohne Verweis zurück) */
+  private suspensionOfWheel(g: number, i: number): [number, number] | null {
+    const bp = this.bp;
+    const w = this.viewport.blockWorldCenter(g, i);
+    if (!bp || !w) return null;
+    let best: [number, number] | null = null, bestD = Infinity;
+    bp.grids.forEach((grid, gi) => grid.defIndex.forEach((d, bi) => {
+      if (bp.defs[d]?.typeId !== "MotorSuspension") return;
+      const c = this.viewport.blockWorldCenter(gi, bi);
+      const dist = c ? Math.hypot(c[0] - w[0], c[1] - w[1], c[2] - w[2]) : Infinity;
+      if (dist < bestD) { bestD = dist; best = [gi, bi]; }
+    }));
+    // weiter weg als ein Raddurchmesser plus zwei große Blöcke: gehört zu keiner Aufhängung (loses Rad)
+    const wb = bp.grids[g].boxes;
+    return bestD < Math.max(wb[i * 6 + 3], wb[i * 6 + 4], wb[i * 6 + 5]) + 5 ? best : null;
+  }
+
+  /** Maus über einem Block (null = keiner): Markierung nur, solange sie über einer Radaufhängung oder ihrem Rad ist */
+  hoverChanged(hit: { grid: number; block: number | null } | null): void {
+    let h: [number, number] | null = null;
+    if (hit && hit.block !== null) {
+      const type = this.bp?.defs[this.bp.grids[hit.grid]?.defIndex[hit.block]]?.typeId;
+      if (type === "MotorSuspension") h = [hit.grid, hit.block];
+      else if (type === "Wheel") h = this.suspensionOfWheel(hit.grid, hit.block);
+    }
+    if (h?.[0] === this.hoverSusp?.[0] && h?.[1] === this.hoverSusp?.[1]) return;
+    this.hoverSusp = h;
+    this.updateUpMarks();
+  }
+
+  /** Markierungen: die Aufhängung unter der Maus; ist sie ausgewählt, alle ausgewählten Aufhängungen */
+  protected updateUpMarks(): void {
+    const h = this.hoverSusp;
+    if (!h || !this.isSuspension(h[0], h[1])) { this.viewport.setUpMarks([]); return; }
+    const selected = this.selection.get(h[0])?.has(h[1]);
+    const rest = selected ? this.selectedList().filter(([g, i]) => (g !== h[0] || i !== h[1]) && this.isSuspension(g, i)) : [];
+    this.viewport.setUpMarks([h, ...rest]);
   }
 
   /** Auswahl von außen setzen (z. B. Klick auf eine Gruppe). */
@@ -259,16 +308,27 @@ export abstract class EditorCore {
     await this.run(() => api.editRotate(g, [...this.selection.get(g)!], r), g);
   }
 
-  /** Spiegeln: `mode` = Ort (an der Mitte der Auswahl) oder Kopie auf die +/−-Seite. */
-  async mirror(axis: number, mode: "inPlace" | "copyPlus" | "copyMinus"): Promise<void> {
+  /** Spiegeln: `mode` = Ort (an der Mitte der Auswahl), Kopie auf die +/−-Seite oder Kopie an der Spiegelebene des
+   *  Grids (Phase 45; ohne Spiegelebene an der Mitte des Grids) – z. B. Triebwerke auf die andere Schiffsseite. */
+  async mirror(axis: number, mode: "inPlace" | "copyPlus" | "copyMinus" | "copyPlane"): Promise<void> {
     const g = this.singleGrid();
     if (g === null || !this.bp) return this.needSingleGrid();
     const idx = [...this.selection.get(g)!];
-    const cells = this.bp.grids[g].cells;
-    const lo = Math.min(...idx.map((i) => cells[i * 6 + axis]));
-    const hi = Math.max(...idx.map((i) => cells[i * 6 + axis] + cells[i * 6 + 3 + axis] - 1));
-    const plane2 = mode === "inPlace" ? lo + hi : mode === "copyPlus" ? 2 * hi + 1 : 2 * lo - 1;
-    await this.run(() => api.editMirror(g, idx, axis, plane2, mode !== "inPlace"), g);
+    const grid = this.bp.grids[g];
+    const cells = grid.cells;
+    const span = (list: number[]) => [Math.min(...list.map((i) => cells[i * 6 + axis])), Math.max(...list.map((i) => cells[i * 6 + axis] + cells[i * 6 + 3 + axis] - 1))];
+    const [lo, hi] = span(idx);
+    let plane2: number;
+    if (mode === "copyPlane") {
+      const sp = grid.symmetry[axis];
+      // Spiegelebene wie im Kern: 2 · Ebene − Odd; sonst Mitte aller Blöcke des Grids
+      const [glo, ghi] = span(Array.from({ length: grid.blockCount }, (_, i) => i));
+      plane2 = sp ? 2 * sp.cell - (sp.odd ? 1 : 0) : glo + ghi;
+    } else {
+      plane2 = mode === "inPlace" ? lo + hi : mode === "copyPlus" ? 2 * hi + 1 : 2 * lo - 1;
+    }
+    const ok = await this.run(() => api.editMirror(g, idx, axis, plane2, mode !== "inPlace"), g);
+    if (ok && mode === "copyPlane") this.ev.onStatus(t(grid.symmetry[axis] ? "mirror.donePlane" : "mirror.doneCenter"), "ok");
   }
 
   async copy(): Promise<void> {

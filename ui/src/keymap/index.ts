@@ -165,5 +165,6 @@ export function hintKeys(): Record<string, string> {
     dock: short("nextDock"),
     docking: short("toggleDocking"),
     paste: short("paste"),
+    mirror: short("mirrorPaste"),
   };
 }

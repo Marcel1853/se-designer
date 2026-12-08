@@ -162,6 +162,7 @@ editor always show the current bindings.
 | I | **Eyedropper**: pick up the block under the mouse, rotated the same way (also in the context menu) |
 | Shift + drag (block in hand) | place a **row or area** at once |
 | Ctrl + H | **Replace blocks** (also in the context menu) |
+| N (while pasting) | **mirror** the copy or module (left ↔ right) |
 | R / F / V | rotate around Y / X / Z (Shift: reverse) |
 | Ctrl + C / V, Shift + D, X / Del | copy / paste, duplicate, delete |
 | Ctrl + Z / Y | undo / redo |
@@ -189,6 +190,24 @@ preview shows the mount faces. DLC blocks can only be placed if you ticked the D
 **Many blocks at once:** with a block in hand, hold **Shift** and drag with the left button. Along one axis you get a
 row, diagonally an area – on the layer where the first block would go. The preview shows how many blocks are added;
 occupied spots are skipped. Releasing places everything as one step (Ctrl+Z takes it back), Esc cancels.
+
+**Wheel suspensions:** while placing, and while the mouse is over a suspension or its wheel, a marker shows whether it
+is the **right way up**: green ✓ right way up, red ✗ upside down (the wheel would be on top), yellow ! on its side. If
+the suspension is selected, all selected ones get a marker and one shared label, e.g. “4 × right way up · 1 × upside
+down”. The reference is the build area below the blueprint. If you build suspensions the other way round on purpose,
+turn the marker off with **Suspension** in the view bar.
+
+## Mirroring
+
+Forgot mirror mode? In the **Mirror on** bar (choose the axis):
+
+- **in place** mirrors the selection at its own center, **copy − / +** puts the mirrored copy right next to it.
+- **at mirror plane** puts the mirrored copy at the grid's mirror plane (set with **M**), e.g. the thrusters of the
+  left side onto the right. Without a mirror plane on that axis, it mirrors at the grid's center.
+- While **pasting** (a copy or a module), **N** mirrors left ↔ right as you are looking; press N again to undo it.
+
+Mirroring works like in the game: blocks that exist as a left and a right variant are swapped for the other variant
+(wheel suspensions including their wheel), and the orientation follows the game's mirror rules.
 
 ## Replace blocks
 

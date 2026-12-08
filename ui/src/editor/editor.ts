@@ -24,7 +24,7 @@ export class Editor extends EditorPreview {
     c.addEventListener("pointerdown", (e) => this.pointerDown(e));
     c.addEventListener("pointermove", (e) => this.pointerMove(e));
     c.addEventListener("pointerup", (e) => void this.pointerUp(e));
-    c.addEventListener("pointerleave", () => { if (!this.grab.active && !this.drag.active) this.viewport.setGhost(null, [], true); this.ev.onHover(null); });
+    c.addEventListener("pointerleave", () => { if (!this.grab.active && !this.drag.active) this.viewport.setGhost(null, [], true); this.hoverChanged(null); this.ev.onHover(null); });
   }
 
   protected pointerDown(e: PointerEvent): void {
@@ -58,7 +58,7 @@ export class Editor extends EditorPreview {
     const hit = this.viewport.pick(e.clientX, e.clientY);
     const p = this.preview(hit);
     if (!hit || !p || !this.placeBlock || p.reason === "grid-size" || p.reason === "locked") return false;
-    this.drag.begin(p.grid, p.min, rotatedSize(this.orientation, this.placeBlock.size), hit.normal);
+    this.drag.begin(p.grid, p.min, rotatedSize(this.orientation, this.placeBlock.size), hit.normal, e.clientX, e.clientY);
     this.showDrag();
     // Loslassen auch außerhalb der Ansicht mitbekommen
     try { this.viewport.canvas.setPointerCapture(e.pointerId); } catch { /* ohne Zeiger-Erfassung geht es auch */ }
@@ -121,6 +121,7 @@ export class Editor extends EditorPreview {
       if (this.mode === "select" || this.mode === "paint") return;
     }
     if (this.mode !== "select" && this.mode !== "paint") {
+      this.hoverChanged(null);
       this.lastHit = this.viewport.pick(e.clientX, e.clientY);
       this.updateGhost();
       this.ev.onHover(this.lastHit);
@@ -132,7 +133,9 @@ export class Editor extends EditorPreview {
       const { clientX, clientY } = e;
       requestAnimationFrame(() => {
         this.hoverPending = false;
-        this.ev.onHover(this.viewport.pick(clientX, clientY));
+        const hit = this.viewport.pick(clientX, clientY);
+        this.hoverChanged(hit);
+        this.ev.onHover(hit);
       });
     }
     if (this.down && Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 4) {

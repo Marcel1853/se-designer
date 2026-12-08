@@ -72,6 +72,7 @@ testHooks.select = (list) => editor.selectBlocks(list);
 testHooks.menu = (px, py) => editor.openMenu(px, py);
 testHooks.category = (name, key) => editor.testCategory(name, key);
 testHooks.resetSides = () => editor.resetSides();
+testHooks.blockPos = (g, b) => editor.blockScreenPct(g, b);
 testHooks.resetSections = () => editor.resetSections();
 testHooks.open = async (path) => {
   showTab("editor");

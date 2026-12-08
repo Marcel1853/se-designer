@@ -14,6 +14,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { GridView, OpenedBlueprint } from "../api";
 import { mouse } from "../keymap";
 import type { Vec3 } from "../editor/orient";
+import { clearMarks } from "./up-mark";
 
 export interface Hit {
   grid: number;
@@ -392,7 +393,7 @@ export abstract class ViewportCore {
       this.ground.dispose();
       this.ground = null;
     }
-    this.ghost.clear();
+    clearMarks(this.ghost);
   }
 
   dispose(): void {

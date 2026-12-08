@@ -170,6 +170,7 @@ tauschen, Alt + links ein- oder ausschalten. Die Hinweise im Editor zeigen immer
 | I | **Pipette**: Block unter der Maus in die Hand nehmen, gleich gedreht (auch im Kontextmenü) |
 | Umschalt + Ziehen (Block in der Hand) | **Reihe oder Fläche** auf einmal setzen |
 | Strg + H | **Blöcke ersetzen** (auch im Kontextmenü) |
+| N (beim Einfügen) | Kopie bzw. Baustein **spiegeln** (links ↔ rechts) |
 | R / F / V | drehen um Y / X / Z (Umschalt: andersherum) |
 | Strg + C / V, Umschalt + D, X / Entf | kopieren / einfügen, duplizieren, löschen |
 | Strg + Z / Y | rückgängig / wiederholen |
@@ -199,6 +200,24 @@ grüne Vorschau zeigt die Montageflächen. DLC-Blöcke lassen sich nur setzen, w
 entsteht eine Reihe, schräg eine Fläche – auf der Schicht, in die der erste Block käme. Die Vorschau zeigt, wie viele
 Blöcke dazukommen; belegte Plätze werden übersprungen. Loslassen setzt alles als einen Schritt (Strg+Z nimmt ihn
 zurück), Esc bricht ab.
+
+**Radaufhängungen:** Beim Platzieren und wenn die Maus über einer Aufhängung oder ihrem Rad ist, zeigt eine Markierung,
+ob sie **richtig herum** sitzt: grünes ✓ richtig herum, rotes ✗ steht auf dem Kopf (das Rad säße oben), gelbes ! liegt
+seitlich. Ist die Aufhängung ausgewählt, bekommen alle ausgewählten eine Markierung und eine gemeinsame Beschriftung,
+z. B. „4 × richtig herum · 1 × auf dem Kopf“. Maßgeblich ist der Bauplatz unter der Blaupause. Baust du Aufhängungen
+absichtlich anders herum, schalte die Markierung in der Ansichtsleiste mit **Radaufhängung** aus.
+
+## Spiegeln
+
+Spiegelmodus vergessen? In der Leiste **Spiegeln an** (Achse wählen):
+
+- **an Ort** spiegelt die Auswahl an ihrer eigenen Mitte, **Kopie − / +** legt die gespiegelte Kopie direkt daneben.
+- **an Spiegelebene** legt die gespiegelte Kopie an der Spiegelebene des Grids an (mit **M** gesetzt), z. B. die
+  Triebwerke der linken Seite auf die rechte. Ohne Spiegelebene auf der Achse wird an der Mitte des Grids gespiegelt.
+- Beim **Einfügen** (Kopie oder Baustein) spiegelt **N** links ↔ rechts, so wie du gerade schaust; nochmal N hebt es auf.
+
+Gespiegelt wird wie im Spiel: Blöcke, die es als linke und rechte Variante gibt, werden gegen die andere Variante
+getauscht (auch Radaufhängungen samt Rad), die Ausrichtung folgt den Spiegelregeln des Spiels.
 
 ## Blöcke ersetzen
 

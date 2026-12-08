@@ -4,13 +4,14 @@ import * as THREE from "three";
 import type { GridView } from "../api";
 import type { Vec3 } from "../editor/orient";
 import { blockMatrix, capsuleMesh, flameCapsules, loadModel } from "./models";
+import { upLabelText, upMark, uprightness } from "./up-mark";
 
 export interface GhostBox { min: Vec3; size: Vec3 }
 
-/** `alive()` = Vorschau noch aktuell (Modelle laden nachträglich) */
+/** `alive()` = Vorschau noch aktuell (Modelle laden nachträglich); `showMark`: Markierung „richtig herum?“ an Radaufhängungen */
 export function fillGhost(ghost: THREE.Group, gridMatrix: THREE.Matrix4, g: GridView, boxes: GhostBox[], valid: boolean, showModel: boolean,
   model: { key: string; forward: number; up: number } | undefined, wheel: { key: string; center: Vec3 } | null | undefined,
-  mounts: Array<{ lo: Vec3; hi: Vec3 }> | undefined, alive: () => boolean): void {
+  mounts: Array<{ lo: Vec3; hi: Vec3 }> | undefined, showMark: boolean, alive: () => boolean): void {
   const color = valid ? 0x6fcf8f : 0xef6b6b;
   const fill = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: showModel ? 0.12 : 0.35, depthWrite: false });
   const line = new THREE.LineBasicMaterial({ color });
@@ -40,6 +41,13 @@ export function fillGhost(ghost: THREE.Group, gridMatrix: THREE.Matrix4, g: Grid
       plate.renderOrder = 2;
       ghost.add(plate);
     }
+  }
+  // Radaufhängung: Markierung „richtig herum?“ am Block selbst (Spiegelkopien richtet erst der Kern nach den Spielregeln aus)
+  if (showMark && wheel !== undefined && model && boxes[0]) {
+    const b0 = boxes[0];
+    const center = b0.min.map((m, k) => (m + (b0.size[k] - 1) / 2) * g.cellM) as Vec3;
+    const st = uprightness(model.forward, gridMatrix);
+    ghost.add(upMark(center, st, upLabelText({ 1: 0, 0: 0, [-1]: 0, [st]: 1 } as Record<1 | 0 | -1, number>)));
   }
   ghost.updateMatrixWorld(true);
   if (!showModel) return;

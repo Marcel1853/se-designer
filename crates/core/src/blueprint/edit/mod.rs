@@ -21,6 +21,7 @@ mod merge;
 mod main_grid;
 mod grid_meta;
 mod replace;
+mod clip_mirror;
 mod xmlgen;
 
 pub use history::History;

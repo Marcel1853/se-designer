@@ -326,6 +326,11 @@ export abstract class EditorPanelBase {
     this.hotbar.render();
   }
 
+  /** Blockmitte auf dem Bildschirm in % der Ansicht (Testmodus, Befehl „zeiger“). */
+  blockScreenPct(grid: number, block: number): [number, number] | null {
+    return this.viewport.blockScreenPct(grid, block);
+  }
+
   /** Block über seinen Schlüssel zum Platzieren wählen (Testmodus). */
   pickKey(key: string): boolean {
     const b = this.palette.block(key);

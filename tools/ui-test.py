@@ -3,7 +3,7 @@
 Textauszüge aus, macht auf Wunsch verkleinerte Fotos und beendet danach alles wieder.
 
 Aufruf:
-  tools/ui-test.py <ablauf.txt> [--aus ORDNER] [--behalten] [--bauen]
+  tools/ui-test.py <ablauf.txt> [--aus ORDNER] [--behalten] [--bauen] [--unsichtbar]
   tools/ui-test.py -c "klick Editor" -c "dump" [...]
 
 Ablaufzeilen: alle Befehle aus ui/src/testing.ts (klick, wahl, feld, taste, bis, warte, zeige, dump) und
@@ -13,6 +13,8 @@ zusätzlich hier im Skript:
 
 Ausgabe: je Befehl eine Zeile ok/fehler, Inhalte von dump-Dateien, Pfade der Fotos. Exit 1 bei Fehlern.
 Läuft schon eine fremde Instanz (Port 5173 belegt), bricht das Skript ab, statt sie zu stören.
+--unsichtbar: auf einem unsichtbaren Bildschirm (tools/unsichtbar.sh: Xvfb + metacity), z. B. wenn niemand angemeldet
+ist oder Marcel spielt. Ohne Grafikkarte ist die App langsamer, deshalb wartet jeder Schritt dann bis zu 3 Minuten.
 """
 import argparse
 import os
@@ -58,6 +60,7 @@ def main():
     ap.add_argument("--aus", help="Ordner für Ergebnisse und Fotos (Standard: neuer Temp-Ordner)")
     ap.add_argument("--behalten", action="store_true", help="App und Vite danach nicht beenden")
     ap.add_argument("--bauen", action="store_true", help="vorher cargo build -p se-designer")
+    ap.add_argument("--unsichtbar", action="store_true", help="auf einem unsichtbaren Bildschirm (tools/unsichtbar.sh)")
     ap.add_argument("--sitzung", action="store_true", help="Arbeitsstand des letzten Laufs in <aus>/sitzung behalten (Neustart prüfen)")
     a = ap.parse_args()
 
@@ -131,7 +134,7 @@ def main():
                 continue
             with open(os.path.join(out, "cmd.txt"), "a", encoding="utf-8") as f:
                 f.write(line + "\n")
-            wait(lambda: len(log_lines()) > done, 60, line)
+            wait(lambda: len(log_lines()) > done, STEP_TIMEOUT, line)
             done += 1
             result = log_lines()[done - 1]
             ok = result.startswith("ok")
@@ -151,7 +154,14 @@ def main():
     sys.exit(1 if errors else 0)
 
 
+# ohne Grafikkarte (unsichtbarer Bildschirm) baut die App große Blaupausen deutlich langsamer auf
+STEP_TIMEOUT = 180 if os.environ.get("SE_UNSICHTBAR") else 60
+
 if __name__ == "__main__":
+    if "--unsichtbar" in sys.argv[1:] and not os.environ.get("SE_UNSICHTBAR"):
+        # sich selbst auf dem unsichtbaren Bildschirm neu starten
+        here = os.path.dirname(os.path.abspath(__file__))
+        os.execv(os.path.join(here, "unsichtbar.sh"), [os.path.join(here, "unsichtbar.sh"), sys.executable, os.path.abspath(__file__), *sys.argv[1:]])
     if not shutil.which("wmctrl") or not shutil.which("import"):
         raise SystemExit("braucht wmctrl und import (ImageMagick)")
     main()

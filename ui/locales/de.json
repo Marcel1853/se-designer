@@ -236,7 +236,7 @@
     "placing": "Platzieren: {{name}}",
     "placeHint": "Klick auf eine Fläche setzt den Block. {{rotate}} dreht (vorne {{forward}}, oben {{up}}). {{cancel}} beendet.",
     "pasting": "Einfügen: {{count}} Blöcke",
-    "pasteHint": "Klick auf eine Fläche fügt ein. {{rotate}} dreht die Gruppe. {{cancel}} beendet.",
+    "pasteHint": "Klick auf eine Fläche fügt ein. {{rotate}} dreht die Gruppe, {{mirror}} spiegelt sie. {{cancel}} beendet.",
     "stop": "Beenden (Esc)",
     "selectHint": "Klick wählt einen Block, Umschalt+Klick mehrere, Ziehen mit links wählt per Rahmen. Rechtsklick öffnet das Kontextmenü (Löschen, Kopieren, Drehen …).",
     "paste": "Einfügen ({{count}} Blöcke)",
@@ -1108,12 +1108,12 @@
     "dockEditHint": "Rechtsklick auf eine Fläche setzt oder entfernt dort einen Andockpunkt (grün). Blöcke ändern und speichern wie bei jeder Blaupause.",
     "saveButton": "Auswahl speichern",
     "placingTitle": "Baustein „{{name}}“",
-    "placingHint": "Andockpunkt {{n}}/{{total}} (orange) an der Fläche unter der Maus. {{rotate}} dreht – angedockt wird der Punkt, der dann zur Fläche zeigt. {{dock}}: anderer Punkt, {{docking}}: Andocken aus, Klick setzt ein, {{cancel}} beendet.",
+    "placingHint": "Andockpunkt {{n}}/{{total}} (orange) an der Fläche unter der Maus. {{rotate}} dreht, {{mirror}} spiegelt – angedockt wird der Punkt, der dann zur Fläche zeigt. {{dock}}: anderer Punkt, {{docking}}: Andocken aus, Klick setzt ein, {{cancel}} beendet.",
     "mass": "Masse (leer)",
     "components": "Komponenten:",
     "existsShort": "Einen Baustein mit diesem Namen gibt es schon.",
     "notAModule": "Diese Blaupause ist kein Baustein.",
-    "placingFree": "Frei an die Fläche (kein Andockpunkt zeigt zur Fläche oder Andocken aus). {{rotate}} dreht, {{dock}}: Andockpunkt wählen, {{docking}}: Andocken an/aus, {{cancel}} beendet."
+    "placingFree": "Frei an die Fläche (kein Andockpunkt zeigt zur Fläche oder Andocken aus). {{rotate}} dreht, {{mirror}} spiegelt, {{dock}}: Andockpunkt wählen, {{docking}}: Andocken an/aus, {{cancel}} beendet."
   },
   "thumb": {
     "images": "Bilder",
@@ -1241,6 +1241,7 @@
       "symmetry": "Spiegelmodus",
       "save": "Speichern",
       "newBlueprint": "Neue Blaupause",
+      "mirrorPaste": "Beim Einfügen spiegeln (links ↔ rechts)",
       "rotateY": "Drehen um Y",
       "rotateYBack": "Drehen um Y, andersherum",
       "rotateX": "Drehen um X",
@@ -1413,5 +1414,22 @@
     "skipGrid": "Auslassen: {{name}}",
     "moveHint": "Zum Verschieben an der Titelzeile ziehen",
     "similar": "Ähnliche Blöcke"
+  },
+  "mirror": {
+    "plane": "an Spiegelebene",
+    "planeHint": "Gespiegelte Kopie an der Spiegelebene des Grids (M), ohne Ebene an der Mitte des Grids – z. B. Triebwerke auf die andere Seite",
+    "donePlane": "Gespiegelte Kopie an der Spiegelebene eingefügt.",
+    "doneCenter": "Keine Spiegelebene auf dieser Achse – gespiegelt an der Mitte des Grids.",
+    "pasteDone": "Gespiegelt (links ↔ rechts). Nochmal drücken hebt es auf."
+  },
+  "suspension": {
+    "upOk": "richtig herum",
+    "upBad": "steht auf dem Kopf",
+    "upSide": "liegt seitlich",
+    "sumOk": "{{n}} × richtig herum",
+    "sumBad": "{{n}} × auf dem Kopf",
+    "sumSide": "{{n}} × seitlich",
+    "toggle": "Radaufhängung",
+    "toggleHint": "Zeigt an Radaufhängungen unter der Maus und beim Platzieren, ob sie richtig herum sitzen (✓ / ✗). Ausschalten, wenn du sie absichtlich anders herum baust."
   }
 }

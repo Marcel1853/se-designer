@@ -31,6 +31,8 @@ export const testHooks: {
   category?: (name: string, key: string) => boolean;
   /** Seitenleisten auf Standard (beide offen) */
   resetSides?: () => void;
+  /** Blockmitte auf dem Bildschirm in % der Ansicht */
+  blockPos?: (grid: number, block: number) => [number, number] | null;
   /** Auf-/Zuklappen der Abschnitte auf Standard (nur im Speicher, gespeicherter Stand bleibt) */
   resetSections?: () => void;
   /** Ziel für Exporte ohne Speichern-Dialog (Befehl „exportziel <Datei>“) */
@@ -203,6 +205,16 @@ async function run(cmd: string): Promise<void> {
       if (!canvas) throw new Error("keine Ansicht");
       const r = canvas.getBoundingClientRect();
       canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100, bubbles: true }));
+      break;
+    }
+    case "zeiger": {
+      // Maus über die Mitte eines Blocks: zeiger <Grid> <Block> (Zählung ab 0)
+      const [g, b] = arg.split(/\s+/).map(Number);
+      const pos = testHooks.blockPos?.(g, b);
+      const canvas = document.querySelector<HTMLCanvasElement>(".viewport canvas");
+      if (!pos || !canvas) throw new Error(`Block ${g}:${b} nicht im Bild`);
+      const r = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * pos[0] / 100, clientY: r.top + r.height * pos[1] / 100, bubbles: true }));
       break;
     }
     case "ziehen": {

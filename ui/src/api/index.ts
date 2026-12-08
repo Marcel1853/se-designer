@@ -81,6 +81,7 @@ export const api = {
   editMirror: (grid: number, blocks: number[], axis: number, plane2: number, copy: boolean) =>
     invoke<EditResponse>("edit_mirror", { grid, blocks, axis, plane2, copy }),
   editMove: (grid: number, blocks: number[], offset: Vec3) => invoke<EditResponse>("edit_move", { grid, blocks, offset }),
+  editClipMirror: (axis: number) => invoke<ClipInfo>("edit_clip_mirror", { axis }),
   editCopy: (grid: number, blocks: number[]) => invoke<ClipInfo>("edit_copy", { grid, blocks }),
   moduleList: () => invoke<ModuleEntry[]>("module_list"),
   moduleSave: (grid: number, blocks: number[], name: string, kind: ModuleKind) => invoke<ModuleEntry>("module_save", { grid, blocks, name, kind }),
