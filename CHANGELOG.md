@@ -2,6 +2,24 @@
 
 English · [Deutsch](CHANGELOG.de.md)
 
+## 0.28.0 – Mirroring copies, wheel suspension check (2026-12-08)
+
+### Mirroring
+- **Copy at mirror plane:** new button in the mirror bar. It puts a mirrored copy of the selection on the other side
+  of the grid's mirror plane – handy if you forgot to turn on mirror mode. Without a mirror plane it mirrors at the
+  grid's center.
+- **N while pasting** mirrors the copied blocks or a module left ↔ right before you place them.
+- Blocks that exist as a left and a right variant are swapped like in the game, including wheel suspensions with
+  their wheels.
+
+### Wheel suspensions
+- While placing, and while the mouse is over a suspension or its wheel, a marker shows whether it is the right way
+  up: green ✓, red ✗ (upside down), yellow ! (on its side). For several selected suspensions there is one summary.
+  The **Suspension** switch in the view bar turns it off.
+
+### Fixes
+- Shift + drag without moving the mouse could place several large blocks at once.
+
 ## 0.27.0 – Replace blocks, drag rows and areas, grid list menu (2026-12-07)
 
 ### Building

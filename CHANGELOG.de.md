@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) · Deutsch
 
+## 0.28.0 – Spiegelkopien, Radaufhängung richtig herum (08.12.2026)
+
+### Spiegeln
+- **Kopie an der Spiegelebene:** neuer Knopf in der Spiegel-Leiste. Er legt eine gespiegelte Kopie der Auswahl auf
+  die andere Seite der Spiegelebene des Grids – praktisch, wenn du vergessen hast, den Spiegelmodus einzuschalten.
+  Ohne Spiegelebene wird an der Mitte des Grids gespiegelt.
+- **N beim Einfügen** spiegelt kopierte Blöcke oder einen Baustein links ↔ rechts, bevor du sie setzt.
+- Blöcke, die es als linke und rechte Variante gibt, werden wie im Spiel getauscht, auch Radaufhängungen samt Rad.
+
+### Radaufhängungen
+- Beim Platzieren und wenn die Maus über einer Aufhängung oder ihrem Rad ist, zeigt eine Markierung, ob sie richtig
+  herum sitzt: grünes ✓, rotes ✗ (auf dem Kopf), gelbes ! (seitlich). Bei mehreren ausgewählten gibt es eine
+  Zusammenfassung. Der Schalter **Radaufhängung** in der Ansichtsleiste blendet sie aus.
+
+### Behoben
+- Umschalt + Ziehen ohne Mausbewegung konnte mehrere große Blöcke auf einmal setzen.
+
 ## 0.27.0 – Blöcke ersetzen, Reihen und Flächen ziehen, Grid-Menü (07.12.2026)
 
 ### Bauen
