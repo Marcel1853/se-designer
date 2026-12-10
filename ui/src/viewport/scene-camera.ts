@@ -118,6 +118,29 @@ export abstract class ViewportCamera extends ViewportState {
     return null;
   }
 
+  /** Einfügen ins Leere (Phase 46): Strahl unter der Maus auf der Ebene quer zur Grid-Achse, die am meisten zur
+   *  Kamera zeigt, bei Zelle `levels[achse]`. Ergebnis wie eine getroffene Fläche: die Gruppe beginnt in dieser Ebene
+   *  und reicht zur Kamera hin. */
+  pickFree(clientX: number, clientY: number, grid: number, levels: Vec3): { hit: Hit; axis: 0 | 1 | 2 } | null {
+    const mesh = this.meshes[grid], g = this.grids[grid];
+    if (!mesh || !g) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(clientX, clientY), this.activeCamera());
+    const inv = mesh.matrix.clone().invert();
+    const o = ray.ray.origin.clone().applyMatrix4(inv);
+    const d = ray.ray.direction.clone().transformDirection(inv);
+    const dv = [d.x, d.y, d.z], ov = [o.x, o.y, o.z];
+    const axis = [0, 1, 2].reduce((a, k) => (Math.abs(dv[k]) > Math.abs(dv[a]) ? k : a), 0) as 0 | 1 | 2;
+    if (Math.abs(dv[axis]) < 1e-6) return null;
+    const cm = g.cellM;
+    const t = (levels[axis] * cm - ov[axis]) / dv[axis];
+    if (t <= 0) return null;
+    const normal = [0, 0, 0] as Vec3;
+    normal[axis] = dv[axis] > 0 ? -1 : 1; // zur Kamera hin
+    const cell = [0, 1, 2].map((k) => (k === axis ? levels[k] - normal[k] : Math.round((ov[k] + dv[k] * t) / cm))) as Vec3;
+    return { hit: { grid, block: null, normal, cell }, axis };
+  }
+
   /** Blöcke, deren Mitte im Bildschirmrechteck liegt (Rahmenauswahl). */
   blocksInRect(x0: number, y0: number, x1: number, y1: number): Array<[number, number]> {
     const a = this.ndc(Math.min(x0, x1), Math.min(y0, y1));

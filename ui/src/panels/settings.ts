@@ -1,6 +1,7 @@
 // Einstellungen: Sprache (sofort, ohne Neustart) und Pfade.
 import { lodSetting } from "../viewport/lod";
 import { cockpitHintSetting } from "../editor/cockpit-hint";
+import { overwriteSetting } from "../editor/overwrite";
 import { mcpBox } from "./settings-mcp";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import { api } from "../api";
@@ -139,7 +140,7 @@ export class SettingsPanel {
       card(t("settings.language"), false, h("div", { class: "field" }, langSel),
         h("h3", {}, t("settings.sessionTitle")), this.sessionBox(s),
         h("h3", {}, t("settings.mcp.title")), mcpBox(s, this.onSave),
-        h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting(), cockpitHintSetting()),
+        h("h3", {}, t("settings.updateTitle")), this.updateBox(s), lodSetting(), cockpitHintSetting(), overwriteSetting()),
       card(t("settings.paths"), false,
         h("p", { class: "hint" }, t("settings.pathsIntro")),
         field(t("settings.gameData"), gameInput, chooser(gameInput, false), detectedText(p.detected.gameData)),
@@ -193,7 +194,8 @@ export class SettingsPanel {
       });
       box.append(h("p", { class: "warn" }, t("settings.updateAvailable", { v: u.latest, current: u.current })),
         h("div", { class: "row" }, install, h("button", { onclick: () => void api.openPath(u.page) }, t("settings.updateNotes"))),
-        u.assetUrl ? "" : h("p", { class: "hint small" }, t("settings.updateNoAsset")));
+        u.assetUrl ? "" : h("p", { class: "hint small" }, t("settings.updateNoAsset")),
+        u.kind === "deb" || u.kind === "rpm" ? h("p", { class: "hint small" }, t("settings.updatePackageHint")) : "");
     }
     if (this.updateMsg) box.append(h("p", { class: "hint small" }, this.updateMsg));
     const auto = h("input", { type: "checkbox", checked: s.checkUpdates !== false });

@@ -14,6 +14,10 @@
 //   öffne <Pfad>          Blaupause über ihren Pfad im Editor öffnen (z. B. private/test-blöcke/bp.sbc)
 //   wähle <Typ/Subtyp>    Block zum Platzieren wählen (wie Klick in der Blockauswahl)
 //   maus <x%> <y%>        Mauszeiger über die 3D-Ansicht (Anteil der Breite/Höhe), z. B. für die Vorschau
+//   zeiger <Grid> <Block> Mauszeiger über die Mitte eines Blocks
+//   pfeil <x|y|z> <dx%> <dy%>  Verschiebe-Pfeil der Achse greifen und um dx/dy (% der Ansicht) ziehen
+//   mausklick <x%> <y%>   Linksklick ohne Ziehen in die 3D-Ansicht
+//   leiste <dy px>        Griff der Blockleiste unten ziehen (positiv = nach oben, also höher)
 //   menü                  Kontextmenü des Editors öffnen (wie rechte Maustaste, ohne Block unter der Maus)
 import { invoke } from "@tauri-apps/api/core";
 
@@ -33,6 +37,8 @@ export const testHooks: {
   resetSides?: () => void;
   /** Blockmitte auf dem Bildschirm in % der Ansicht */
   blockPos?: (grid: number, block: number) => [number, number] | null;
+  /** Verschiebe-Pfeil einer Achse in % der Ansicht */
+  handlePos?: (axis: 0 | 1 | 2) => [number, number] | null;
   /** Auf-/Zuklappen der Abschnitte auf Standard (nur im Speicher, gespeicherter Stand bleibt) */
   resetSections?: () => void;
   /** Ziel für Exporte ohne Speichern-Dialog (Befehl „exportziel <Datei>“) */
@@ -102,6 +108,11 @@ function dumpText(): string {
       return `  ${label} = ${value}`;
     });
   if (fields.length) parts.push("FELDER:", ...fields);
+  // Höhe der Blockleiste unten (Phase 46, ziehbar)
+  const pal = document.querySelector<HTMLElement>(".palette.dock");
+  if (pal && visible(pal)) parts.push(`LEISTE: ${Math.round(pal.getBoundingClientRect().height)} px`);
+  const cat = block(".catmenu", 800);
+  if (cat) parts.push("KATEGORIEN-MENÜ:", cat);
   // Legenden über der Ansicht (Funktion, Förder-Netz): aktive Einträge mit „[x]“
   const legends = [...document.querySelectorAll<HTMLElement>(".func-legend")].filter(visible)
     .map((l) => [...l.querySelectorAll<HTMLElement>(".func-title, .func-item")].map((i) => `  ${i.classList.contains("active") ? "[x] " : ""}${norm(i.innerText)}`).join("\n"));
@@ -228,6 +239,45 @@ async function run(cmd: string): Promise<void> {
       canvas.dispatchEvent(new PointerEvent("pointerdown", at(x1, y1)));
       for (let i = 1; i <= 10; i++) canvas.dispatchEvent(new PointerEvent("pointermove", at(x1 + (x2 - x1) * i / 10, y1 + (y2 - y1) * i / 10)));
       canvas.dispatchEvent(new PointerEvent("pointerup", at(x2, y2)));
+      break;
+    }
+    case "pfeil": {
+      // Verschiebe-Pfeil ziehen: pfeil <x|y|z> <dx%> <dy%> (Maus vom Pfeil aus um so viel verschieben)
+      const [ax, dx, dy] = arg.split(" ");
+      const axis = "xyz".indexOf(ax) as 0 | 1 | 2;
+      const pos = axis >= 0 ? testHooks.handlePos?.(axis) : null;
+      const canvas = document.querySelector<HTMLCanvasElement>(".viewport canvas");
+      if (!pos || !canvas) throw new Error(`kein Pfeil ${ax} im Bild`);
+      const r = canvas.getBoundingClientRect();
+      const at = (px: number, py: number) => ({ clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100, bubbles: true, button: 0, pointerId: 1 });
+      const [x2, y2] = [pos[0] + Number(dx), pos[1] + Number(dy)];
+      canvas.dispatchEvent(new PointerEvent("pointermove", at(pos[0], pos[1])));
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at(pos[0], pos[1])));
+      for (let i = 1; i <= 10; i++) canvas.dispatchEvent(new PointerEvent("pointermove", at(pos[0] + (x2 - pos[0]) * i / 10, pos[1] + (y2 - pos[1]) * i / 10)));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at(x2, y2)));
+      break;
+    }
+    case "mausklick": {
+      // Linksklick ohne Ziehen in die Ansicht: mausklick <x%> <y%>
+      const [px, py] = arg.split(" ").map(Number);
+      const canvas = document.querySelector<HTMLCanvasElement>(".viewport canvas");
+      if (!canvas) throw new Error("keine Ansicht");
+      const r = canvas.getBoundingClientRect();
+      const at = { clientX: r.left + r.width * px / 100, clientY: r.top + r.height * py / 100, bubbles: true, button: 0, pointerId: 1 };
+      canvas.dispatchEvent(new PointerEvent("pointermove", at));
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      break;
+    }
+    case "leiste": {
+      const grip = document.querySelector<HTMLElement>(".dock-grip");
+      if (!grip) throw new Error("kein Griff an der Blockleiste");
+      const r = grip.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, dy = Number(arg) || 0;
+      const ev = (type: string, cy: number) => grip.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: cy, bubbles: true, button: 0, pointerId: 1 }));
+      ev("pointerdown", y);
+      for (let i = 1; i <= 5; i++) ev("pointermove", y - dy * i / 5);
+      ev("pointerup", y - dy);
       break;
     }
     case "dump": await invoke("test_write", { name: arg || "ui.txt", content: dumpText() }); break;

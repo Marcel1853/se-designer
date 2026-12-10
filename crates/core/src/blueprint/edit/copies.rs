@@ -15,6 +15,9 @@ use std::collections::{HashMap, HashSet};
 /// Einzufügendes Element: XML, neue Ecke, Ausrichtung, neuer Subtype (falls anders), Definition.
 type NewElement = (LElement, [i32; 3], Orientation, Option<String>, DefId);
 
+/// Eingefügter Block: Eintrag der Zwischenablage, Min im Grid, Ausrichtung
+pub(super) type Placed<'c> = (&'c ClipItem, [i32; 3], Orientation);
+
 impl Blueprint {
     /// Kopien von Blöcken dieses Grids einfügen: (Index, neue Ecke, Ausrichtung, neuer Subtype).
     pub(super) fn insert_copies(
@@ -65,6 +68,13 @@ impl Blueprint {
     }
 
     /// Auswahl eines Grids in die Zwischenablage (unabhängig von dieser Datei).
+    /// Ausschneiden (Phase 46): kopieren und entfernen, ein Undo-Schritt (Räder der Aufhängungen gehen mit).
+    pub fn cut_blocks(&mut self, cat: &Catalog, grid: usize, idx: &[usize]) -> Result<Clipboard, EditError> {
+        let clip = self.copy_blocks(cat, grid, idx)?;
+        self.remove_blocks(cat, &[(grid, idx.to_vec())])?;
+        Ok(clip)
+    }
+
     pub fn copy_blocks(&self, cat: &Catalog, grid: usize, idx: &[usize]) -> Result<Clipboard, EditError> {
         if idx.is_empty() {
             return Err(EditError::Empty);
@@ -100,38 +110,38 @@ impl Blueprint {
         if self.grids.get(grid).ok_or(EditError::NoSuchGrid)?.grid_size != clip.grid_size {
             return Err(EditError::GridSize);
         }
+        for it in &clip.items {
+            self.check_new(cat, rules, grid, &it.def)?;
+        }
+        let placed = self.paste_layout(cat, clip, target_min, rot)?;
+        // Einfügen hält, wenn ein eingefügter Block an einem vorhandenen hängt (`CheckMergeConnectivity`)
+        if rules.check_mounts {
+            let ok = placed.iter().any(|(it, m, o)| self.is_attached(cat, grid, &super::Candidate { def_id: &it.def, min: *m, orientation: *o }, &HashSet::new(), &[]));
+            if !ok {
+                return Err(EditError::NotAttached(vec![format!("{} Blöcke", placed.len())]));
+            }
+        }
+        let elements = placed.into_iter().map(|(it, m, o)| (it.element.clone(), m, o, None, it.def.clone())).collect();
+        self.insert_elements(cat, grid, elements, "paste")
+    }
+
+    /// Lage der eingefügten Blöcke: gedreht, Ecke der Gruppe bei `target_min` (Min und Ausrichtung je Eintrag).
+    pub(super) fn paste_layout<'c>(&self, cat: &Catalog, clip: &'c Clipboard, target_min: [i32; 3], rot: Mat3) -> Result<Vec<Placed<'c>>, EditError> {
         let hi = [clip.size[0] - 1, clip.size[1] - 1, clip.size[2] - 1];
         let mut placed = Vec::new();
         for it in &clip.items {
-            self.check_new(cat, rules, grid, &it.def)?;
             let base = self.def_size(cat, &it.def);
             let o = Orientation::from_matrix(&rot.mul(&it.orientation.matrix())).ok_or(EditError::InvalidOrientation)?;
             let m = rotate_box(it.min, it.size, rot, [0; 3], hi, o.rotated_size(base));
             placed.push((it, m, o));
         }
-        // Gedrehte Gruppe so verschieben, dass ihre Ecke bei target_min liegt
         let mut lo = [i32::MAX; 3];
         for (_, m, _) in &placed {
             for k in 0..3 {
                 lo[k] = lo[k].min(m[k]);
             }
         }
-        // Einfügen hält, wenn ein eingefügter Block an einem vorhandenen hängt (`CheckMergeConnectivity`)
-        if rules.check_mounts {
-            let target = |m: [i32; 3]| [m[0] - lo[0] + target_min[0], m[1] - lo[1] + target_min[1], m[2] - lo[2] + target_min[2]];
-            let ok = placed.iter().any(|(it, m, o)| self.is_attached(cat, grid, &super::Candidate { def_id: &it.def, min: target(*m), orientation: *o }, &HashSet::new(), &[]));
-            if !ok {
-                return Err(EditError::NotAttached(vec![format!("{} Blöcke", placed.len())]));
-            }
-        }
-        let elements = placed
-            .into_iter()
-            .map(|(it, m, o)| {
-                let nm = [m[0] - lo[0] + target_min[0], m[1] - lo[1] + target_min[1], m[2] - lo[2] + target_min[2]];
-                (it.element.clone(), nm, o, None, it.def.clone())
-            })
-            .collect();
-        self.insert_elements(cat, grid, elements, "paste")
+        Ok(placed.into_iter().map(|(it, m, o)| (it, [m[0] - lo[0] + target_min[0], m[1] - lo[1] + target_min[1], m[2] - lo[2] + target_min[2]], o)).collect())
     }
 
     /// Gruppen nachführen: Verweis auf Position `alt` → `neu` (oder entfernen bei `None`).

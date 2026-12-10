@@ -9,6 +9,7 @@ import type { Viewport } from "../viewport/scene";
 import { ALIGN_MODES, type AlignMode } from "../viewport/align";
 import { getPref, setPref } from "../editor/view-prefs";
 import { short } from "../keymap";
+import { showMenu, type MenuItem } from "../editor/context-menu";
 
 const ALIGN_KEY = "se-align";
 const UP_MARKS_KEY = "se-suspension-marks";
@@ -47,6 +48,36 @@ export class EditorToolbar {
     const a = getPref(ALIGN_KEY) as AlignMode | null;
     if (a && ALIGN_MODES.includes(a)) c.viewport.setAlignMode(a);
     if (getPref(UP_MARKS_KEY) === "0") c.viewport.setUpMarksEnabled(false);
+  }
+
+  /** Knopf mit aufklappendem Menü (Drehen, Spiegeln) */
+  private menuButton(name: string, label: string, title: string, disabled: boolean, items: () => Array<MenuItem | "sep">): HTMLElement {
+    const b = h("button", { class: "tb-btn tb-menu", title, disabled }, icon(name), h("span", { class: "tb-label" }, label), icon("caret"));
+    b.addEventListener("click", () => {
+      const r = b.getBoundingClientRect();
+      showMenu(document.body, r.left, r.bottom + 2, label, items());
+    });
+    return b;
+  }
+
+  /** Spiegeln-Menü: Achse oben (bleibt gewählt), dann gespiegelt kopieren (Geist in der Hand), an Ort, an Spiegelebene */
+  private mirrorItems(): Array<MenuItem | "sep"> {
+    const ed = this.c.editor;
+    const single = ed.singleGrid() !== null;
+    const reopen = (k: number) => {
+      this.mirrorAxis = k;
+      const b = this.el.querySelectorAll<HTMLElement>(".tb-menu")[1];
+      if (b) { const r = b.getBoundingClientRect(); showMenu(document.body, r.left, r.bottom + 2, t("editor.mirror"), this.mirrorItems()); }
+    };
+    return [
+      ...[0, 1, 2].map((k) => ({ label: `${k === this.mirrorAxis ? "●" : "○"} ${t("mirror.axis")} ${"XYZ"[k]}`, run: () => reopen(k) })),
+      "sep",
+      ed.mode === "paste"
+        ? { label: t("mirror.hand"), keys: short("mirrorPaste"), run: () => void ed.copyMirrored(this.mirrorAxis) }
+        : { label: t("mirror.copyHand"), keys: "", disabled: !single && !ed.clip, run: () => void ed.copyMirrored(this.mirrorAxis) },
+      { label: t("editor.mirrorInPlace"), disabled: !single, run: () => void ed.mirror(this.mirrorAxis, "inPlace") },
+      { label: t("mirror.plane"), disabled: !single, run: () => void ed.mirror(this.mirrorAxis, "copyPlane") },
+    ];
   }
 
   /** Ausrichtung der Ansicht (Phase 40): wonach sich oben/vorn richtet */
@@ -97,9 +128,6 @@ export class EditorToolbar {
       setTimeout(() => name.select(), 0);
     }
 
-    const axisSel = h("select", { class: "tb-select", title: t("editor.mirrorAxis") }, ...["X", "Y", "Z"].map((a, k) => h("option", { value: String(k), selected: k === this.mirrorAxis }, a)));
-    axisSel.addEventListener("change", () => { this.mirrorAxis = Number(axisSel.value); });
-
     this.el.append(
       h("div", { class: "tb-group" },
         btn("new", `${t("editor.new")} (Strg+N)`, () => c.newDialog()),
@@ -114,23 +142,24 @@ export class EditorToolbar {
       h("div", { class: "tb-group" },
         btn("select", `${t("editor.toolSelect")} (Esc)`, () => ed.cancel(), { active: ed.mode === "select", disabled: none }),
         btn("place", t("editor.toolPlace"), () => ed.placeBlock ? ed.startPlace(ed.placeBlock) : c.status(t("editor.pickBlockFirst"), "hint"), { active: ed.mode === "place", disabled: none }),
-        btn("paste", `${t("editor.toolPaste")} (Strg+V)`, () => void ed.startPaste(), { active: ed.mode === "paste", disabled: none || !ed.clip }),
         btn("paint", `${t("paint.tool")} (P)`, () => ed.startPaint(), { active: ed.mode === "paint", disabled: none }),
         btn("mirror", `${t("symmetry.toolHint")} (M)`, () => ed.toggleSymmetry(), { active: ed.symmetric, disabled: none, label: t("symmetry.tool") })),
       sep(),
+      // Bearbeiten (Phase 46): Ausschneiden, Kopieren, Einfügen, Löschen, Verschieben
       h("div", { class: "tb-group" },
-        btn("copy", `${t("editor.copy")} (Strg+C)`, () => void ed.copy(), { disabled: !single }),
-        btn("trash", `${t("editor.delete")} (Entf)`, () => void ed.deleteSelection(), { disabled: !hasSel }),
-        btn("rotate", `${t("editor.rotate")} Y (R)`, () => void ed.rotate(1, 1), { disabled: !single && ed.mode === "select", label: "Y" }),
-        btn("rotate", `${t("editor.rotate")} X (F)`, () => void ed.rotate(0, 1), { disabled: !single && ed.mode === "select", label: "X" }),
-        btn("rotate", `${t("editor.rotate")} Z (V)`, () => void ed.rotate(2, 1), { disabled: !single && ed.mode === "select", label: "Z" })),
+        btn("scissors", `${t("editor.cut")} (${short("cutBlocks")})`, () => void ed.cut(), { disabled: !single }),
+        btn("copy", `${t("editor.copy")} (${short("copy")})`, () => void ed.copy(), { disabled: !single }),
+        btn("paste", `${t("editor.toolPaste")} (${short("paste")})`, () => void ed.startPaste(), { active: ed.mode === "paste", disabled: none || !ed.clip }),
+        btn("trash", `${t("editor.delete")} (${short("delete")})`, () => void ed.deleteSelection(), { disabled: !hasSel }),
+        btn("move", t("moveTool.button", { key: short("grab") }), () => ed.toggleMoveTool(), { active: ed.moveTool, disabled: none, label: t("moveTool.label") })),
       sep(),
       h("div", { class: "tb-group" },
-        h("span", { class: "tb-text", title: t("editor.mirror") }, icon("mirror")), axisSel,
-        btn("mirror", t("editor.mirrorInPlaceHint"), () => void ed.mirror(this.mirrorAxis, "inPlace"), { disabled: !single, label: t("editor.mirrorInPlace") }),
-        btn("mirror", t("editor.mirrorCopyMinus"), () => void ed.mirror(this.mirrorAxis, "copyMinus"), { disabled: !single, label: "−" }),
-        btn("mirror", t("editor.mirrorCopyPlus"), () => void ed.mirror(this.mirrorAxis, "copyPlus"), { disabled: !single, label: "+" }),
-        btn("mirror", t("mirror.planeHint"), () => void ed.mirror(this.mirrorAxis, "copyPlane"), { disabled: !single, label: t("mirror.plane") })),
+        this.menuButton("rotate", t("editor.rotate"), t("editor.rotateMenuHint"), none, () => [
+          { label: `${t("editor.rotate")} Y`, keys: short("rotateY"), disabled: !single && ed.mode === "select", run: () => void ed.rotate(1, 1) },
+          { label: `${t("editor.rotate")} X`, keys: short("rotateX"), disabled: !single && ed.mode === "select", run: () => void ed.rotate(0, 1) },
+          { label: `${t("editor.rotate")} Z`, keys: short("rotateZ"), disabled: !single && ed.mode === "select", run: () => void ed.rotate(2, 1) },
+        ]),
+        this.menuButton("mirror", t("editor.mirror"), t("mirror.menuHint"), none, () => this.mirrorItems())),
       sep(),
       h("div", { class: "tb-group" },
         h("button", { class: "tb-btn text", title: `${t("editor.viewFront")} (Ziffernblock 1)`, disabled: none, onclick: () => vp.view([0, 0, -1]) }, t("editor.viewFrontShort")),

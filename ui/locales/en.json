@@ -130,13 +130,13 @@
     "updateAvailable": "New version {{v}} available (installed: {{current}}).",
     "updateInstall": {
       "appimage": "Update to {{v}} now (restart)",
-      "deb": "Download and install version {{v}}",
-      "rpm": "Download and install version {{v}}",
-      "windows": "Download and install version {{v}}"
+      "deb": "Install version {{v}} (restart)",
+      "rpm": "Install version {{v}} (restart)",
+      "windows": "Install version {{v}} (restart, untested)"
     },
     "updateNotes": "What's new?",
     "updateLoading": "Downloading update …",
-    "updateOpened": "Downloaded to {{path}} – your software manager opens; install there and restart SE Designer.",
+    "updateOpened": "Downloaded to {{path}} – your software manager opens; install it there and restart SE Designer.",
     "updateError": "Update failed: {{error}}",
     "updateNoAsset": "There is no matching file for this system in the release – please download via “What's new?”.",
     "updateAuto": "Check for updates on start",
@@ -166,7 +166,8 @@
       "safety": "Only the “local” blueprint folder is written, with a backup first. The AI only discards unsaved changes in the editor when it explicitly asks to.",
       "opened": "An AI opened “{{name}}”.",
       "changed": "An AI changed “{{name}}”."
-    }
+    },
+    "updatePackageHint": "Linux asks for your password; SE Designer restarts afterwards. If you cancel, your software manager opens instead."
   },
   "blueprints": {
     "search": "Search blueprints …",
@@ -336,7 +337,10 @@
     },
     "grabHint": "Move: move the mouse · X/Y/Z locks an axis · left click or Enter applies · right click or Esc cancels",
     "grabCancelled": "Move cancelled.",
-    "newBlueprintButton": "Create new blueprint"
+    "newBlueprintButton": "Create new blueprint",
+    "cut": "Cut",
+    "cutDone": "Cut {{count}} blocks – {{keys}} pastes them.",
+    "rotateMenuHint": "Rotate the selection or preview"
   },
   "palette": {
     "search": "Search blocks …",
@@ -366,7 +370,11 @@
     "hotbarEmpty": "Still empty – right-click a card in another tab to pin the block here.",
     "newCategoryShort": "Category",
     "pagePrev": "Previous page (mouse wheel)",
-    "pageNext": "Next page (mouse wheel)"
+    "pageNext": "Next page (mouse wheel)",
+    "menu": "Categories",
+    "menuHint": "Open a menu with all categories and their blocks",
+    "menuFilter": "Search in category …",
+    "resizeHint": "Drag to change the bar height · double-click: default height"
   },
   "physics": {
     "title": "Physics",
@@ -1278,7 +1286,8 @@
       "flyLeft": "Fly: left",
       "flyRight": "Fly: right",
       "flyUp": "Fly: up",
-      "flyDown": "Fly: down"
+      "flyDown": "Fly: down",
+      "cutBlocks": "Cut"
     }
   },
   "fly": {
@@ -1420,7 +1429,14 @@
     "planeHint": "Mirrored copy at the grid's mirror plane (M), without a plane at the grid's center – e.g. thrusters to the other side",
     "donePlane": "Mirrored copy added at the mirror plane.",
     "doneCenter": "No mirror plane on this axis – mirrored at the grid's center.",
-    "pasteDone": "Mirrored (left ↔ right). Press again to undo it."
+    "pasteDone": "Mirrored (left ↔ right). Press again to undo it.",
+    "menuHint": "Mirror: mirrored copy, in place, at the mirror plane",
+    "axis": "Axis",
+    "copyHand": "Mirrored copy",
+    "copyHandDone": "Mirrored copy in hand – click places, {{mirror}} mirrors again, Esc cancels.",
+    "copyHandMenu": "Mirrored copy (left ↔ right)",
+    "hand": "Mirror copy in hand",
+    "handMenu": "Mirror copy in hand (left ↔ right)"
   },
   "suspension": {
     "upOk": "right way up",
@@ -1431,5 +1447,31 @@
     "sumSide": "{{n}} × on its side",
     "toggle": "Suspension",
     "toggleHint": "Shows on wheel suspensions under the mouse and while placing whether they are the right way up (✓ / ✗). Turn it off if you build them the other way round on purpose."
+  },
+  "overwrite": {
+    "title": "Replace existing blocks?",
+    "text": "{{count}} existing blocks will be replaced.",
+    "undoHint": "Ctrl+Z brings them back.",
+    "never": "Don't ask again",
+    "forSession": "for this session",
+    "forever": "forever",
+    "replace": "Replace",
+    "done": "Replaced {{count}} existing blocks.",
+    "cancelled": "Cancelled – nothing replaced.",
+    "preview": "Overwrites {{count}} existing blocks (orange).",
+    "setting": "Ask before overwriting",
+    "settingHint": "Moving or pasting over existing blocks asks first. Turned off, they are replaced without asking."
+  },
+  "moveTool": {
+    "select": "Move: first select blocks in one grid, then drag the arrows.",
+    "hint": "Drag an arrow to move the selection along that axis. Esc ends.",
+    "button": "Move: arrows on the selection to drag (with the mouse: {{key}})",
+    "label": "Move",
+    "menu": "Move (arrows)"
+  },
+  "loose": {
+    "preview": "Free in space: not attached to a neighbour. {{up}}/{{down}} moves the plane, click places.",
+    "pasted": "Pasted freely – not attached yet. Move it to the ship with the arrows or {{key}}.",
+    "saved": "Note: {{count}} loose parts are not attached by mount points – in the game they break off as soon as a block in the grid is removed."
   }
 }

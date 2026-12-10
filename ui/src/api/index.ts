@@ -80,7 +80,8 @@ export const api = {
   editRotate: (grid: number, blocks: number[], rot: Mat3) => invoke<EditResponse>("edit_rotate", { grid, blocks, rot }),
   editMirror: (grid: number, blocks: number[], axis: number, plane2: number, copy: boolean) =>
     invoke<EditResponse>("edit_mirror", { grid, blocks, axis, plane2, copy }),
-  editMove: (grid: number, blocks: number[], offset: Vec3) => invoke<EditResponse>("edit_move", { grid, blocks, offset }),
+  editMove: (grid: number, blocks: number[], offset: Vec3, overwrite = false) => invoke<EditResponse>("edit_move", { grid, blocks, offset, overwrite }),
+  editCut: (grid: number, blocks: number[]) => invoke<EditResponse & { clip: ClipInfo }>("edit_cut", { grid, blocks }),
   editClipMirror: (axis: number) => invoke<ClipInfo>("edit_clip_mirror", { axis }),
   editCopy: (grid: number, blocks: number[]) => invoke<ClipInfo>("edit_copy", { grid, blocks }),
   moduleList: () => invoke<ModuleEntry[]>("module_list"),
@@ -91,7 +92,7 @@ export const api = {
   moduleRedetect: (path: string) => invoke<Dock[]>("module_redetect", { path }),
   moduleSetKind: (id: string, kind: ModuleKind) => invoke<void>("module_set_kind", { id, kind }),
   moduleDelete: (id: string) => invoke<void>("module_delete", { id }),
-  editPaste: (grid: number, targetMin: Vec3, rot: Mat3, symmetric = false) => invoke<EditResponse>("edit_paste", { grid, targetMin, rot, symmetric }),
+  editPaste: (grid: number, targetMin: Vec3, rot: Mat3, symmetric = false, overwrite = false, loose = false) => invoke<EditResponse>("edit_paste", { grid, targetMin, rot, symmetric, overwrite, loose }),
   editUndo: () => invoke<EditResponse>("edit_undo"),
   editRedo: () => invoke<EditResponse>("edit_redo"),
   physicsOptions: () => invoke<{ planets: PlanetOption[]; items: ItemOption[] }>("physics_options"),

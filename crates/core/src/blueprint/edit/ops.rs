@@ -57,6 +57,10 @@ pub struct EditResult {
     pub symmetry_skipped: usize,
     /// Bewegte Blöcke, die danach an keinem Nachbarn mehr halten (nur Hinweis, Phase 14)
     pub unattached: usize,
+    /// Vorhandene Blöcke, die beim Verschieben/Einfügen überschrieben wurden (Phase 46)
+    pub overwritten: usize,
+    /// Neuer Index des bearbeiteten Grids, wenn ihn entfernte Rad-Grids verschoben haben (Überschreiben)
+    pub grid: Option<usize>,
 }
 
 type Cells = HashMap<[i32; 3], usize>;
@@ -191,6 +195,13 @@ impl Blueprint {
 
     /// Blöcke löschen (mehrere Grids möglich). Gruppen verlieren die Verweise.
     pub fn remove_blocks(&mut self, cat: &Catalog, selection: &[(usize, Vec<usize>)]) -> Result<(), EditError> {
+        self.remove_blocks_keep_grids(cat, selection)?;
+        self.drop_empty_grids();
+        Ok(())
+    }
+
+    /// Wie [`Self::remove_blocks`], leere Grids bleiben aber stehen (Überschreiben: gleich kommen Blöcke hinein).
+    pub(super) fn remove_blocks_keep_grids(&mut self, cat: &Catalog, selection: &[(usize, Vec<usize>)]) -> Result<(), EditError> {
         let wheel_grids = self.wheel_grids_of(selection);
         let mut ops = Vec::new();
         for (grid, idx) in selection {
@@ -219,7 +230,6 @@ impl Blueprint {
         // Räder gelöschter Aufhängungen mitnehmen; ein einzeln gelöschtes Rad setzt der Abgleich neu
         self.remove_grids(&wheel_grids);
         self.sync_wheels(cat);
-        self.drop_empty_grids();
         Ok(())
     }
 

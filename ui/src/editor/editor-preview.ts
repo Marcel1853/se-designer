@@ -2,11 +2,13 @@
 // Montagepunkt-Prüfung und Räder der Vorschau.
 import { api, type ClipInfo, type Dock } from "../api";
 import type { GhostBox, Hit } from "../viewport/scene";
-import { apply, IDENTITY, mul, rotatedSize, type Mat3, type Vec3 } from "./orient";
+import { apply, IDENTITY, matrixOf, mul, orientationOf, rotatedSize, type Mat3, type Vec3 } from "./orient";
 import { mirrorBoxes } from "./symmetry";
 import { alignRotation, anchorMin, pasteBoxes, rotatedCell, rotatedDock, shipDocks } from "./dock-align";
 import { EditorCore, type PaletteBlock } from "./editor-core";
 import { t } from "../i18n";
+import { short } from "../keymap";
+import { confirmOverwrite, overwriteCount } from "./overwrite";
 
 export abstract class EditorPreview extends EditorCore {
   startPlace(block: PaletteBlock): void {
@@ -48,10 +50,11 @@ export abstract class EditorPreview extends EditorCore {
 
   /** Einfügen (Phase 45): Kopie bzw. Baustein links ↔ rechts spiegeln, quer zur Blickrichtung. Varianten (links/rechts)
    *  und Ausrichtung tauscht der Kern wie beim Spiegeln der Auswahl. false = nicht im Einfügen-Modus. */
-  mirrorClip(): boolean {
+  mirrorClip(gridAxis?: number): boolean {
     if (this.mode !== "paste" || !this.clip) return false;
     const grid = this.lastHit?.grid ?? 0;
-    const side = this.viewport.facingAxis(grid) === 0 ? 2 : 0; // waagrechte Achse quer zur Kamera
+    // ohne Vorgabe: waagrechte Achse quer zur Kamera
+    const side = gridAxis ?? (this.viewport.facingAxis(grid) === 0 ? 2 : 0);
     // Achse der Kopie, die nach dem Drehen auf `side` liegt
     const k = [0, 1, 2].find((a) => apply(this.pasteRot, [0, 1, 2].map((j) => (j === a ? 1 : 0)) as Vec3)[side] !== 0) ?? 0;
     const old = this.clip.size;
@@ -66,6 +69,81 @@ export abstract class EditorPreview extends EditorCore {
       this.ev.onChange();
     }).catch((e) => this.ev.onStatus(this.ev.describeError(String(e)), "error"));
     return true;
+  }
+
+  /** Einfügen ins Leere (Phase 46): Grid und Ebenen (Zelle je Achse) der freien Vorschau, Achse = gerade frei */
+  private freeGrid = 0;
+  private freeLevels: Vec3 | null = null;
+  freeAxis: 0 | 1 | 2 | null = null;
+  private shownFree = false;
+
+  /** Treffer unter der Maus; beim Einfügen ohne Block darunter frei im Raum auf Höhe der zuletzt getroffenen Fläche */
+  protected pickAt(clientX: number, clientY: number): Hit | null {
+    const hit = this.viewport.pick(clientX, clientY);
+    this.freeAxis = null;
+    if (this.mode !== "paste" || !this.bp || hit) {
+      if (hit && hit.block !== null) {
+        this.freeGrid = hit.grid;
+        this.freeLevels = hit.cell.map((v, k) => v + hit.normal[k]) as Vec3;
+      }
+      return hit;
+    }
+    const g = this.bp.grids[this.freeGrid]?.blockCount ? this.freeGrid : 0;
+    if (!this.bp.grids[g]?.blockCount) return null;
+    this.freeLevels ??= [0, 0, 0];
+    const r = this.viewport.pickFree(clientX, clientY, g, this.freeLevels);
+    if (!r) return null;
+    this.freeAxis = r.axis;
+    return r.hit;
+  }
+
+  /** Bild↑/↓ beim freien Einfügen: Ebene eine Zelle zur Kamera hin (1) bzw. weg (−1). false = gerade nicht frei. */
+  shiftFreeLevel(step: 1 | -1): boolean {
+    const a = this.freeAxis, hit = this.lastHit;
+    if (this.mode !== "paste" || a === null || !this.freeLevels || !hit) return false;
+    const d = step * hit.normal[a];
+    this.freeLevels[a] += d;
+    hit.cell[a] += d;
+    this.updateGhost();
+    return true;
+  }
+
+  /** Verschieben (G, Pfeile, Pfeiltasten): belegte Zellen nach Rückfrage überschreiben (Phase 46) */
+  async moveBlocks(grid: number, blocks: number[], offset: Vec3): Promise<boolean> {
+    const g = this.bp?.grids[grid];
+    if (!g || !blocks.length) return false;
+    const boxes = blocks.map((b) => ({ min: [0, 1, 2].map((k) => g.cells[b * 6 + k] + offset[k]) as Vec3, size: [g.cells[b * 6 + 3], g.cells[b * 6 + 4], g.cells[b * 6 + 5]] as Vec3 }));
+    const n = overwriteCount(this.cellsOf(grid), boxes, new Set(blocks));
+    if (n && !(await confirmOverwrite(n))) {
+      this.ev.onStatus(t("overwrite.cancelled"), "hint");
+      this.updateMoveHandles();
+      return false;
+    }
+    return this.run(() => api.editMove(grid, blocks, offset, n > 0), grid);
+  }
+
+  /** Vorschau beim Verschieben: orange, wenn vorhandene Blöcke überschrieben würden */
+  protected rateMove(grid: number, boxes: GhostBox[], blocks: number[]): "overwrite" | true {
+    return overwriteCount(this.cellsOf(grid), boxes, new Set(blocks)) ? "overwrite" : true;
+  }
+
+  /** Gespiegelt kopieren (Phase 46): Auswahl kopieren, an der Grid-Achse `axis` spiegeln und als Geist in die Hand
+   *  nehmen – Klick setzt, N spiegelt nochmal, Esc bricht ab. Varianten tauscht der Kern wie beim Spiegeln. */
+  async copyMirrored(axis: number): Promise<void> {
+    // Geist schon in der Hand: diesen spiegeln
+    if (this.mirrorClip(axis)) return;
+    // Auswahl vorhanden: neu kopieren; sonst die vorhandene Kopie nehmen (Marcel, 10.12.2026)
+    if (this.singleGrid() !== null) await this.copy();
+    else if (!this.clip) return this.needSingleGrid();
+    if (!this.clip) return;
+    try {
+      this.clip = await api.editClipMirror(axis);
+    } catch (e) {
+      this.ev.onStatus(this.ev.describeError(String(e)), "error");
+      return;
+    }
+    await this.startPaste();
+    this.ev.onStatus(t("mirror.copyHandDone", { mirror: short("mirrorPaste") }), "hint");
   }
 
   /** Andocken an/aus: aus = Baustein frei an die Fläche setzen */
@@ -117,7 +195,8 @@ export abstract class EditorPreview extends EditorCore {
   /** Andockpunkt für die Fläche: Die Drehung (R/F/V) bleibt, angedockt wird ein Punkt, der damit gegen die Fläche
    *  zeigt – der aktive, sonst der erste passende (wird dann aktiv). Keiner passt oder Andocken aus: null (frei). */
   protected dockFor(hit: Hit): number | null {
-    if (!this.docking || !this.clipDocks.length) return null;
+    // frei im Raum (Phase 46): keine Fläche zum Andocken
+    if (!this.docking || !this.clipDocks.length || this.freeAxis !== null) return null;
     const n: Vec3 = [-hit.normal[0], -hit.normal[1], -hit.normal[2]];
     const faces = (d: Dock) => apply(this.pasteRot, d.dir).every((v, k) => v === n[k]);
     if (this.clipDocks[this.dockIndex] && faces(this.clipDocks[this.dockIndex])) return this.dockIndex;
@@ -128,7 +207,7 @@ export abstract class EditorPreview extends EditorCore {
   }
 
   /** Was würde ein Klick jetzt tun? Gibt Grid, Boxen, Gültigkeit und ggf. Grund zurück. */
-  protected preview(hit: Hit | null): { grid: number; boxes: GhostBox[]; min: Vec3; valid: boolean; reason: string | null; rot: Mat3 } | null {
+  protected preview(hit: Hit | null): { grid: number; boxes: GhostBox[]; min: Vec3; valid: boolean; reason: string | null; rot: Mat3; overwrite: number } | null {
     if (!hit || !this.bp) return null;
     const g = this.bp.grids[hit.grid];
     let boxes: GhostBox[];
@@ -162,7 +241,10 @@ export abstract class EditorPreview extends EditorCore {
     }
     const min = docked ?? anchorMin(hit, groupSize);
     const abs = boxes.map((b) => ({ min: b.min.map((v, k) => v + min[k]) as Vec3, size: b.size }));
-    if (!reason) {
+    // Einfügen überschreibt vorhandene Blöcke (nach Rückfrage, Phase 46); Platzieren eines Blocks nicht
+    let overwrite = 0;
+    if (!reason && this.mode === "paste") overwrite = overwriteCount(this.cellsOf(hit.grid), abs);
+    else if (!reason) {
       const cells = this.cellsOf(hit.grid);
       outer: for (const b of abs)
         for (let x = b.min[0]; x < b.min[0] + b.size[0]; x++)
@@ -170,7 +252,7 @@ export abstract class EditorPreview extends EditorCore {
             for (let z = b.min[2]; z < b.min[2] + b.size[2]; z++)
               if (cells.has(`${x},${y},${z}`)) { reason = "overlap"; break outer; }
     }
-    return { grid: hit.grid, boxes: abs, min, valid: !reason, reason, rot };
+    return { grid: hit.grid, boxes: abs, min, valid: !reason, reason, rot, overwrite };
   }
 
   /** Andockpunkte zeigen: beim Einsetzen eines Bausteins die am Schiff und am Baustein, sonst die eigenen */
@@ -204,7 +286,22 @@ export abstract class EditorPreview extends EditorCore {
     const boxes = this.symmetric && planes.some((x) => x) ? mirrorBoxes(p.boxes, planes) : p.boxes;
     const mc = pb ? this.mountCheck(p.grid, p.min) : null;
     const valid = p.valid && (mc?.attached ?? true);
-    this.viewport.setGhost(p.grid, boxes, valid, model, pb?.typeId === "MotorSuspension" ? this.wheelFor(pb.typeId, pb.subtypeId) : null, mc?.mounts);
+    if ((this.freeAxis !== null) !== this.shownFree) {
+      this.shownFree = this.freeAxis !== null;
+      if (this.shownFree) this.ev.onStatus(t("loose.preview", { up: short("moveUp"), down: short("moveDown") }), "hint");
+    }
+    if (p.overwrite !== this.shownOverwrite) {
+      this.shownOverwrite = p.overwrite;
+      if (p.overwrite) this.ev.onStatus(t("overwrite.preview", { count: p.overwrite }), "hint");
+    }
+    // Einfügen: echte Modelle je Block, mit der Drehung der Vorschau (Phase 46)
+    const pasteModels = this.mode === "paste" && this.clip?.blocks
+      ? this.clip.blocks.map((b) => {
+        const o = orientationOf(mul(p.rot, matrixOf(b.orientation))) ?? b.orientation;
+        return { key: b.key, forward: dirs.indexOf(o.forward), up: dirs.indexOf(o.up) };
+      })
+      : undefined;
+    this.viewport.setGhost(p.grid, boxes, valid && p.overwrite ? "overwrite" : valid, model, pb?.typeId === "MotorSuspension" ? this.wheelFor(pb.typeId, pb.subtypeId) : null, mc?.mounts, pasteModels);
   }
 
   /** Einstellung „Montagepunkte prüfen“ geändert oder Blaupause verändert: Vorschau neu prüfen */
@@ -226,6 +323,9 @@ export abstract class EditorPreview extends EditorCore {
   }
 
   /** Rad zur Aufhängung für die Vorschau (je Subtyp und Ausrichtung einmal beim Kern erfragt). */
+  /** zuletzt gemeldete Zahl überschriebener Blöcke in der Vorschau */
+  private shownOverwrite = 0;
+
   protected wheels = new Map<string, { key: string; center: Vec3 } | null>();
   protected wheelFor(typeId: string, subtypeId: string): { key: string; center: Vec3 } | null {
     const o = { ...this.orientation };

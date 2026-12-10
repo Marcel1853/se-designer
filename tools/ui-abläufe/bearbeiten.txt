@@ -1,0 +1,32 @@
+# Bearbeiten-Leiste (Phase 46): Kopie an der Spiegelebene über das Menü, Ausschneiden ist ein Schritt, Verschieben
+# (Kopie liegt bei x = −3, dreimal Pfeil rechts landet auf Block 0) über einen vorhandenen Block fragt nach (Abbrechen, dann Ersetzen), Strg+Z holt ihn zurück. Testkopie wie spiegeln.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 2000
+auswahl 0 0
+klick Spiegeln an
+klick an Spiegelebene
+bis 2 Blöcke
+auswahl 0 1
+taste ctrl+x
+bis ausgeschnitten
+bis 1 Blöcke
+taste ctrl+z
+bis 2 Blöcke
+auswahl 0 1
+taste ArrowRight
+warte 800
+taste ArrowRight
+warte 800
+taste ArrowRight
+bis vorhandene Blöcke werden ersetzt
+dump überschreiben-frage.txt
+klick Abbrechen
+bis nichts ersetzt
+taste ArrowRight
+bis vorhandene Blöcke werden ersetzt
+klick Ersetzen
+bis vorhandene Blöcke ersetzt
+bis 1 Blöcke
+taste ctrl+z
+bis 2 Blöcke

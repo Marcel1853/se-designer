@@ -68,6 +68,7 @@ pub fn run() {
             commands::edit::edit_mirror,
             commands::edit::edit_move,
             commands::edit::edit_copy,
+            commands::edit::edit_cut,
             commands::edit::edit_clip_mirror,
             commands::edit::set_description,
             commands::thumb::set_thumbnail,

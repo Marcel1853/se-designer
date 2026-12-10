@@ -14,7 +14,7 @@ const VIEW: Record<string, Vec3> = {
 };
 const MOVES = ["moveLeft", "moveRight", "moveForward", "moveBack", "moveUp", "moveDown"];
 const EDITOR = [
-  "grab", "ortho", "flipView", "zoomIn", "zoomOut", "focusSelection", "fitAll", "cancel", "undo", "redo", "copy", "paste",
+  "grab", "ortho", "flipView", "zoomIn", "zoomOut", "focusSelection", "fitAll", "cancel", "undo", "redo", "cutBlocks", "copy", "paste",
   "selectAll", "selectNone", "addBlock", "pickBlock", "replaceBlocks", "mirrorPaste", "duplicate", "delete", "symmetry", "flyToggle", ...Object.keys(ORBIT), ...Object.keys(VIEW), ...Object.keys(ROTATE),
 ];
 
@@ -40,6 +40,11 @@ export function editorKey(ed: Editor, e: KeyboardEvent): boolean {
     const p = actionFor(e, ["nextDock", "prevDock", "toggleDocking"]);
     if (p === "toggleDocking") { ed.toggleDocking(); return true; }
     if (p) { ed.nextDock(p === "prevDock" ? -1 : 1); return true; }
+  }
+  // freies Einfügen (Phase 46): Bild↑/↓ verschiebt die Ebene der Vorschau
+  if (ed.mode === "paste" && ed.freeAxis !== null) {
+    const lv = actionFor(e, ["moveUp", "moveDown"]);
+    if (lv && ed.shiftFreeLevel(lv === "moveUp" ? 1 : -1)) return true;
   }
   const mv = ed.mode === "select" && ed.singleGrid() !== null ? actionFor(e, MOVES) : null;
   if (mv) {
@@ -75,6 +80,7 @@ export function editorKey(ed: Editor, e: KeyboardEvent): boolean {
       return true;
     case "undo": void ed.undo(); return true;
     case "redo": void ed.redo(); return true;
+    case "cutBlocks": void ed.cut(); return true;
     case "copy": void ed.copy(); return true;
     case "paste": void ed.startPaste(); return true;
     case "selectAll": ed.selectAll(); return true;

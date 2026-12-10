@@ -3,7 +3,8 @@
 //! Paket installieren:
 //! - AppImage (`$APPIMAGE` gesetzt): neue Datei laden, die laufende ersetzen, neu starten.
 //! - .deb/.rpm: Paket in den Download-Ordner laden und mit der Softwareverwaltung öffnen (Passwort dort).
-//! - Windows: Installer (`…-setup.exe`) laden und starten, SE Designer beendet sich (ungetestet).
+//! - Windows: Installer (`…-setup.exe`) laden und mit `/P /R /UPDATE` starten (ohne Assistent, danach Neustart),
+//!   SE Designer beendet sich (ungetestet).
 
 use super::CmdResult;
 use serde::{Deserialize, Serialize};
@@ -103,6 +104,44 @@ fn download(url: &str, to: &std::path::Path) -> Result<(), String> {
     Ok(())
 }
 
+/// deb/rpm mit pkexec installieren (zeigt die Passwortabfrage des Systems); true = installiert
+#[cfg(not(windows))]
+fn install_package(kind: &str, file: &std::path::Path) -> bool {
+    let pkexec = std::path::Path::new("/usr/bin/pkexec");
+    if !pkexec.exists() {
+        return false;
+    }
+    let file = file.to_string_lossy().to_string();
+    let tries: Vec<Vec<&str>> = if kind == "deb" {
+        vec![vec!["/usr/bin/apt-get", "install", "-y", &file], vec!["/usr/bin/dpkg", "-i", &file]]
+    } else {
+        vec![vec!["/usr/bin/dnf", "install", "-y", &file], vec!["/usr/bin/rpm", "-U", "--force", &file]]
+    };
+    for args in tries {
+        if !std::path::Path::new(args[0]).exists() {
+            continue;
+        }
+        match std::process::Command::new(pkexec).args(&args).status() {
+            Ok(s) if s.success() => return true,
+            // 126/127: Passwortabfrage abgebrochen bzw. nicht erlaubt – nicht noch einmal fragen
+            Ok(s) if matches!(s.code(), Some(126) | Some(127)) => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Programm nach dem Update: das installierte (die laufende Datei ist durch das Paket ersetzt worden)
+#[cfg(not(windows))]
+fn installed_binary() -> std::path::PathBuf {
+    let usr = std::path::PathBuf::from("/usr/bin/se-designer");
+    if usr.exists() {
+        return usr;
+    }
+    let exe = std::env::current_exe().unwrap_or_default();
+    std::path::PathBuf::from(exe.to_string_lossy().trim_end_matches(" (deleted)"))
+}
+
 /// Update installieren; Ergebnis: Hinweis für die Anzeige
 #[tauri::command]
 pub async fn install_update(app: tauri::AppHandle, url: String, name: String) -> CmdResult<String> {
@@ -127,8 +166,17 @@ pub async fn install_update(app: tauri::AppHandle, url: String, name: String) ->
                 let dir = dirs::download_dir().unwrap_or_else(std::env::temp_dir);
                 let target = dir.join(&name);
                 download(&url, &target)?;
+                // Linux-Paket selbst installieren (Passwortabfrage des Systems über pkexec) und danach neu starten;
+                // abgebrochen oder ohne pkexec: wie bisher die Softwareverwaltung öffnen (Marcel, 09.12.2026)
+                #[cfg(not(windows))]
+                if install_package(k, &target) {
+                    std::process::Command::new(installed_binary()).spawn().map_err(|e| e.to_string())?;
+                    return Ok("restart".into());
+                }
+                // Windows: Installer ohne Assistent (/P, nur Fortschrittsbalken) als Update (/UPDATE: Verknüpfungen und
+                // App-Daten bleiben), /R startet SE Designer danach neu (Schalter der Tauri-NSIS-Vorlage; ungetestet)
                 #[cfg(windows)]
-                std::process::Command::new(&target).spawn().map_err(|e| e.to_string())?;
+                std::process::Command::new(&target).args(["/P", "/R", "/UPDATE"]).spawn().map_err(|e| e.to_string())?;
                 #[cfg(not(windows))]
                 std::process::Command::new("xdg-open").arg(&target).spawn().map_err(|e| e.to_string())?;
                 Ok(if cfg!(windows) { "restart".into() } else { target.display().to_string() })

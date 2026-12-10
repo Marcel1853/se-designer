@@ -25,6 +25,7 @@ import { lang, t } from "../i18n";
 import { Viewport, type Hit } from "../viewport/scene";
 import { actionFor } from "../keymap";
 import { moveAction } from "../editor/editor-keys";
+import { attachDockResize } from "../editor/dock-resize";
 
 export interface DlcContext {
   /** null = DLCs noch nicht festgelegt */
@@ -210,6 +211,7 @@ export abstract class EditorPanelBase {
     // Blockauswahl als Leiste unten (Phase 22); die frühere Schnellleiste ist dort ein Reiter
     this.viewport.el.append(this.cutPanel.el);
     this.dock.append(this.modules.switchEl, this.palette.el, this.modules.bar.el);
+    attachDockResize(this.dock, this.el);
     this.tb = new EditorToolbar({
       editor: this.editor,
       viewport: this.viewport,
@@ -329,6 +331,10 @@ export abstract class EditorPanelBase {
   /** Blockmitte auf dem Bildschirm in % der Ansicht (Testmodus, Befehl „zeiger“). */
   blockScreenPct(grid: number, block: number): [number, number] | null {
     return this.viewport.blockScreenPct(grid, block);
+  }
+
+  moveHandleScreenPct(axis: 0 | 1 | 2): [number, number] | null {
+    return this.viewport.moveHandleScreenPct(axis);
   }
 
   /** Block über seinen Schlüssel zum Platzieren wählen (Testmodus). */

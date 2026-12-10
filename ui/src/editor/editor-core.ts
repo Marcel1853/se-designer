@@ -3,6 +3,7 @@
 import { api, type ClipInfo, type Dock, type EditResponse, type OpenedBlueprint, type SymPlane } from "../api";
 import { Grab } from "./grab";
 import { t } from "../i18n";
+import { short } from "../keymap";
 import type { Hit, Viewport } from "../viewport/scene";
 import { DEFAULT_ORIENTATION, IDENTITY, matrixOf, mul, orientationOf, rotation, type Mat3, type Orientation, type Vec3 } from "./orient";
 
@@ -140,6 +141,7 @@ export abstract class EditorCore {
     const sel = this.selectedList();
     this.viewport.setSelection(new Set(sel.map(([g, i]) => `${g}:${i}`)));
     this.updateUpMarks();
+    this.updateMoveHandles();
     this.ev.onChange();
   }
 
@@ -190,6 +192,22 @@ export abstract class EditorCore {
     this.viewport.setUpMarks([h, ...rest]);
   }
 
+  /** Verschiebe-Werkzeug (Phase 46): Pfeile an der Auswahl, solange es an ist und alles in einem Grid liegt */
+  moveTool = false;
+
+  toggleMoveTool(on = !this.moveTool): void {
+    this.moveTool = on;
+    if (on && this.mode !== "select") this.cancel();
+    this.updateMoveHandles();
+    this.ev.onStatus(on ? t(this.singleGrid() === null ? "moveTool.select" : "moveTool.hint") : "", "hint");
+    this.ev.onChange();
+  }
+
+  protected updateMoveHandles(): void {
+    const g = this.moveTool && this.mode === "select" && !this.grab.active ? this.singleGrid() : null;
+    this.viewport.setMoveHandles(g, g === null ? [] : [...this.selection.get(g)!]);
+  }
+
   /** Auswahl von außen setzen (z. B. Klick auf eine Gruppe). */
   select(list: Array<[number, number]>): void {
     this.selection.clear();
@@ -215,8 +233,7 @@ export abstract class EditorCore {
   async move(offset: Vec3): Promise<boolean> {
     const grid = this.singleGrid();
     if (grid === null) return false;
-    const blocks = [...(this.selection.get(grid) ?? [])];
-    return this.run(() => api.editMove(grid, blocks, offset), grid);
+    return this.moveBlocks(grid, [...(this.selection.get(grid) ?? [])], offset);
   }
 
   /** Blöcke mit der aktuellen Farbe bzw. dem Skin anmalen (ein Undo-Schritt). */
@@ -246,11 +263,14 @@ export abstract class EditorCore {
     this.busy = true;
     try {
       const r = await call();
-      const sel: Array<[number, number]> = selectResult && grid !== null ? r.result.blocks.map((i) => [grid, i]) : [];
+      // Überschreiben kann Rad-Grids entfernen und so den Grid-Index verschieben
+      const g2 = r.result.grid ?? grid;
+      const sel: Array<[number, number]> = selectResult && g2 !== null ? r.result.blocks.map((i) => [g2, i]) : [];
       this.setBlueprint(r.blueprint, true, sel);
       this.ev.onStatus("", "hint"); // alte Meldungen nach einer erfolgreichen Aktion entfernen
       if (r.result.symmetrySkipped) this.ev.onStatus(t("symmetry.skipped", { count: r.result.symmetrySkipped }), "hint");
       if (r.result.unattached) this.ev.onStatus(t("mounts.loose", { count: r.result.unattached }), "hint");
+      if (r.result.overwritten) this.ev.onStatus(t("overwrite.done", { count: r.result.overwritten }), "ok");
       if (r.result.approximated.length) {
         this.ev.onStatus(this.ev.describeError(JSON.stringify({ code: "approximated", detail: r.result.approximated })), "hint");
       }
@@ -331,6 +351,20 @@ export abstract class EditorCore {
     if (ok && mode === "copyPlane") this.ev.onStatus(t(grid.symmetry[axis] ? "mirror.donePlane" : "mirror.doneCenter"), "ok");
   }
 
+  /** Ausschneiden (Strg+X): kopieren und entfernen, ein Undo-Schritt; danach mit Strg+V einfügen */
+  async cut(): Promise<void> {
+    const g = this.singleGrid();
+    if (g === null) return this.needSingleGrid();
+    let clip: ClipInfo | null = null;
+    const ok = await this.run(async () => { const r = await api.editCut(g, [...this.selection.get(g)!]); clip = r.clip; return r; }, null, false);
+    if (!ok || !clip) return;
+    this.clip = clip;
+    this.clipDocks = [];
+    this.clipName = null;
+    this.ev.onStatus(t("editor.cutDone", { count: (clip as ClipInfo).count, keys: short("paste") }), "ok");
+    this.ev.onChange();
+  }
+
   async copy(): Promise<void> {
     const g = this.singleGrid();
     if (g === null) return this.needSingleGrid();
@@ -359,5 +393,8 @@ export abstract class EditorCore {
 
   // ---------- von EditorPreview umgesetzt ----------
   abstract startPaste(): Promise<void>;
+  abstract cancel(): void;
+  /** Verschieben, belegte Zellen nach Rückfrage überschreiben */
+  abstract moveBlocks(grid: number, blocks: number[], offset: Vec3): Promise<boolean>;
   protected abstract updateGhost(): void;
 }

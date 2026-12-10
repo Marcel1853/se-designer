@@ -130,9 +130,9 @@
     "updateAvailable": "Neue Version {{v}} verfügbar (installiert: {{current}}).",
     "updateInstall": {
       "appimage": "Jetzt auf {{v}} aktualisieren (Neustart)",
-      "deb": "Version {{v}} laden und installieren",
-      "rpm": "Version {{v}} laden und installieren",
-      "windows": "Version {{v}} laden und installieren"
+      "deb": "Version {{v}} installieren (Neustart)",
+      "rpm": "Version {{v}} installieren (Neustart)",
+      "windows": "Version {{v}} installieren (Neustart, ungetestet)"
     },
     "updateNotes": "Was ist neu?",
     "updateLoading": "Update wird geladen …",
@@ -166,7 +166,8 @@
       "safety": "Gespeichert wird nur unter „local“ im Blaupausenordner, vorher mit Backup. Ungespeicherte Änderungen im Editor verwirft die KI nur, wenn sie das ausdrücklich angibt.",
       "opened": "Eine KI hat „{{name}}“ geöffnet.",
       "changed": "Eine KI hat „{{name}}“ geändert."
-    }
+    },
+    "updatePackageHint": "Linux fragt dabei nach deinem Passwort; danach startet SE Designer neu. Brichst du ab, öffnet sich stattdessen die Softwareverwaltung."
   },
   "blueprints": {
     "search": "Blaupausen suchen …",
@@ -336,7 +337,10 @@
     },
     "grabHint": "Verschieben: Maus bewegen · X/Y/Z sperrt auf eine Achse · Linksklick oder Enter übernimmt · Rechtsklick oder Esc bricht ab",
     "grabCancelled": "Verschieben abgebrochen.",
-    "newBlueprintButton": "Neue Blaupause anlegen"
+    "newBlueprintButton": "Neue Blaupause anlegen",
+    "cut": "Ausschneiden",
+    "cutDone": "{{count}} Blöcke ausgeschnitten – {{keys}} fügt sie ein.",
+    "rotateMenuHint": "Auswahl bzw. Vorschau drehen"
   },
   "palette": {
     "search": "Blöcke suchen …",
@@ -366,7 +370,11 @@
     "hotbarEmpty": "Noch leer – Rechtsklick auf eine Karte in einem anderen Reiter heftet den Block hier an.",
     "newCategoryShort": "Kategorie",
     "pagePrev": "Vorige Seite (Mausrad)",
-    "pageNext": "Nächste Seite (Mausrad)"
+    "pageNext": "Nächste Seite (Mausrad)",
+    "menu": "Kategorien",
+    "menuHint": "Menü mit allen Kategorien und ihren Blöcken öffnen",
+    "menuFilter": "In der Kategorie suchen …",
+    "resizeHint": "Ziehen ändert die Höhe der Leiste · Doppelklick: Standardhöhe"
   },
   "physics": {
     "title": "Physik",
@@ -1278,7 +1286,8 @@
       "flyLeft": "Fliegen: links",
       "flyRight": "Fliegen: rechts",
       "flyUp": "Fliegen: hoch",
-      "flyDown": "Fliegen: runter"
+      "flyDown": "Fliegen: runter",
+      "cutBlocks": "Ausschneiden"
     }
   },
   "fly": {
@@ -1420,7 +1429,14 @@
     "planeHint": "Gespiegelte Kopie an der Spiegelebene des Grids (M), ohne Ebene an der Mitte des Grids – z. B. Triebwerke auf die andere Seite",
     "donePlane": "Gespiegelte Kopie an der Spiegelebene eingefügt.",
     "doneCenter": "Keine Spiegelebene auf dieser Achse – gespiegelt an der Mitte des Grids.",
-    "pasteDone": "Gespiegelt (links ↔ rechts). Nochmal drücken hebt es auf."
+    "pasteDone": "Gespiegelt (links ↔ rechts). Nochmal drücken hebt es auf.",
+    "menuHint": "Spiegeln: gespiegelt kopieren, an Ort, an der Spiegelebene",
+    "axis": "Achse",
+    "copyHand": "Gespiegelt kopieren",
+    "copyHandDone": "Gespiegelte Kopie in der Hand – Klick setzt, {{mirror}} spiegelt nochmal, Esc bricht ab.",
+    "copyHandMenu": "Gespiegelt kopieren (links ↔ rechts)",
+    "hand": "Kopie in der Hand spiegeln",
+    "handMenu": "Kopie in der Hand spiegeln (links ↔ rechts)"
   },
   "suspension": {
     "upOk": "richtig herum",
@@ -1431,5 +1447,31 @@
     "sumSide": "{{n}} × seitlich",
     "toggle": "Radaufhängung",
     "toggleHint": "Zeigt an Radaufhängungen unter der Maus und beim Platzieren, ob sie richtig herum sitzen (✓ / ✗). Ausschalten, wenn du sie absichtlich anders herum baust."
+  },
+  "overwrite": {
+    "title": "Vorhandene Blöcke ersetzen?",
+    "text": "{{count}} vorhandene Blöcke werden ersetzt.",
+    "undoHint": "Strg+Z holt sie zurück.",
+    "never": "Nicht mehr fragen",
+    "forSession": "für diese Sitzung",
+    "forever": "für immer",
+    "replace": "Ersetzen",
+    "done": "{{count}} vorhandene Blöcke ersetzt.",
+    "cancelled": "Abgebrochen – nichts ersetzt.",
+    "preview": "Überschreibt {{count}} vorhandene Blöcke (orange).",
+    "setting": "Vor dem Überschreiben fragen",
+    "settingHint": "Beim Verschieben und Einfügen über vorhandene Blöcke kommt eine Rückfrage. Ausgeschaltet wird ohne Frage ersetzt."
+  },
+  "moveTool": {
+    "select": "Verschieben: erst Blöcke in einem Grid auswählen, dann an den Pfeilen ziehen.",
+    "hint": "An einem Pfeil ziehen verschiebt die Auswahl entlang der Achse. Esc beendet.",
+    "button": "Verschieben: Pfeile an der Auswahl zum Ziehen (mit der Maus: {{key}})",
+    "label": "Verschieben",
+    "menu": "Verschieben (Pfeile)"
+  },
+  "loose": {
+    "preview": "Frei im Raum: hält an keinem Nachbarn. {{up}}/{{down}} verschiebt die Ebene, Klick setzt.",
+    "pasted": "Frei eingefügt – hält noch an keinem Nachbarn. Mit den Pfeilen oder {{key}} ans Schiff schieben.",
+    "saved": "Achtung: {{count}} lose Teile hängen an keinem Montagepunkt – im Spiel fallen sie ab, sobald im Grid ein Block entfernt wird."
   }
 }

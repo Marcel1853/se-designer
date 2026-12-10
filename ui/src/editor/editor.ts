@@ -3,6 +3,7 @@
 import { api, type SymPlane } from "../api";
 import { lang, t } from "../i18n";
 import type { Hit, Viewport } from "../viewport/scene";
+import { short } from "../keymap";
 import type { Dir6, Vec3 } from "./orient";
 import { editorKey } from "./editor-keys";
 import { openEditorMenu } from "./editor-menu";
@@ -10,16 +11,20 @@ import type { EditorEvents } from "./editor-core";
 import { EditorPreview } from "./editor-preview";
 import { DragPlace } from "./drag-place";
 import { rotatedSize } from "./orient";
+import { confirmOverwrite } from "./overwrite";
 
 export { DEFAULT_COLOR, type EditorEvents, type Mode, type PaletteBlock } from "./editor-core";
 
 export class Editor extends EditorPreview {
   /** Umschalt + Ziehen mit Block in der Hand (Phase 44) */
   protected drag: DragPlace;
+  /** Ziehen an einem Verschiebe-Pfeil (Phase 46) läuft */
+  private handleDrag = false;
 
   constructor(viewport: Viewport, ev: EditorEvents) {
     super(viewport, ev);
     this.drag = new DragPlace(viewport);
+    this.grab.rate = (grid, boxes, blocks) => this.rateMove(grid, boxes, blocks);
     const c = viewport.canvas;
     c.addEventListener("pointerdown", (e) => this.pointerDown(e));
     c.addEventListener("pointermove", (e) => this.pointerMove(e));
@@ -40,9 +45,25 @@ export class Editor extends EditorPreview {
     }
     // Alt + links und Strg + links bewegen die Kamera (scene-core.ts), nicht auswählen
     if (e.button !== 0 || e.altKey || e.ctrlKey) return;
+    if (this.moveTool && this.mode === "select" && this.startHandleDrag(e)) return;
     if (e.shiftKey && this.mode === "place" && this.placeBlock && this.startDrag(e)) return;
     this.down = { x: e.clientX, y: e.clientY };
     this.viewport.el.focus();
+  }
+
+  /** Verschiebe-Werkzeug: Ziehen an einem Pfeil = Verschieben entlang seiner Achse (wie G mit gesperrter Achse) */
+  private startHandleDrag(e: PointerEvent): boolean {
+    const axis = this.viewport.pickMoveHandle(e.clientX, e.clientY);
+    const grid = this.singleGrid();
+    const g = grid === null ? undefined : this.bp?.grids[grid];
+    if (axis === null || grid === null || !g) return false;
+    this.grab.begin(g, grid, [...this.selection.get(grid)!], { x: e.clientX, y: e.clientY });
+    this.grab.setAxis(axis, g);
+    this.handleDrag = true;
+    this.updateMoveHandles();
+    try { this.viewport.canvas.setPointerCapture(e.pointerId); } catch { /* ohne Zeiger-Erfassung geht es auch */ }
+    e.stopPropagation();
+    return true;
   }
 
   /** Ebene durch die Mitte des Blocks unter der Maus (bei gerader Größe zwischen zwei Zellen) */
@@ -100,6 +121,11 @@ export class Editor extends EditorPreview {
       this.updateGhost();
       return;
     }
+    // Esc beendet zuerst das Verschiebe-Werkzeug, erst dann wird die Auswahl geleert
+    if (this.moveTool && this.mode === "select") {
+      this.toggleMoveTool(false);
+      return;
+    }
     super.cancel();
   }
 
@@ -122,7 +148,7 @@ export class Editor extends EditorPreview {
     }
     if (this.mode !== "select" && this.mode !== "paint") {
       this.hoverChanged(null);
-      this.lastHit = this.viewport.pick(e.clientX, e.clientY);
+      this.lastHit = this.pickAt(e.clientX, e.clientY);
       this.updateGhost();
       this.ev.onHover(this.lastHit);
       return;
@@ -134,6 +160,7 @@ export class Editor extends EditorPreview {
       requestAnimationFrame(() => {
         this.hoverPending = false;
         const hit = this.viewport.pick(clientX, clientY);
+        if (this.moveTool) this.viewport.canvas.style.cursor = this.viewport.pickMoveHandle(clientX, clientY, true) === null ? "" : "grab";
         this.hoverChanged(hit);
         this.ev.onHover(hit);
       });
@@ -181,12 +208,18 @@ export class Editor extends EditorPreview {
   async endGrab(apply: boolean): Promise<void> {
     const r = this.grab.end(apply);
     this.ev.onStatus(apply && r ? "" : t("editor.grabCancelled"), "hint");
-    if (r) await this.run(() => api.editMove(r.grid, r.blocks, r.offset), r.grid);
+    if (r) await this.moveBlocks(r.grid, r.blocks, r.offset);
+    else this.updateMoveHandles();
   }
 
   protected async pointerUp(e: PointerEvent): Promise<void> {
     if (e.button === 2) return this.rightClick(e);
     if (e.button === 0 && this.drag.active) return this.endDrag();
+    if (e.button === 0 && this.handleDrag) {
+      this.handleDrag = false;
+      if (this.grab.active) await this.endGrab(true);
+      return;
+    }
     if (e.button !== 0 || !this.down) return;
     const start = this.down;
     this.down = null;
@@ -225,7 +258,8 @@ export class Editor extends EditorPreview {
       return;
     }
     if (dragged) return;
-    const p = this.preview(this.viewport.pick(e.clientX, e.clientY));
+    const p = this.preview(this.pickAt(e.clientX, e.clientY));
+    const loose = this.freeAxis !== null;
     if (!p) return;
     if (!p.valid) {
       this.ev.onStatus(this.ev.describeError(JSON.stringify({ code: p.reason })), "error");
@@ -242,9 +276,16 @@ export class Editor extends EditorPreview {
       }], this.symmetric), p.grid, false);
       if (ok) this.ev.onPlaced(b);
     } else if (this.mode === "paste") {
-      await this.run(() => api.editPaste(p.grid, p.min, p.rot, this.symmetric), p.grid, false);
+      // vorhandene Blöcke im Weg: nach Rückfrage überschreiben (Phase 46)
+      if (p.overwrite && !(await confirmOverwrite(p.overwrite))) {
+        this.ev.onStatus(t("overwrite.cancelled"), "hint");
+        return;
+      }
+      const ok = await this.run(() => api.editPaste(p.grid, p.min, p.rot, this.symmetric, p.overwrite > 0, loose), p.grid, false);
+      // frei gesetzt: hält noch nirgends, mit den Pfeilen ansetzen (Phase 46)
+      if (ok && loose) this.ev.onStatus(t("loose.pasted", { key: short("grab") }), "hint");
     }
-    this.lastHit = this.viewport.pick(e.clientX, e.clientY);
+    this.lastHit = this.pickAt(e.clientX, e.clientY);
     this.updateGhost();
   }
 

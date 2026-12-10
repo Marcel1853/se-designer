@@ -29,6 +29,11 @@ pub(super) fn clip_info(clip: &Clipboard) -> ClipInfo {
         grid_size: clip.grid_size,
         size: clip.size,
         boxes: clip.items.iter().map(|i| [i.min[0], i.min[1], i.min[2], i.size[0], i.size[1], i.size[2]]).collect(),
+        blocks: clip
+            .items
+            .iter()
+            .map(|i| super::edit::ClipBlock { key: format!("{}/{}", i.def.type_id, i.def.subtype_id), orientation: i.orientation })
+            .collect(),
     }
 }
 

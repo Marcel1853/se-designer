@@ -24,6 +24,14 @@ pub struct ClipInfo {
     pub size: [i32; 3],
     /// je Block: Ecke und gedrehte Größe relativ zur Ecke der Gruppe
     pub boxes: Vec<[i32; 6]>,
+    /// je Block (gleiche Reihenfolge): Typ und Ausrichtung für die Modelle im Einfüge-Geist (Phase 46)
+    pub blocks: Vec<ClipBlock>,
+}
+
+#[derive(Serialize)]
+pub struct ClipBlock {
+    pub key: String,
+    pub orientation: se_core::blueprint::orient::Orientation,
 }
 
 /// Fehler als JSON (`{"code": "overlap", "detail": …}`), damit die Oberfläche sie übersetzen kann.
@@ -191,8 +199,15 @@ pub fn edit_rotate(state: tauri::State<AppState>, grid: usize, blocks: Vec<usize
 }
 
 #[tauri::command]
-pub fn edit_move(state: tauri::State<AppState>, grid: usize, blocks: Vec<usize>, offset: [i32; 3]) -> CmdResult<EditResponse> {
-    with_bp(&state, |bp, cat, rules| bp.move_blocks(cat, grid, &blocks, offset).map(|r| with_unattached(bp, cat, rules, grid, r)))
+pub fn edit_move(state: tauri::State<AppState>, grid: usize, blocks: Vec<usize>, offset: [i32; 3], overwrite: Option<bool>) -> CmdResult<EditResponse> {
+    with_bp(&state, |bp, cat, rules| {
+        if overwrite.unwrap_or(false) {
+            // belegte Zellen überschreiben (Phase 46)
+            bp.move_blocks_over(cat, grid, &blocks, offset).map(|(g, r)| with_unattached(bp, cat, rules, g, r))
+        } else {
+            bp.move_blocks(cat, grid, &blocks, offset).map(|r| with_unattached(bp, cat, rules, grid, r))
+        }
+    })
 }
 
 #[tauri::command]
@@ -233,11 +248,52 @@ pub fn edit_clip_mirror(state: tauri::State<AppState>, axis: usize) -> CmdResult
 }
 
 #[tauri::command]
-pub fn edit_paste(state: tauri::State<AppState>, grid: usize, target_min: [i32; 3], rot: Mat3, symmetric: Option<bool>) -> CmdResult<EditResponse> {
+#[allow(clippy::too_many_arguments)]
+pub fn edit_paste(
+    state: tauri::State<AppState>,
+    grid: usize,
+    target_min: [i32; 3],
+    rot: Mat3,
+    symmetric: Option<bool>,
+    overwrite: Option<bool>,
+    loose: Option<bool>,
+) -> CmdResult<EditResponse> {
     let clip = state.clipboard.lock().unwrap().clone().ok_or("clipboard-empty")?;
     with_bp(&state, |bp, cat, rules| {
-        if symmetric.unwrap_or(false) { bp.paste_symmetric(cat, rules, grid, &clip, target_min, rot) } else { bp.paste(cat, rules, grid, &clip, target_min, rot) }
+        let sym = symmetric.unwrap_or(false);
+        // frei ins Leere gesetzt (Phase 46): ohne Halt an einem Montagepunkt, danach z. B. mit den Pfeilen ansetzen
+        let free = EditRules { check_mounts: false, ..rules.clone() };
+        let rules = if loose.unwrap_or(false) { &free } else { rules };
+        if overwrite.unwrap_or(false) {
+            bp.paste_over(cat, rules, grid, &clip, target_min, rot, sym).map(|(_, r)| r)
+        } else if sym {
+            bp.paste_symmetric(cat, rules, grid, &clip, target_min, rot)
+        } else {
+            bp.paste(cat, rules, grid, &clip, target_min, rot)
+        }
     })
+}
+
+/// Antwort auf „Ausschneiden“: Blaupause wie bei jeder Bearbeitung, dazu die neue Zwischenablage
+#[derive(Serialize)]
+pub struct CutResponse {
+    #[serde(flatten)]
+    edit: EditResponse,
+    clip: ClipInfo,
+}
+
+/// Ausschneiden (Phase 46): Auswahl in die Zwischenablage und entfernen, ein Undo-Schritt.
+#[tauri::command]
+pub fn edit_cut(state: tauri::State<AppState>, grid: usize, blocks: Vec<usize>) -> CmdResult<CutResponse> {
+    let mut clip = None;
+    let edit = with_bp(&state, |bp, cat, _| {
+        clip = Some(bp.cut_blocks(cat, grid, &blocks)?);
+        Ok(EditResult::default())
+    })?;
+    let clip = clip.ok_or("clipboard-empty")?;
+    let info = super::modules::clip_info(&clip);
+    *state.clipboard.lock().unwrap() = Some(clip);
+    Ok(CutResponse { edit, clip: info })
 }
 
 #[tauri::command]

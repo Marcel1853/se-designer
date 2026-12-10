@@ -1,9 +1,10 @@
-# Spiegeln (Phase 45): Block auswählen, „an Spiegelebene“ legt die gespiegelte Kopie an der X-Ebene an; kopieren,
+# Spiegeln (Phase 45/46): Block auswählen, Menü „Spiegeln an“ → „an Spiegelebene“ legt die gespiegelte Kopie an der X-Ebene an; kopieren,
 # einfügen, N spiegelt die Kopie in der Vorschau. Braucht private/test-blöcke/spiegeln (siehe spiegeln.txt).
 öffne private/test-blöcke/spiegeln/bp.sbc
 bis geöffnet
 warte 2000
 auswahl 0 0
+klick Spiegeln an
 klick an Spiegelebene
 bis Gespiegelte Kopie an der Spiegelebene eingefügt
 bis 2 Blöcke

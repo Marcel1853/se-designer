@@ -16,6 +16,8 @@ pub struct SaveReport {
     pub backup: Option<PathBuf>,
     pub deleted_caches: Vec<PathBuf>,
     pub bytes: usize,
+    /// lose Teile ohne Montagepunkt-Verbindung (füllt die App nach dem Speichern, Phase 46)
+    pub loose_parts: usize,
 }
 
 #[derive(Debug, thiserror::Error)]

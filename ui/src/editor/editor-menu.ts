@@ -27,10 +27,15 @@ export function openEditorMenu(ed: Editor, e: PointerEvent, hit: Hit | null): vo
   ];
   showMenu(ed.viewport.el, e.clientX, e.clientY, n ? t("editor.menu.title", { count: n }) : t("editor.menu.nothing"), [
     { label: t("editor.delete"), keys: "X / Entf", disabled: !n, run: () => void ed.deleteSelection() },
-    { label: t("editor.copy"), keys: "Strg+C", disabled: !single, run: () => void ed.copy() },
+    { label: t("editor.cut"), keys: short("cutBlocks"), disabled: !single, run: () => void ed.cut() },
+    { label: t("editor.copy"), keys: short("copy"), disabled: !single, run: () => void ed.copy() },
+    // links ↔ rechts, so wie man gerade schaut (wie N beim Einfügen)
+    { label: ed.mode === "paste" ? t("mirror.handMenu") : t("mirror.copyHandMenu"), keys: ed.mode === "paste" ? short("mirrorPaste") : "",
+      disabled: !single && !ed.clip, run: () => void ed.copyMirrored(ed.viewport.facingAxis(g0 ?? 0) === 0 ? 2 : 0) },
     { label: t("editor.menu.duplicate"), keys: "Umschalt+D", disabled: !single, run: () => void ed.duplicate() },
     { label: t("replace.menu"), keys: short("replaceBlocks"), run: () => openReplaceDialog(ed) },
     { label: t("pipette.menu"), keys: short("pickBlock"), disabled: !hit || hit.block === null, run: () => { if (hit && hit.block !== null) ed.pickBlockAt(hit.grid, hit.block); } },
+    { label: t("moveTool.menu"), disabled: !single, run: () => ed.toggleMoveTool(true) },
     "sep",
     { label: `${t("editor.rotate")} Y`, keys: "R", disabled: !single, run: () => void ed.rotate(1, 1) },
     { label: `${t("editor.rotate")} X`, keys: "F", disabled: !single, run: () => void ed.rotate(0, 1) },

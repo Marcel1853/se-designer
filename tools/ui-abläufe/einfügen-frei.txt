@@ -1,0 +1,29 @@
+# Einfügen ins Leere und vorhandene Kopie spiegeln (Phase 46): kopieren, einfügen, Maus ins Leere (frei im Raum),
+# Bild↑ verschiebt die Ebene, Klick setzt ohne Montagepunkt; ohne Auswahl „Gespiegelt kopieren“ nimmt die Kopie
+# gespiegelt in die Hand, im Menü dann „Kopie in der Hand spiegeln“; Strg+Z. Testkopie wie spiegeln.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 2000
+auswahl 0 0
+taste ctrl+c
+taste ctrl+v
+maus 12 15
+bis Frei im Raum
+taste PageUp
+warte 300
+mausklick 12 15
+bis Frei eingefügt
+bis 2 Blöcke
+taste Escape
+taste Escape
+taste alt+a
+klick Spiegeln an
+klick Gespiegelt kopieren
+bis Gespiegelte Kopie in der Hand
+klick Spiegeln an
+klick Kopie in der Hand spiegeln
+bis Gespiegelt (links
+dump frei.txt
+taste Escape
+taste ctrl+z
+bis 1 Blöcke

@@ -13,6 +13,7 @@ import { hideHoverPreview, hoverPreview } from "./model-preview";
 import { icon } from "./ui-icons";
 import { DRAG_BLOCK, DRAG_TAB, moveBefore, readLayout, type PaletteLayout } from "./palette-layout";
 import { buildTabs, tabColor, type Tab } from "./palette-tabs";
+import { openCategoryMenu } from "./palette-menu";
 
 /** Ein Feld im Raster: eine Variantengruppe oder ein einzelner Block. */
 export interface PaletteEntry {
@@ -47,6 +48,9 @@ export const keyOf = (b: { typeId: string; subtypeId: string }) => `${b.typeId}/
 
 /** Breite einer Karte samt Abstand (px), für die Zahl der Karten je Seite */
 const CARD_STEP = 108;
+/** Kartenhöhe: darunter keine weitere Reihe, darüber wächst die Karte nicht mehr (Phase 46) */
+const CARD_MIN_H = 112;
+const CARD_MAX_H = 140;
 
 export class Palette {
   readonly el = h("div", { class: "palette dock" });
@@ -63,6 +67,8 @@ export class Palette {
   private navEl = h("div", { class: "dock-nav" });
   private extraEl = h("div", { class: "dock-extra" });
   private cardsEl = h("div", { class: "dock-cards" });
+  /** Kategorien-Menü (Phase 46) */
+  private menuBtn = h("button", { class: "dock-menu-btn", type: "button" });
   private naming = false;
   /** Seite je Reiter und gerade sichtbare Felder (für die Tasten 1–9) */
   private page = new Map<string, number>();
@@ -76,10 +82,15 @@ export class Palette {
       this.page.set("search", 0);
       this.render();
     });
-    this.el.append(this.leftEl, h("div", { class: "dock-main" }, h("div", { class: "dock-top" }, this.tabsEl, this.navEl), this.extraEl, this.cardsEl));
-    // Zahl der Karten je Seite folgt der Breite
+    this.el.append(this.leftEl, h("div", { class: "dock-main" }, h("div", { class: "dock-top" }, this.menuBtn, this.tabsEl, this.navEl), this.extraEl, this.cardsEl));
+    this.menuBtn.addEventListener("click", () => openCategoryMenu(this.menuBtn, this.tabs(this.entries(), this.layout), this.tab, (tab, e) => this.pickFromMenu(tab, e)));
+    // Zahl der Karten je Seite folgt der Breite und der Höhe: höhere Leiste = mehr Reihen, Karten bleiben gleich groß
     new ResizeObserver(() => {
-      const per = Math.max(1, Math.floor((this.cardsEl.clientWidth + 6) / CARD_STEP));
+      const cols = Math.max(1, Math.floor((this.cardsEl.clientWidth + 6) / CARD_STEP));
+      const avail = this.cardsEl.clientHeight;
+      const rows = Math.max(1, Math.floor((avail + 6) / (CARD_MIN_H + 6)));
+      this.cardsEl.style.setProperty("--card-h", `${Math.min(CARD_MAX_H, Math.floor((avail - 6 * (rows - 1)) / rows))}px`);
+      const per = cols * rows;
       if (per !== this.perPage) { this.perPage = per; this.render(); }
     }).observe(this.cardsEl);
     // Mausrad über den Reitern schiebt die Reiterzeile seitlich
@@ -94,6 +105,18 @@ export class Palette {
     this.render();
     this.searchInput.focus();
     this.searchInput.select();
+  }
+
+  /** Aus dem Kategorien-Menü: Block wählen, zu seiner Kategorie und Seite springen, Variantengruppe öffnen */
+  private pickFromMenu(tab: Tab, e: PaletteEntry): void {
+    this.tab = tab.id;
+    this.search = "";
+    this.searchInput.value = "";
+    const i = Math.max(0, tab.entries.findIndex((x) => x.key === e.key));
+    this.page.set(tab.id, Math.floor(i / this.perPage));
+    this.openGroup = e.blocks.length > 1 ? e.key : null;
+    this.ctx.pick(e.blocks.find((x) => !x.locked) ?? e.blocks[0]);
+    this.render();
   }
 
   /** Seite weiterblättern */
@@ -213,6 +236,10 @@ export class Palette {
     // Varianten der geöffneten Gruppe
     const v = this.variantStrip(all);
     if (v) this.extraEl.append(v);
+    // offene Varianten machen die Leiste höher, statt die Karten zusammenzudrücken
+    this.el.classList.toggle("has-extra", !!v);
+    this.menuBtn.replaceChildren(h("span", { class: "dock-menu-glyph" }, "☰"), h("span", {}, t("palette.menu")));
+    this.menuBtn.title = t("palette.menuHint");
     // Karten der Seite, nummeriert (Tasten 1–9); Kopffarbe je Reiter wie bei der Werft
     const games = tabs.filter((x) => x.kind === "game");
     this.cardsEl.style.setProperty("--card-c", tabColor(current, games.indexOf(current)));

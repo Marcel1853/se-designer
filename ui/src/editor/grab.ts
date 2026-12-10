@@ -2,7 +2,7 @@
 // (noch einmal: frei), Linksklick/Enter übernimmt, Rechtsklick/Esc bricht ab. Achsen wie im Grid und in der
 // Achsenanzeige (Y = oben). Frei: waagrecht auf der Ebene durch die Auswahl; Y: senkrecht auf der Ebene zur Kamera.
 import type { GridView } from "../api";
-import type { Viewport } from "../viewport/scene";
+import type { GhostBox, GhostState, Viewport } from "../viewport/scene";
 import type { Vec3 } from "./orient";
 
 export class Grab {
@@ -14,6 +14,8 @@ export class Grab {
   private center: Vec3 = [0, 0, 0];
   private startMouse = { x: 0, y: 0 };
   private start: Vec3 | null = null;
+  /** Farbe der Vorschau (Phase 46: orange, wenn vorhandene Blöcke überschrieben würden) */
+  rate: (grid: number, boxes: GhostBox[], blocks: number[]) => GhostState = () => true;
 
   constructor(private viewport: Viewport) {}
 
@@ -67,7 +69,7 @@ export class Grab {
       min: [0, 1, 2].map((k) => g.cells[b * 6 + k] + this.offset[k]) as Vec3,
       size: [g.cells[b * 6 + 3], g.cells[b * 6 + 4], g.cells[b * 6 + 5]] as Vec3,
     }));
-    this.viewport.setGhost(this.grid, boxes, true);
+    this.viewport.setGhost(this.grid, boxes, this.rate(this.grid, boxes, this.blocks));
   }
 
   /** Beenden; Ergebnis: Grid, Blöcke und Versatz (null = abgebrochen oder ohne Bewegung) */

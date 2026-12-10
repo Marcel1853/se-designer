@@ -11,8 +11,9 @@
 // Ziffernblock , oder Punkt = Auswahl zentrieren, Pos1 = alles zeigen.
 import * as THREE from "three";
 import { blockMatrix } from "./models";
-import { fillGhost, type GhostBox } from "./ghost";
+import { addPasteModels, fillGhost, PASTE_MODEL_LIMIT, type GhostBox, type GhostState } from "./ghost";
 import { clearMarks, upLabelText, upMark, uprightness } from "./up-mark";
+import { MoveHandles } from "./move-handles";
 import { cropWhite } from "./snapshot";
 import { symmetryPlane } from "./sym-planes";
 import { buildDocks, type DockMark } from "./docks";
@@ -22,7 +23,7 @@ import { FADE_COLOR, FADE_LIGHT } from "./scene-core";
 import { ViewportCamera } from "./scene-camera";
 
 export type { Hit } from "./scene-core";
-export type { GhostBox } from "./ghost";
+export type { GhostBox, GhostState } from "./ghost";
 
 /** Farbe je Wirkbereich (eigene Wahl; Texte in blockset.area.*) */
 const AREA_COLORS: Record<string, number> = {
@@ -138,13 +139,15 @@ export class Viewport extends ViewportCamera {
    * zusätzlich das echte Modell in seiner Ausrichtung und bei Triebwerken der Schadensbereich der Flamme.
    */
   /** `wheel`: Rad einer Radaufhängung (Mitte relativ zur Zelle `min` des Blocks, gleiche Ausrichtung). */
-  setGhost(grid: number | null, boxes: GhostBox[], valid: boolean, model?: { key: string; forward: number; up: number }, wheel?: { key: string; center: Vec3 } | null,
-    mounts?: Array<{ lo: Vec3; hi: Vec3 }>): void {
+  setGhost(grid: number | null, boxes: GhostBox[], valid: GhostState, model?: { key: string; forward: number; up: number }, wheel?: { key: string; center: Vec3 } | null,
+    mounts?: Array<{ lo: Vec3; hi: Vec3 }>, pasteModels?: Array<{ key: string; forward: number; up: number }>): void {
     const token = ++this.ghostToken;
     clearMarks(this.ghost);
     if (grid === null || !this.meshes[grid]) return;
-    fillGhost(this.ghost, this.meshes[grid].matrix, this.grids[grid], boxes, valid, !!model && this.modelsOn, model, wheel, mounts, this.upMarksOn,
-      () => token === this.ghostToken);
+    const alive = () => token === this.ghostToken;
+    const paste = this.modelsOn && !!pasteModels?.length && pasteModels.length <= PASTE_MODEL_LIMIT;
+    fillGhost(this.ghost, this.meshes[grid].matrix, this.grids[grid], boxes, valid, (!!model || paste) && this.modelsOn, model, wheel, mounts, this.upMarksOn, alive);
+    if (paste) addPasteModels(this.ghost, this.grids[grid], boxes, pasteModels!, valid, alive);
   }
 
   /** Flammen aller Triebwerke zeigen (Schadensbereich bei Volllast). */
@@ -253,9 +256,20 @@ export class Viewport extends ViewportCamera {
   blockScreenPct(gi: number, i: number): [number, number] | null {
     const c = this.blockWorldCenter(gi, i);
     if (!c) return null;
-    const v = new THREE.Vector3(...c).project(this.camera);
+    // bewusst die Perspektiv-Kamera wie bisher: die Abläufe (z. B. aufhängung) zielen damit auf das gewünschte Rad
+    return this.screenPct(new THREE.Vector3(...c), this.camera);
+  }
+
+  private screenPct(world: THREE.Vector3, cam: THREE.Camera = this.activeCamera()): [number, number] | null {
+    const v = world.project(cam);
     if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1 || v.z > 1) return null;
     return [(v.x + 1) * 50, (1 - v.y) * 50];
+  }
+
+  /** Für Tests: Griff des Verschiebe-Pfeils einer Achse auf dem Bildschirm in % (null = keiner sichtbar) */
+  moveHandleScreenPct(axis: 0 | 1 | 2): [number, number] | null {
+    const w = this.moveHandles?.gripWorld(axis);
+    return w ? this.screenPct(w) : null;
   }
 
   /** Blockmitte in Weltkoordinaten (null = gibt es nicht) */
@@ -264,5 +278,33 @@ export class Viewport extends ViewportCamera {
     if (!g || !mesh || i >= g.blockCount) return null;
     const v = new THREE.Vector3(g.boxes[i * 6], g.boxes[i * 6 + 1], g.boxes[i * 6 + 2]).applyMatrix4(mesh.matrix);
     return [v.x, v.y, v.z];
+  }
+
+  private moveHandles: MoveHandles | null = null;
+
+  /** Verschiebe-Pfeile (Phase 46) an der Auswahl [grid, block] eines Grids; leer = ausblenden */
+  setMoveHandles(grid: number | null, blocks: number[]): void {
+    this.moveHandles ??= new MoveHandles(this.scene);
+    const g = grid === null ? undefined : this.grids[grid];
+    const mesh = grid === null ? undefined : this.meshes[grid];
+    if (!g || !mesh || !blocks.length) { this.moveHandles.set(null, [0, 0, 0], 1); return; }
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const b of blocks) for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], g.cells[b * 6 + k]);
+      hi[k] = Math.max(hi[k], g.cells[b * 6 + k] + g.cells[b * 6 + 3 + k] - 1);
+    }
+    const center = [0, 1, 2].map((k) => ((lo[k] + hi[k]) / 2) * g.cellM) as Vec3;
+    const span = Math.max(...[0, 1, 2].map((k) => hi[k] - lo[k] + 1)) * g.cellM;
+    this.moveHandles.set(mesh.matrix, center, span / 2 + 2 * g.cellM);
+  }
+
+  /** Verschiebe-Pfeil unter der Maus (Achse) oder null; `hover`: hervorheben */
+  pickMoveHandle(clientX: number, clientY: number, hover = false): 0 | 1 | 2 | null {
+    if (!this.moveHandles?.visible) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(clientX, clientY), this.activeCamera());
+    const k = this.moveHandles.pick(ray);
+    if (hover) this.moveHandles.setHover(k);
+    return k;
   }
 }

@@ -1,5 +1,6 @@
 // Editor im Aufbau anderer 3D-Editoren: oben Werkzeugleiste, links Blöcke, Mitte Ansicht mit Schnellleiste,
 // rechts Eigenschaften (Werkzeug, Auswahl, Blaupause, Grids), unten Statusleiste.
+import { DOCK_DEFAULT } from "../editor/dock-resize";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { withLoading } from "../loading";
 import { api, type BlueprintEntry, type BlueprintKind, type OpenedBlueprint, type SaveReport } from "../api";
@@ -49,6 +50,10 @@ export class EditorPanel extends EditorPanelBase {
   resetSides(): void {
     this.sides = { left: true, right: true, lw: 296, rw: 312 };
     this.applySides();
+    // Ansichts-Einstellungen, die vor dem Testmodus aus Marcels Speicher kamen: Standard (Phase 46)
+    this.el.style.setProperty("--dock-h", `${DOCK_DEFAULT}px`);
+    this.viewport.setUpMarksEnabled(true);
+    this.renderToolbar();
   }
 
   toggleSide(side: "left" | "right"): void {
@@ -225,11 +230,14 @@ export class EditorPanel extends EditorPanelBase {
       const parts = [t("blueprints.saved", { path: r.path })];
       if (r.backup) parts.push(t("blueprints.backup", { path: r.backup }));
       if (r.deletedCaches.length) parts.push(t("blueprints.cacheDeleted", { files: r.deletedCaches.map((p) => p.split(/[\\/]/).pop()).join(", ") }));
+      // lose Teile: im Spiel fallen sie ab, sobald im Grid ein Block entfernt wird (Phase 46)
+      const loose = r.looseParts ?? 0;
       this.onSaved(r.path);
       const fresh = await api.currentBlueprint();
       if (fresh) { this.editor.setBlueprint(fresh, true); void this.modules.useBlueprint(fresh); }
       if (this.modules.info) void this.modules.bar.refresh(); // geänderter Baustein: Leiste nachführen
-      this.setStatus(parts.join(" "), "ok");
+      if (loose) parts.push(t("loose.saved", { count: loose }));
+      this.setStatus(parts.join(" "), loose ? "hint" : "ok");
     } catch (e) {
       this.setStatus(this.describeError(String(e)), "error");
     }

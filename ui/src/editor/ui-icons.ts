@@ -20,6 +20,9 @@ const PATHS: Record<string, string> = {
   eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/>',
   grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
   cut: '<path d="M12 3 4 7v10l8 4 8-4V7z" stroke-dasharray="3 2"/><path d="M2 12h20"/><path d="M4 12l8 4 8-4"/>',
+  scissors: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8 19 4M15.8 15.8 5 4"/>',
+  move: '<path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
+  caret: '<path d="m7 10 5 5 5-5"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   paint: '<path d="M4 20c2.5 0 4-1.5 4-4a2.5 2.5 0 0 1 5 0"/><path d="M11 13 19 5a1.8 1.8 0 0 1 2.5 2.5l-8 8"/>',
   // Schwerpunkt-Symbol: Kreis mit Vierteln

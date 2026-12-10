@@ -1,0 +1,16 @@
+# Blockleiste unten (Phase 46): am oberen Rand höher ziehen, Menü „Kategorien“ öffnen, Block wählen – unten geht
+# seine Variantengruppe auf, die Leiste wird dafür höher statt die Karten zu quetschen.
+öffne private/test-blöcke/spiegeln/bp.sbc
+bis geöffnet
+warte 2000
+dump leiste-vorher.txt
+leiste 80
+warte 300
+dump leiste-höher.txt
+klick Kategorien
+warte 500
+dump kategorien.txt
+klick Varianten
+warte 500
+dump varianten.txt
+taste Escape

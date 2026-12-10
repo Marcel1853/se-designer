@@ -143,7 +143,8 @@ pub fn save_blueprint(state: tauri::State<AppState>) -> CmdResult<SaveReport> {
         return Err("workshop-read-only".into());
     }
     prepare_save(&state, bp)?;
-    let r = save::save(bp, &path, &backup_root()).map_err(err)?;
+    let mut r = save::save(bp, &path, &backup_root()).map_err(err)?;
+    r.loose_parts = state.catalog().map(|c| bp.loose_parts(&c)).unwrap_or(0);
     super::thumb::write_pending(&state, &r.path, r.backup.as_deref())?;
     super::session::saved(&state, bp);
     Ok(r)
@@ -162,7 +163,8 @@ pub fn save_blueprint_as(state: tauri::State<AppState>, name: String) -> CmdResu
     let mut guard = state.blueprint.lock().unwrap();
     let bp = guard.as_mut().ok_or("no-blueprint")?;
     prepare_save(&state, bp)?;
-    let r = save::save_as(bp, &local, &name, &backup_root()).map_err(err)?;
+    let mut r = save::save_as(bp, &local, &name, &backup_root()).map_err(err)?;
+    r.loose_parts = state.catalog().map(|c| bp.loose_parts(&c)).unwrap_or(0);
     super::thumb::write_pending(&state, &r.path, r.backup.as_deref())?;
     super::session::saved(&state, bp);
     Ok(r)

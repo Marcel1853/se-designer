@@ -24,6 +24,7 @@ export const ACTIONS: Action[] = [
   a("grab", "select", ["G"]),
   a("duplicate", "select", ["Shift+D"]),
   a("delete", "select", ["X", "Delete"]),
+  a("cutBlocks", "select", ["Ctrl+X"]),
   a("copy", "select", ["Ctrl+C"]),
   a("paste", "select", ["Ctrl+V"]),
   a("cancel", "select", ["Escape"]),

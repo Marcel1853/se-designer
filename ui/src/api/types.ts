@@ -1,5 +1,6 @@
 // Datentypen der Tauri-Befehle: Einstellungen, Katalog, Blaupausen, Editor, Bausteine.
 import type { BomLine, PhysicsReference } from "./types-tools";
+import type { Orientation } from "../editor/orient";
 
 export interface Settings {
   language: string | null;
@@ -236,7 +237,7 @@ export interface NewBlock {
 
 export interface EditResponse {
   blueprint: OpenedBlueprint;
-  result: { blocks: number[]; approximated: string[]; symmetrySkipped: number; unattached: number };
+  result: { blocks: number[]; approximated: string[]; symmetrySkipped: number; unattached: number; overwritten?: number; grid?: number | null };
 }
 
 export interface ClipInfo {
@@ -244,6 +245,8 @@ export interface ClipInfo {
   gridSize: "Large" | "Small";
   size: Vec3;
   boxes: Array<[number, number, number, number, number, number]>;
+  /** je Block (gleiche Reihenfolge wie `boxes`): Typ und Ausrichtung für die Modelle im Einfüge-Geist */
+  blocks?: Array<{ key: string; orientation: Orientation }>;
 }
 
 // Bausteine (Phase 24)
@@ -282,4 +285,6 @@ export interface SaveReport {
   backup: string | null;
   deletedCaches: string[];
   bytes: number;
+  /** lose Teile ohne Montagepunkt-Verbindung (Phase 46) */
+  looseParts?: number;
 }
