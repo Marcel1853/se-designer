@@ -2,6 +2,42 @@
 
 English · [Deutsch](CHANGELOG.de.md)
 
+## 0.29.0 – Cut, move arrows, overwrite, tidier toolbar (2026-12-10)
+
+### Editing
+- **Cut** (Ctrl + X or right-click): copies the selection and removes it in one undo step. Wheels go along with
+  their suspensions.
+- **Move with arrows:** the **Move** button (toolbar or right-click) shows three arrows at the selection (X red,
+  Y green, Z blue). Drag an arrow to move the blocks cell by cell; releasing applies it as one undo step, Esc ends
+  the tool. G and the arrow keys still work.
+- **Overwrite when moving or pasting:** blocks in the way no longer stop you. They are shown orange, and before
+  anything is replaced you are asked („N existing blocks will be replaced“). „Don't ask again“ works for this session
+  or for good and can be switched back on in the settings. Replacing plus moving or pasting is one undo step.
+- **Paste next to the ship:** if the mouse points into empty space while pasting, the copy floats on a plane at the
+  height of the ship (Page Up/Down moves the plane) and can be placed there without a mount point – then push it to
+  the ship with the arrows. When saving, SE Designer warns about loose parts: in the game they break off as soon as
+  a block in the grid is removed.
+- **The paste preview shows the real block models**, rotated and mirrored as they will be placed.
+
+### Mirroring
+- New **Mirror on** menu with the axis at the top: **Mirrored copy** puts the mirrored selection in your hand as a
+  preview (click places it, N mirrors it again), **In place** and **At mirror plane**.
+- Without a selection, Mirrored copy takes what you already copied. With a copy in hand the menu offers
+  **Mirror copy in hand**.
+
+### Toolbar and block bar
+- The toolbar is sorted into groups: building tools, Edit (cut, copy, paste, delete, move), **Rotate around ▾** and
+  **Mirror on ▾** menus. Tooltips show the keys.
+- The block bar at the bottom can be resized by dragging its top edge (double-click: default height). A taller bar
+  shows more rows of blocks instead of stretching them, and an open variant group no longer squeezes the cards.
+- **Categories** button: a menu with all categories and their blocks. Picking a block opens its variant group in the
+  bar.
+
+### Updates
+- Linux (deb/rpm): the update is installed right away (system password prompt) and SE Designer restarts. If you
+  cancel, the package opens in the software center as before.
+- Windows: the installer runs without the wizard and restarts SE Designer afterwards (untested).
+
 ## 0.28.0 – Mirroring copies, wheel suspension check (2026-12-08)
 
 ### Mirroring

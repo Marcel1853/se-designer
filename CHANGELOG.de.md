@@ -2,6 +2,43 @@
 
 [English](CHANGELOG.md) · Deutsch
 
+## 0.29.0 – Ausschneiden, Verschiebe-Pfeile, Überschreiben, aufgeräumte Leiste (10.12.2026)
+
+### Bearbeiten
+- **Ausschneiden** (Strg + X oder Rechtsklick): kopiert die Auswahl und entfernt sie in einem Undo-Schritt. Räder
+  gehen mit ihren Aufhängungen mit.
+- **Verschieben mit Pfeilen:** Der Knopf **Verschieben** (Leiste oder Rechtsklick) zeigt drei Pfeile an der Auswahl
+  (X rot, Y grün, Z blau). Ziehen an einem Pfeil verschiebt Zelle für Zelle, Loslassen übernimmt als ein
+  Undo-Schritt, Esc beendet das Werkzeug. G und die Pfeiltasten gehen weiter.
+- **Überschreiben beim Verschieben und Einfügen:** Blöcke im Weg halten dich nicht mehr auf. Sie werden orange
+  markiert, und bevor etwas ersetzt wird, kommt die Frage „N vorhandene Blöcke werden ersetzt“. „Nicht mehr fragen“
+  gilt für diese Sitzung oder für immer und lässt sich in den Einstellungen wieder einschalten. Ersetzen samt
+  Verschieben oder Einfügen ist ein Undo-Schritt.
+- **Neben dem Schiff einfügen:** Zeigt die Maus beim Einfügen ins Leere, schwebt die Kopie auf einer Ebene auf Höhe
+  des Schiffs (Bild↑/↓ verschiebt die Ebene) und lässt sich dort auch ohne Montagepunkt setzen – danach mit den
+  Pfeilen ans Schiff schieben. Beim Speichern weist SE Designer auf lose Teile hin: Im Spiel fallen sie ab, sobald
+  im Grid ein Block entfernt wird.
+- **Die Einfüge-Vorschau zeigt die echten Blockmodelle**, gedreht und gespiegelt, wie sie gesetzt werden.
+
+### Spiegeln
+- Neues Menü **Spiegeln an** mit der Achse oben: **Gespiegelt kopieren** nimmt die gespiegelte Auswahl als Vorschau in
+  die Hand (Klick setzt, N spiegelt nochmal), **an Ort** und **an Spiegelebene**.
+- Ohne Auswahl nimmt „Gespiegelt kopieren“ das, was du schon kopiert hast. Mit einer Kopie in der Hand bietet das
+  Menü **Kopie in der Hand spiegeln** an.
+
+### Werkzeugleiste und Blockleiste
+- Die Werkzeugleiste ist in Gruppen sortiert: Bauwerkzeuge, Bearbeiten (Ausschneiden, Kopieren, Einfügen, Löschen,
+  Verschieben), Menüs **Drehen um ▾** und **Spiegeln an ▾**. Die Tooltips zeigen die Tasten.
+- Die Blockleiste unten lässt sich am oberen Rand größer und kleiner ziehen (Doppelklick: Standardhöhe). Eine höhere
+  Leiste zeigt mehr Reihen statt gestreckter Karten, und eine offene Variantengruppe quetscht die Karten nicht mehr.
+- Knopf **Kategorien**: ein Menü mit allen Kategorien und ihren Blöcken. Ein gewählter Block öffnet unten seine
+  Variantengruppe.
+
+### Updates
+- Linux (deb/rpm): Das Update wird gleich installiert (Passwortabfrage des Systems) und SE Designer startet neu.
+  Brichst du ab, öffnet sich das Paket wie bisher in der Softwareverwaltung.
+- Windows: Der Installer läuft ohne Assistent und startet SE Designer danach neu (ungetestet).
+
 ## 0.28.0 – Spiegelkopien, Radaufhängung richtig herum (08.12.2026)
 
 ### Spiegeln
